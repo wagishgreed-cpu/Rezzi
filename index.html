@@ -6,18 +6,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="AI Cam" />
+  <meta name="apple-mobile-web-app-title" content="AI Smart Camera" />
   <meta name="theme-color" content="#000000" />
-  <title>AI Smart Camera & Super Lens</title>
+  <title>AI Smart Camera &amp; Super Lens</title>
   <style>
-    /* =========================================================
-       PURE CSS - DARK OLED FLAGSHIP CAMERA THEME (ZERO CDN)
-       ========================================================= */
     :root {
       --bg: #000000;
-      --surface: #0c0c0f;
-      --surface-2: #18181d;
-      --glass: rgba(12, 12, 16, 0.72);
+      --surface: #0c0c10;
+      --surface-2: #18181f;
+      --glass: rgba(12, 12, 16, 0.76);
       --border: rgba(255, 255, 255, 0.14);
       --text: #f4f4f5;
       --muted: #a1a1aa;
@@ -78,7 +75,7 @@
       display: none !important;
     }
 
-    /* MAIN APP SHELL */
+    /* MAIN SHELL */
     .app-shell {
       position: relative;
       width: 100%;
@@ -90,7 +87,7 @@
       justify-content: space-between;
     }
 
-    /* 1. VIEWFINDER LAYER (z-index: 1) */
+    /* 1. VIEWFINDER LAYER */
     .viewfinder {
       position: absolute;
       inset: 0;
@@ -121,6 +118,7 @@
       mix-blend-mode: soft-light;
     }
 
+    /* Decorative Overlays - STRICTLY pointer-events: none */
     .bbox-layer {
       position: absolute;
       inset: 0;
@@ -128,18 +126,17 @@
       pointer-events: none;
     }
 
-    .bbox-btn {
+    .bbox-box {
       position: absolute;
-      pointer-events: auto;
-      border-radius: 8px;
-      border: 2px solid rgba(255, 255, 255, 0.75);
+      pointer-events: none;
+      border-radius: 10px;
+      border: 2px solid rgba(255, 255, 255, 0.78);
       background: rgba(255, 255, 255, 0.04);
     }
 
-    .bbox-btn.selected {
+    .bbox-box.selected {
       border-color: var(--amber);
       background: rgba(245, 158, 11, 0.12);
-      z-index: 12;
       box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
     }
 
@@ -152,16 +149,15 @@
       font-size: 10px;
       font-weight: 700;
       white-space: nowrap;
-      background: rgba(0, 0, 0, 0.82);
+      background: rgba(0, 0, 0, 0.85);
       color: #fff;
     }
 
-    .bbox-btn.selected .bbox-tag {
+    .bbox-box.selected .bbox-tag {
       background: var(--amber);
       color: #09090b;
     }
 
-    /* Decorative Overlays - STRICTLY pointer-events: none */
     .grid-overlay {
       position: absolute;
       inset: 0;
@@ -253,7 +249,7 @@
       100% { opacity: 0; }
     }
 
-    /* Camera Start Fallback Card (Centered, does NOT cover top/bottom bars) */
+    /* Camera Fallback Card */
     .cam-card-wrap {
       position: absolute;
       inset: 0;
@@ -269,7 +265,7 @@
       pointer-events: auto;
       width: 100%;
       max-width: 310px;
-      background: rgba(14, 14, 18, 0.9);
+      background: rgba(14, 14, 18, 0.92);
       border: 1px solid var(--border);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
@@ -311,7 +307,7 @@
       justify-content: center;
     }
 
-    /* 2. TOP BAR (z-index: 30) */
+    /* 2. TOP BAR */
     .top-bar {
       position: relative;
       z-index: 30;
@@ -420,9 +416,9 @@
       50% { opacity: 0.35; }
     }
 
-    /* Toast Notification */
+    /* Toast */
     .toast-wrap {
-      max-width: 460px;
+      max-width: 480px;
       margin: 8px auto 0;
       display: flex;
       justify-content: center;
@@ -440,7 +436,7 @@
       border: 1px solid var(--amber-border);
       font-size: 11.5px;
       color: var(--text);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
     }
 
     .toast-action {
@@ -452,7 +448,7 @@
       font-weight: 800;
     }
 
-    /* 3. BOTTOM CONTROLS (z-index: 30) */
+    /* 3. BOTTOM CONTROLS */
     .bottom-bar {
       position: relative;
       z-index: 30;
@@ -469,10 +465,11 @@
       gap: 8px;
     }
 
-    /* Zoom Row */
     .zoom-row {
       display: flex;
       justify-content: center;
+      align-items: center;
+      gap: 8px;
     }
 
     .zoom-group {
@@ -500,10 +497,20 @@
       color: #09090b;
     }
 
+    .quick-result-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #fcd34d;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
     /* Locked Object Banner */
     .obj-banner {
       border-radius: 16px;
-      background: rgba(12, 12, 16, 0.85);
+      background: rgba(12, 12, 16, 0.88);
       border: 1px solid var(--amber-border);
       padding: 9px 12px;
       backdrop-filter: blur(10px);
@@ -547,6 +554,32 @@
       font-size: 11px;
       color: #fcd34d;
       line-height: 1.35;
+    }
+
+    .obj-pills {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .obj-pills::-webkit-scrollbar { display: none; }
+
+    .obj-pill-btn {
+      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e4e4e7;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .obj-pill-btn.active {
+      background: var(--amber);
+      color: #09090b;
+      font-weight: 700;
     }
 
     /* Pro HUD Bar */
@@ -626,7 +659,7 @@
       font-weight: 700;
     }
 
-    /* Main Shutter Row */
+    /* Shutter Row */
     .shutter-row {
       display: flex;
       align-items: center;
@@ -636,7 +669,7 @@
 
     .side-btn {
       position: relative;
-      width: 66px;
+      width: 68px;
       padding: 8px 4px;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.1);
@@ -648,17 +681,6 @@
       gap: 4px;
       font-size: 10px;
       font-weight: 600;
-    }
-
-    .side-dot {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--amber);
-      border: 2px solid #000;
     }
 
     .shutter-btn {
@@ -684,7 +706,7 @@
       justify-content: center;
     }
 
-    /* Common Buttons */
+    /* Buttons */
     .btn-primary {
       padding: 10px 16px;
       border-radius: 14px;
@@ -720,7 +742,7 @@
       font-weight: 700;
     }
 
-    /* 4. SLIDE-UP BOTTOM SHEET (z-index: 50) */
+    /* 4. SLIDE-UP BOTTOM SHEET */
     .backdrop {
       position: fixed;
       inset: 0;
@@ -737,7 +759,7 @@
       max-height: 82dvh;
       display: flex;
       flex-direction: column;
-      background: rgba(14, 14, 18, 0.97);
+      background: rgba(14, 14, 18, 0.98);
       border-top: 1px solid var(--border);
       border-radius: 24px 24px 0 0;
       backdrop-filter: blur(18px);
@@ -804,7 +826,6 @@
       -webkit-user-select: text;
     }
 
-    /* Result Cards inside Sheet */
     .res-card {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -812,19 +833,9 @@
       padding: 13px;
     }
 
-    .res-card.dark {
-      background: rgba(0, 0, 0, 0.45);
-    }
-
-    .res-card.amber {
-      background: var(--amber-soft);
-      border-color: var(--amber-border);
-    }
-
-    .res-card.green {
-      background: var(--green-soft);
-      border-color: rgba(16, 185, 129, 0.45);
-    }
+    .res-card.dark { background: rgba(0, 0, 0, 0.45); }
+    .res-card.amber { background: var(--amber-soft); border-color: var(--amber-border); }
+    .res-card.green { background: var(--green-soft); border-color: rgba(16, 185, 129, 0.45); }
 
     .res-row {
       display: flex;
@@ -878,9 +889,7 @@
       color: #e4e4e7;
     }
 
-    .res-list li {
-      margin-bottom: 5px;
-    }
+    .res-list li { margin-bottom: 5px; }
 
     .split-grid {
       display: grid;
@@ -952,7 +961,7 @@
       border: 2px solid var(--amber);
       color: var(--amber);
       font-family: var(--font-mono);
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
       display: flex;
       align-items: center;
@@ -960,7 +969,7 @@
       flex-shrink: 0;
     }
 
-    /* 5. MANUAL SLIDER DRAWER & MODALS (z-index: 60) */
+    /* 5. MANUAL DRAWER & MODALS */
     .drawer {
       position: fixed;
       left: 0;
@@ -989,8 +998,8 @@
       font-family: var(--font-mono);
     }
 
-    .slider-lbl { width: 66px; color: #d4d4d8; }
-    .slider-val { width: 40px; text-align: right; color: var(--amber); }
+    .slider-lbl { width: 72px; color: #d4d4d8; }
+    .slider-val { width: 42px; text-align: right; color: var(--amber); }
 
     input[type="range"] {
       flex: 1;
@@ -1118,7 +1127,7 @@
       <!-- Shutter Flash -->
       <div id="flashOverlay" class="flash-overlay hidden"></div>
 
-      <!-- Center Camera Start / Fallback Card -->
+      <!-- Camera Start / Fallback Card -->
       <div id="cameraCardWrap" class="cam-card-wrap hidden">
         <div class="cam-card">
           <div class="cam-card-icon">
@@ -1144,7 +1153,7 @@
       <div class="top-inner">
         <div class="mode-pill">
           <span class="mode-pill-dot"></span>
-          <span id="topModeLabel">📸 Auto Foto</span>
+          <span id="topModeLabel">Auto Foto</span>
         </div>
 
         <div class="top-actions">
@@ -1197,13 +1206,14 @@
     <footer class="bottom-bar">
       <div class="bottom-inner">
 
-        <!-- Zoom Controls -->
+        <!-- Zoom Controls + Quick Hasil Button -->
         <div class="zoom-row">
-          <div class="zoom-group">
+          <div id="zoomGroup" class="zoom-group">
             <button type="button" data-zoom="1" class="zoom-btn active">1x</button>
             <button type="button" data-zoom="2" class="zoom-btn">2x</button>
             <button type="button" data-zoom="3" class="zoom-btn">3x</button>
           </div>
+          <button id="btnQuickResult" type="button" class="quick-result-btn hidden">Lihat Hasil</button>
         </div>
 
         <!-- Locked Object Banner (Auto Foto) -->
@@ -1216,6 +1226,7 @@
             <button id="btnSavePhoto" type="button" class="btn-primary btn-sm">Simpan Foto</button>
           </div>
           <p id="objTip" class="obj-tip"></p>
+          <div id="objPills" class="obj-pills"></div>
         </div>
 
         <!-- Pro HUD Bar -->
@@ -1229,7 +1240,7 @@
           </div>
         </div>
 
-        <!-- Scrollable 11-Mode Bar (Pre-rendered in HTML for 100% reliability) -->
+        <!-- Scrollable 11-Mode Bar -->
         <div id="modeBar" class="mode-bar">
           <button type="button" class="mode-chip active" data-mode="auto_foto"><span>📸</span><span>Auto Foto</span></button>
           <button type="button" class="mode-chip" data-mode="translate"><span>🌐</span><span>Translate</span></button>
@@ -1244,7 +1255,7 @@
           <button type="button" class="mode-chip" data-mode="rate_outfit"><span>⭐</span><span>Rate Outfit</span></button>
         </div>
 
-        <!-- Main Action Row -->
+        <!-- Main Shutter Row -->
         <div class="shutter-row">
           <button id="btnUpload" type="button" class="side-btn">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1261,12 +1272,11 @@
             </span>
           </button>
 
-          <button id="btnRight" type="button" class="side-btn">
-            <span id="rightDot" class="side-dot hidden"></span>
+          <button id="btnManual" type="button" class="side-btn">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4"/>
             </svg>
-            <span id="rightLabel">Manual</span>
+            <span>Manual</span>
           </button>
         </div>
 
@@ -1296,11 +1306,12 @@
           <strong style="font-size:14px;">Pengaturan Manual</strong>
           <div style="display:flex; gap:8px;">
             <button id="btnResetManual" type="button" class="btn-secondary btn-sm">Reset</button>
-            <button id="btnCloseManual" type="button" class="btn-primary btn-sm">Selesai</button>
+            <button id="btnDrawerSave" type="button" class="btn-primary btn-sm">Simpan Foto</button>
+            <button id="btnCloseManual" type="button" class="close-btn" aria-label="Tutup">✕</button>
           </div>
         </div>
         <div class="slider-row">
-          <span class="slider-lbl">Cahaya</span>
+          <span class="slider-lbl">Kecerahan</span>
           <input id="slBright" type="range" min="0.6" max="1.4" step="0.05" value="1" />
           <span id="vBright" class="slider-val">1.00</span>
         </div>
@@ -1315,7 +1326,7 @@
           <span id="vSat" class="slider-val">1.00</span>
         </div>
         <div class="slider-row">
-          <span class="slider-lbl">Hangat</span>
+          <span class="slider-lbl">Warmth</span>
           <input id="slWarm" type="range" min="-30" max="30" step="2" value="0" />
           <span id="vWarm" class="slider-val">0</span>
         </div>
@@ -1357,7 +1368,7 @@
         </div>
         <div class="res-card dark">
           <span class="res-label">Chrome Android</span>
-          <p class="res-muted">Ketuk menu titik tiga (⋮) di kanan atas Chrome, lalu pilih <strong>Tambahkan ke layar utama / Install app</strong>.</p>
+          <p class="res-muted">Ketuk menu titik tiga di kanan atas Chrome, lalu pilih <strong>Tambahkan ke layar utama / Install app</strong>.</p>
         </div>
         <button id="btnOkInstall" type="button" class="btn-primary">Mengerti</button>
       </div>
@@ -1369,7 +1380,7 @@
         <div class="res-row">
           <div>
             <strong style="font-size:15px;">Pengaturan Gemini API Key</strong>
-            <div style="font-size:11px; color:var(--muted); margin-top:2px;">Diperlukan saat dibuka di Safari / GitHub Pages.</div>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">Wajib diisi saat dibuka di Safari / GitHub Pages.</div>
           </div>
           <button id="btnCloseApi" type="button" class="close-btn">✕</button>
         </div>
@@ -1380,15 +1391,18 @@
         </div>
 
         <div>
+          <label for="inputApiKey" class="res-label" style="display:block; margin-bottom:5px;">Gemini API Key</label>
           <div class="input-wrap">
             <input id="inputApiKey" type="password" class="text-input" placeholder="Tempel key AIzaSy..." autocomplete="off" />
             <button id="btnToggleKey" type="button" class="input-toggle">Lihat</button>
           </div>
+
           <div style="margin-top:10px;">
-            <label for="inputModelId" class="res-label" style="display:block; margin-bottom:5px;">Model AI (opsional)</label>
-            <input id="inputModelId" type="text" class="text-input" style="padding-right:12px;" value="gemini-3.5-flash-lite" placeholder="gemini-3.5-flash-lite" autocomplete="off" />
+            <label for="inputModelId" class="res-label" style="display:block; margin-bottom:5px;">Model AI (opsional, kosongkan = otomatis)</label>
+            <input id="inputModelId" type="text" class="text-input" style="padding-right:12px;" placeholder="Otomatis: gemini-3.5-flash-lite" autocomplete="off" />
           </div>
-          <div id="apiFeedback" class="hidden" style="font-size:11px; margin-top:6px; padding:0 4px;"></div>
+
+          <div id="apiFeedback" class="hidden" style="font-size:11.5px; line-height:1.4; margin-top:8px; padding:0 2px;"></div>
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px;">
@@ -1405,14 +1419,22 @@
 
   </div>
 
-  <!-- =========================================================
-       PURE VANILLA JAVASCRIPT (100% SYNTAX & RUNTIME SAFE)
-       ========================================================= -->
   <script>
-    (function () {
+    document.addEventListener('DOMContentLoaded', function () {
       'use strict';
 
-      const MODE_META = {
+      var STORAGE_KEY = 'smartcam_api_key';
+      var STORAGE_MODEL = 'smartcam_model';
+      var DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+      var FALLBACK_MODELS = [
+        'gemini-3.5-flash-lite',
+        'gemini-3.5-flash',
+        'gemini-3.0-flash-lite',
+        'gemini-3.0-flash',
+        'gemini-2.0-flash'
+      ];
+
+      var MODE_META = {
         auto_foto:      { name: 'Auto Foto',      icon: '📸' },
         translate:      { name: 'Translate',      icon: '🌐' },
         struk_split:    { name: 'Struk & Split',  icon: '🧾' },
@@ -1426,19 +1448,7 @@
         rate_outfit:    { name: 'Rate Outfit',    icon: '⭐' }
       };
 
-      const KEY_STORAGE = 'gemini_custom_api_key';
-      const MODEL_STORAGE = 'gemini_active_model';
-      const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
-      const PRIORITY_MODELS = [
-        'gemini-3.5-flash-lite',
-        'gemini-3.5-flash',
-        'gemini-3.0-flash-lite',
-        'gemini-3.0-flash',
-        'gemini-2.5-flash-lite'
-      ];
-      const $ = (id) => document.getElementById(id);
-
-      const state = {
+      var state = {
         source: 'camera',
         facing: 'environment',
         mode: 'auto_foto',
@@ -1446,37 +1456,36 @@
         torchOn: false,
         grid: true,
         scanning: false,
+        deferredInstall: null,
         objects: [],
         selObj: -1,
         lastMode: null,
         lastData: null,
+        lastRaw: '',
         splitPeople: 2,
-        splitSelected: new Set(),
+        splitSelected: {},
         cfg: {
-          iso: 'AUTO', s: '1/125', wb: 5200, ev: 0, zoom: 1,
-          bright: 1, cont: 1, sat: 1, warm: 0
+          iso: 'AUTO',
+          s: '1/125',
+          wb: 5200,
+          ev: 0,
+          zoom: 1,
+          bright: 1,
+          cont: 1,
+          sat: 1,
+          warm: 0
         }
       };
 
-      /* --- SAFE HELPERS --- */
-      function getApiKey() {
-        try { return (localStorage.getItem(KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+      function $(id) {
+        return document.getElementById(id);
       }
 
-      function getActiveModel() {
-        try { return (localStorage.getItem(MODEL_STORAGE) || '').trim(); } catch (e) { return ''; }
-      }
-
-      function setActiveModel(m) {
-        try { localStorage.setItem(MODEL_STORAGE, m); } catch (e) {}
-      }
-
-      function clearActiveModel() {
-        try { localStorage.removeItem(MODEL_STORAGE); } catch (e) {}
-      }
-
-      function isPreviewEnv() {
-        try { return window.self !== window.top; } catch (e) { return true; }
+      function el(tag, className, text) {
+        var node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined && text !== null) node.textContent = String(text);
+        return node;
       }
 
       function clamp(val, min, max) {
@@ -1484,75 +1493,74 @@
       }
 
       function formatRp(num) {
-        return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+        var n = Math.round(Number(num) || 0);
+        return 'Rp ' + n.toLocaleString('id-ID');
       }
 
-      function esc(str) {
-        return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+      /* --- SAFE STORAGE HELPERS --- */
+      function getStored(key) {
+        try {
+          return (localStorage.getItem(key) || '').trim();
+        } catch (e) {
+          return '';
+        }
       }
 
-      let toastTimer = null;
+      function setStored(key, val) {
+        try {
+          if (val) localStorage.setItem(key, val);
+          else localStorage.removeItem(key);
+        } catch (e) {}
+      }
+
+      function isPreviewEnv() {
+        try {
+          return window.self !== window.top;
+        } catch (e) {
+          return true;
+        }
+      }
+
+      /* --- TOAST & COPY --- */
+      var toastTimer = null;
       function showToast(msg, duration, showKeyBtn) {
         $('toastText').textContent = msg;
         $('btnToastKey').classList.toggle('hidden', !showKeyBtn);
         $('toastWrap').classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => $('toastWrap').classList.add('hidden'), duration || 3200);
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          $('toastWrap').classList.add('hidden');
+        }, duration || 3200);
       }
 
       function copyText(text, label) {
         try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
+          var ta = document.createElement('textarea');
+          ta.value = String(text || '');
           ta.style.position = 'fixed';
           ta.style.opacity = '0';
           document.body.appendChild(ta);
+          ta.focus();
           ta.select();
           document.execCommand('copy');
           document.body.removeChild(ta);
-          showToast(label + ' berhasil disalin!');
+          showToast((label || 'Teks') + ' berhasil disalin!');
         } catch (e) {
           showToast('Gagal menyalin teks.');
         }
       }
 
-      /* --- API STATUS UI --- */
-      function updateApiUi() {
-        const key = getApiKey();
-        const activeModel = getActiveModel();
-        const inPreview = isPreviewEnv();
-        if (key) {
-          $('apiDot').className = 'status-dot';
-          $('apiModalDot').style.background = 'var(--green)';
-          $('apiModalStatus').textContent = activeModel
-            ? `API Key aktif • Model: ${activeModel}`
-            : 'API Key pribadi tersimpan & aktif.';
-        } else if (inPreview) {
-          $('apiDot').className = 'status-dot';
-          $('apiModalDot').style.background = 'var(--green)';
-          $('apiModalStatus').textContent = 'Mode Preview aktif (terhubung otomatis).';
-        } else {
-          $('apiDot').className = 'status-dot warn';
-          $('apiModalDot').style.background = 'var(--amber)';
-          $('apiModalStatus').textContent = 'Belum ada API Key. Masukkan key gratis agar AI aktif di Safari.';
-        }
-      }
-
-      /* --- SAFE PWA ICON --- */
-      function initPwaIcon() {
+      /* --- SAFE PWA ICON & MANIFEST --- */
+      function initPwa() {
         try {
-          const c = document.createElement('canvas');
+          var c = document.createElement('canvas');
           c.width = 192;
           c.height = 192;
-          const ctx = c.getContext('2d');
+          var ctx = c.getContext('2d');
           ctx.fillStyle = '#09090b';
           ctx.fillRect(0, 0, 192, 192);
           ctx.beginPath();
-          ctx.arc(96, 96, 60, 0, Math.PI * 2);
+          ctx.arc(96, 96, 62, 0, Math.PI * 2);
           ctx.strokeStyle = '#f59e0b';
           ctx.lineWidth = 10;
           ctx.stroke();
@@ -1560,18 +1568,62 @@
           ctx.arc(96, 96, 34, 0, Math.PI * 2);
           ctx.fillStyle = '#38bdf8';
           ctx.fill();
-          const link = document.createElement('link');
-          link.rel = 'apple-touch-icon';
-          link.href = c.toDataURL('image/png');
-          document.head.appendChild(link);
+          var iconUrl = c.toDataURL('image/png');
+
+          var appleIcon = document.createElement('link');
+          appleIcon.rel = 'apple-touch-icon';
+          appleIcon.href = iconUrl;
+          document.head.appendChild(appleIcon);
+
+          var manifestObj = {
+            name: 'AI Smart Camera',
+            short_name: 'AI Cam',
+            display: 'standalone',
+            background_color: '#000000',
+            theme_color: '#000000',
+            icons: [{ src: iconUrl, sizes: '192x192', type: 'image/png' }]
+          };
+          var blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/json' });
+          var manLink = document.createElement('link');
+          manLink.rel = 'manifest';
+          manLink.href = URL.createObjectURL(blob);
+          document.head.appendChild(manLink);
         } catch (e) {}
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          state.deferredInstall = e;
+        });
+      }
+
+      /* --- API STATUS UI --- */
+      function updateApiUi() {
+        var key = getStored(STORAGE_KEY);
+        var model = getStored(STORAGE_MODEL);
+        var inPreview = isPreviewEnv();
+
+        if (key) {
+          $('apiDot').className = 'status-dot';
+          $('apiModalDot').style.background = 'var(--green)';
+          $('apiModalStatus').textContent = model
+            ? 'API Key aktif • Model: ' + model
+            : 'API Key tersimpan • Model: ' + DEFAULT_MODEL;
+        } else if (inPreview) {
+          $('apiDot').className = 'status-dot';
+          $('apiModalDot').style.background = 'var(--green)';
+          $('apiModalStatus').textContent = 'Mode Preview aktif (terhubung otomatis).';
+        } else {
+          $('apiDot').className = 'status-dot warn';
+          $('apiModalDot').style.background = 'var(--amber)';
+          $('apiModalStatus').textContent = 'Belum ada API Key. Masukkan key gratis agar AI aktif.';
+        }
       }
 
       /* --- CAMERA ENGINE --- */
       async function startCamera() {
         try {
           if (state.stream) {
-            state.stream.getTracks().forEach((t) => t.stop());
+            state.stream.getTracks().forEach(function (t) { t.stop(); });
             state.stream = null;
           }
         } catch (e) {}
@@ -1592,7 +1644,7 @@
         }
 
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({
+          var stream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: state.facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
             audio: false
           });
@@ -1601,8 +1653,8 @@
           await $('cameraVideo').play();
 
           try {
-            const track = stream.getVideoTracks()[0];
-            const caps = track && track.getCapabilities ? track.getCapabilities() : null;
+            var track = stream.getVideoTracks()[0];
+            var caps = track && track.getCapabilities ? track.getCapabilities() : null;
             if (caps && caps.torch) {
               $('btnFlash').classList.remove('hidden');
             }
@@ -1616,7 +1668,7 @@
       async function toggleFlash() {
         try {
           if (!state.stream) return;
-          const track = state.stream.getVideoTracks()[0];
+          var track = state.stream.getVideoTracks()[0];
           if (!track || !track.applyConstraints) return;
           state.torchOn = !state.torchOn;
           await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
@@ -1628,14 +1680,29 @@
         }
       }
 
+      async function applyHardwareZoom(z) {
+        try {
+          if (!state.stream || state.source !== 'camera') return false;
+          var track = state.stream.getVideoTracks()[0];
+          if (!track || !track.getCapabilities || !track.applyConstraints) return false;
+          var caps = track.getCapabilities();
+          if (caps && caps.zoom) {
+            var target = clamp(z, caps.zoom.min || 1, caps.zoom.max || 3);
+            await track.applyConstraints({ advanced: [{ zoom: target }] });
+            return true;
+          }
+        } catch (e) {}
+        return false;
+      }
+
       function handleUpload(file) {
-        if (!file || !file.type.startsWith('image/')) {
+        if (!file || !file.type || file.type.indexOf('image/') !== 0) {
           showToast('Pilih file gambar (JPG/PNG).');
           return;
         }
         try {
           if (state.stream) {
-            state.stream.getTracks().forEach((t) => t.stop());
+            state.stream.getTracks().forEach(function (t) { t.stop(); });
             state.stream = null;
           }
         } catch (e) {}
@@ -1646,53 +1713,51 @@
         $('cameraVideo').classList.add('hidden');
         $('uploadedImg').classList.remove('hidden');
 
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          $('uploadedImg').src = e.target.result;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          $('uploadedImg').src = ev.target.result;
           clearBoxes();
-          showToast('Foto dimuat! Tekan tombol bulat tengah untuk analisis AI.');
+          showToast('Foto dimuat! Tekan tombol Shutter tengah untuk analisis AI.');
         };
         reader.readAsDataURL(file);
       }
 
-      /* --- MODE SWITCHER --- */
+      /* --- MODE & SETTINGS --- */
       function selectMode(modeId) {
         if (!MODE_META[modeId]) return;
         state.mode = modeId;
-        const meta = MODE_META[modeId];
+        var meta = MODE_META[modeId];
         $('topModeLabel').textContent = meta.icon + ' ' + meta.name;
 
-        document.querySelectorAll('.mode-chip').forEach((chip) => {
-          chip.classList.toggle('active', chip.dataset.mode === modeId);
-        });
+        var chips = $('modeBar').querySelectorAll('.mode-chip');
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle('active', chips[i].getAttribute('data-mode') === modeId);
+        }
 
         if (modeId === 'auto_foto') {
           $('proHud').classList.remove('hidden');
-          $('rightLabel').textContent = 'Manual';
-          $('rightDot').classList.add('hidden');
         } else {
           $('proHud').classList.add('hidden');
           clearBoxes();
-          $('rightLabel').textContent = 'Hasil';
-          $('rightDot').classList.toggle('hidden', !state.lastData);
         }
       }
 
-      /* --- FILTERS, ZOOM & HUD --- */
-      function applySettings() {
-        const c = state.cfg;
-        const filterStr = `brightness(${c.bright}) contrast(${c.cont}) saturate(${c.sat})`;
+      async function applySettings() {
+        var c = state.cfg;
+        var filterStr = 'brightness(' + c.bright + ') contrast(' + c.cont + ') saturate(' + c.sat + ')';
         $('cameraVideo').style.filter = filterStr;
         $('uploadedImg').style.filter = filterStr;
-        $('mediaStage').style.transform = `scale(${c.zoom})`;
+
+        var usedHwZoom = await applyHardwareZoom(c.zoom);
+        $('mediaStage').style.transform = usedHwZoom ? 'scale(1)' : ('scale(' + c.zoom + ')');
 
         if (c.warm === 0) {
           $('warmthLayer').style.backgroundColor = 'transparent';
         } else {
-          const alpha = Math.min(0.35, Math.abs(c.warm) / 85);
+          var alpha = Math.min(0.35, Math.abs(c.warm) / 85);
           $('warmthLayer').style.backgroundColor = c.warm > 0
-            ? `rgba(255, 165, 50, ${alpha})`
-            : `rgba(60, 150, 255, ${alpha})`;
+            ? 'rgba(255, 165, 50, ' + alpha + ')'
+            : 'rgba(60, 150, 255, ' + alpha + ')';
         }
 
         $('hudIso').textContent = c.iso;
@@ -1704,151 +1769,132 @@
         $('slBright').value = c.bright; $('vBright').textContent = c.bright.toFixed(2);
         $('slCont').value = c.cont;     $('vCont').textContent = c.cont.toFixed(2);
         $('slSat').value = c.sat;       $('vSat').textContent = c.sat.toFixed(2);
-        $('slWarm').value = c.warm;     $('vWarm').textContent = c.warm;
+        $('slWarm').value = c.warm;     $('vWarm').textContent = String(c.warm);
 
-        document.querySelectorAll('.zoom-btn').forEach((btn) => {
-          const z = parseFloat(btn.dataset.zoom);
-          btn.classList.toggle('active', Math.abs(c.zoom - z) < 0.25);
-        });
+        var zBtns = $('zoomGroup').querySelectorAll('.zoom-btn');
+        for (var i = 0; i < zBtns.length; i++) {
+          var z = parseFloat(zBtns[i].getAttribute('data-zoom'));
+          zBtns[i].classList.toggle('active', Math.abs(c.zoom - z) < 0.25);
+        }
       }
 
-      /* --- CANVAS CAPTURE --- */
-      function drawFrameToCanvas(canvas, withEffects) {
-        const src = state.source === 'camera' ? $('cameraVideo') : $('uploadedImg');
-        const sw0 = src.videoWidth || src.naturalWidth;
-        const sh0 = src.videoHeight || src.naturalHeight;
-        if (!sw0 || !sh0) return false;
+      /* --- IMAGE CAPTURE & COMPRESSION (MAX 1024px JPEG 0.8) --- */
+      function captureBase64ForAi() {
+        var src = state.source === 'camera' ? $('cameraVideo') : $('uploadedImg');
+        var sw = src.videoWidth || src.naturalWidth;
+        var sh = src.videoHeight || src.naturalHeight;
+        if (!sw || !sh) return null;
 
-        const ctx = canvas.getContext('2d');
-        const cw = canvas.width;
-        const ch = canvas.height;
-        const sr = sw0 / sh0;
-        const dr = cw / ch;
-        let sx = 0, sy = 0, sw = sw0, sh = sh0;
+        var maxW = 1024;
+        var scale = sw > maxW ? (maxW / sw) : 1;
+        var cw = Math.round(sw * scale);
+        var ch = Math.round(sh * scale);
 
-        if (sr > dr) {
-          sw = sh0 * dr;
-          sx = (sw0 - sw) / 2;
-        } else {
-          sh = sw0 / dr;
-          sy = (sh0 - sh) / 2;
-        }
-
-        if (withEffects) {
-          const z = Math.max(1, state.cfg.zoom);
-          const zw = sw / z;
-          const zh = sh / z;
-          sx += (sw - zw) / 2;
-          sy += (sh - zh) / 2;
-          sw = zw;
-          sh = zh;
-          ctx.filter = `brightness(${state.cfg.bright}) contrast(${state.cfg.cont}) saturate(${state.cfg.sat})`;
-        }
-
-        ctx.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
-        ctx.filter = 'none';
-        return true;
-      }
-
-      function captureBase64() {
-        const c = document.createElement('canvas');
-        c.width = 540;
-        c.height = 960;
-        if (!drawFrameToCanvas(c, false)) return null;
-        return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+        var c = document.createElement('canvas');
+        c.width = cw;
+        c.height = ch;
+        var ctx = c.getContext('2d');
+        ctx.drawImage(src, 0, 0, cw, ch);
+        return c.toDataURL('image/jpeg', 0.8).split(',')[1];
       }
 
       function saveFinalPhoto() {
         $('flashOverlay').classList.remove('hidden');
-        setTimeout(() => $('flashOverlay').classList.add('hidden'), 260);
+        setTimeout(function () { $('flashOverlay').classList.add('hidden'); }, 260);
 
-        const c = document.createElement('canvas');
-        c.width = 900;
-        c.height = 1600;
-        if (!drawFrameToCanvas(c, true)) {
+        var src = state.source === 'camera' ? $('cameraVideo') : $('uploadedImg');
+        var sw0 = src.videoWidth || src.naturalWidth;
+        var sh0 = src.videoHeight || src.naturalHeight;
+        if (!sw0 || !sh0) {
           showToast('Belum ada gambar untuk disimpan.');
           return;
         }
-        const url = c.toDataURL('image/jpeg', 0.92);
+
+        var c = document.createElement('canvas');
+        c.width = Math.min(sw0, 1280);
+        c.height = Math.round(sh0 * (c.width / sw0));
+        var ctx = c.getContext('2d');
+
+        var z = Math.max(1, state.cfg.zoom);
+        var zw = sw0 / z;
+        var zh = sh0 / z;
+        var sx = (sw0 - zw) / 2;
+        var sy = (sh0 - zh) / 2;
+
+        ctx.filter = 'brightness(' + state.cfg.bright + ') contrast(' + state.cfg.cont + ') saturate(' + state.cfg.sat + ')';
+        ctx.drawImage(src, sx, sy, zw, zh, 0, 0, c.width, c.height);
+        ctx.filter = 'none';
+
+        if (state.cfg.warm !== 0) {
+          var alpha = Math.min(0.28, Math.abs(state.cfg.warm) / 95);
+          ctx.fillStyle = state.cfg.warm > 0
+            ? 'rgba(255, 165, 50, ' + alpha + ')'
+            : 'rgba(60, 150, 255, ' + alpha + ')';
+          ctx.fillRect(0, 0, c.width, c.height);
+        }
+
+        var url = c.toDataURL('image/jpeg', 0.92);
         $('capPreviewImg').src = url;
         $('btnDownload').href = url;
-        $('btnDownload').download = 'ai-cam-' + Date.now() + '.jpg';
-        $('captureMeta').textContent = `ISO ${state.cfg.iso} • ${state.cfg.s} • ${Math.round(state.cfg.wb)}K • ${state.cfg.zoom.toFixed(1)}x`;
+        $('btnDownload').download = 'ai-smartcam-' + Date.now() + '.jpg';
+        $('captureMeta').textContent = 'ISO ' + state.cfg.iso + ' • ' + state.cfg.s + ' • ' + Math.round(state.cfg.wb) + 'K • ' + state.cfg.zoom.toFixed(1) + 'x';
         $('captureModal').classList.remove('hidden');
       }
 
-      /* --- GEMINI API WITH EXPONENTIAL BACKOFF --- */
-      function getPrompt(mode) {
-        const map = {
-          auto_foto: 'Temukan 1-3 objek paling menarik untuk difoto. Balas JSON persis: {"objects":[{"label":"nama objek","box_2d":[ymin,xmin,ymax,xmax],"score":92,"tip":"saran angle singkat","iso":"100","s":"1/125","wb":5200,"ev":0,"zoom":1.2,"bright":1.05,"cont":1.08,"sat":1.12,"warm":4}]} (skala box_2d 0-1000, Bahasa Indonesia).',
-          translate: 'Terjemahkan semua teks bahasa asing pada gambar ke Bahasa Indonesia. Balas JSON: {"lang":"bahasa asal","orig":"teks asli","trans":"terjemahan Bahasa Indonesia"}.',
-          struk_split: 'Baca struk belanja/makan ini. Balas JSON: {"store":"nama toko","items":[{"name":"nama item","qty":1,"price":25000}],"tax":0,"service":0,"total":25000} (harga angka murni tanpa Rp).',
-          cek_produk: 'Analisis komposisi/ingredients makanan atau skincare pada gambar. Balas JSON: {"product":"nama produk","summary":"ringkasan singkat","items":[{"name":"nama bahan","level":"Aman|Perhatian|Waspada","note":"penjelasan singkat"}]}.',
-          catatan_rapi: 'Rapikan tulisan papan tulis/dokumen ini menjadi catatan terstruktur. Balas JSON: {"title":"judul","points":["poin penting 1"],"todos":["daftar tugas 1"]}.',
-          cek_error: 'Identifikasi kode error atau lampu indikator pada gambar. Balas JSON: {"title":"nama error","urgency":"Tinggi|Sedang|Rendah","meaning":"arti error","steps":["langkah perbaikan 1"]}.',
-          tutor_soal: 'Bahas soal pada gambar langkah demi langkah. Balas JSON: {"subject":"mata pelajaran","formula":"rumus/konsep","steps":["langkah 1"],"answer":"jawaban akhir"}.',
-          dokter_tanaman: 'Diagnosis kondisi daun/tanaman pada gambar. Balas JSON: {"name":"nama tanaman","severity":"Ringan|Sedang|Parah","diagnosis":"penjelasan masalah","steps":["cara perawatan 1"]}.',
-          palet_warna: 'Ekstrak 5 kode warna HEX dominan paling estetik dari gambar. Balas JSON: {"title":"nama palet","colors":[{"hex":"#E07A5F","name":"nama warna","role":"Utama"}],"tip":"saran paduan warna"}.',
-          caption_ig: 'Buat 3 caption Instagram/TikTok (Santai, Estetik, Profesional) sesuai gambar. Balas JSON: {"captions":[{"style":"Santai","text":"isi caption","tags":"#tag1 #tag2"}]}.',
-          rate_outfit: 'Nilai outfit atau tata ruangan pada gambar (skor 1-100). Balas JSON: {"score":86,"vibe":"julukan gaya","analysis":"ulasan singkat","tips":["saran perbaikan 1","saran perbaikan 2","saran perbaikan 3"]}.'
-        };
-        return map[mode] || map.auto_foto;
-      async function getCandidateModels(apiKey, preferredModel) {
-        const candidates = [];
-        const addUnique = (m) => {
-          const clean = String(m || '').trim().replace(/^models\//, '');
-          if (clean && !candidates.includes(clean)) candidates.push(clean);
-        };
-
-        if (preferredModel) addUnique(preferredModel);
-        PRIORITY_MODELS.forEach(addUnique);
-
+      /* --- GEMINI API HELPERS --- */
+      async function extractErrorMessage(res) {
         try {
-          const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(listUrl);
-          if (res.ok) {
-            const data = await res.json();
-            const models = Array.isArray(data.models) ? data.models : [];
-            const excluded = ['embedding', 'tts', 'imagen', 'audio', 'veo', 'aqa', 'gemini-1.5', 'gemini-2.5-flash'];
-            models.forEach((m) => {
-              const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
-              const name = String(m.name || '').replace(/^models\//, '');
-              const lower = name.toLowerCase();
-              if (!methods.includes('generateContent')) return;
-              if (!lower.includes('gemini')) return;
-              // Izinkan gemini-2.5-flash-lite tapi hindari gemini-2.5-flash yang deprecated
-              if (lower === 'gemini-2.5-flash') return;
-              if (excluded.some((ex) => ex !== 'gemini-2.5-flash' && lower.includes(ex))) return;
-              if (lower.includes('gemini-3') || lower.includes('gemini-4') || lower.includes('flash')) {
-                addUnique(name);
-              }
-            });
-          } else if (res.status === 400 || res.status === 401 || res.status === 403) {
-            const errMsg = await extractApiError(res);
-            const err = new Error(errMsg);
-            err.status = res.status;
-            throw err;
+          var data = await res.json();
+          if (data && data.error && data.error.message) {
+            return data.error.message;
           }
-        } catch (e) {
-          if (e && (e.status === 400 || e.status === 401 || e.status === 403)) throw e;
-        }
-
-        return candidates;
+        } catch (e) {}
+        return 'HTTP ' + res.status;
       }
 
-      async function findWorkingModel(apiKey, preferredModel, onProgress) {
-        const candidates = await getCandidateModels(apiKey, preferredModel);
-        let lastErr = new Error('Tidak ada model Gemini yang merespons.');
+      async function fetchWithBackoff(url, options, maxRetries) {
+        var delay = 1000;
+        var lastRes = null;
+        for (var i = 0; i <= maxRetries; i++) {
+          lastRes = await fetch(url, options);
+          if (lastRes.status !== 429 && lastRes.status < 500) {
+            return lastRes;
+          }
+          if (i < maxRetries) {
+            await new Promise(function (resolve) { setTimeout(resolve, delay); });
+            delay *= 2;
+          }
+        }
+        return lastRes;
+      }
 
-        for (const model of candidates) {
-          if (onProgress) onProgress(model);
-          const pingUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const res = await fetch(pingUrl, {
+      function buildModelOrder(manualModel) {
+        var list = [];
+        function add(m) {
+          var clean = String(m || '').trim().replace(/^models\//, '');
+          if (clean && list.indexOf(clean) === -1) list.push(clean);
+        }
+        if (manualModel) add(manualModel);
+        for (var i = 0; i < FALLBACK_MODELS.length; i++) {
+          add(FALLBACK_MODELS[i]);
+        }
+        return list;
+      }
+
+      async function findWorkingModel(apiKey, manualModel, onTry) {
+        var candidates = buildModelOrder(manualModel);
+        var lastErr = new Error('Tidak ada model Gemini yang tersedia.');
+
+        for (var i = 0; i < candidates.length; i++) {
+          var model = candidates[i];
+          if (onTry) onTry(model);
+
+          var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+          var res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              contents: [{ parts: [{ text: 'hi' }] }],
-              generationConfig: { maxOutputTokens: 5 }
+              contents: [{ parts: [{ text: 'OK' }] }]
             })
           });
 
@@ -1856,153 +1902,187 @@
             return model;
           }
 
-          const errMsg = await extractApiError(res);
-          const err = new Error(errMsg);
+          var msg = await extractErrorMessage(res);
+          var err = new Error(msg);
           err.status = res.status;
 
-          // Jika API Key invalid / dibatasi, langsung berhenti
-          if (res.status === 400 || res.status === 401 || res.status === 403) {
+          if (res.status === 400 || res.status === 401 || res.status === 403 || res.status === 429) {
             throw err;
           }
-          // Jika 404 (model deprecated/tidak ada), lanjut coba kandidat berikutnya
           lastErr = err;
         }
-
         throw lastErr;
       }
 
+      function getPrompt(mode) {
+        var suffix = ' Kembalikan HANYA JSON murni yang valid tanpa teks pembuka/penutup dan tanpa markdown.';
+        var map = {
+          auto_foto: 'Temukan 1-3 objek paling menarik untuk difoto. Format JSON: {"objects":[{"label":"nama objek","box_2d":[ymin,xmin,ymax,xmax],"score":92,"tip":"saran angle singkat","iso":"100","s":"1/125","wb":5200,"ev":0,"zoom":1.2,"bright":1.05,"cont":1.08,"sat":1.12,"warm":4}]} (skala box_2d 0-1000, Bahasa Indonesia).' + suffix,
+          translate: 'Terjemahkan semua teks bahasa asing pada gambar ke Bahasa Indonesia. Format JSON: {"lang":"bahasa asal","orig":"teks asli","trans":"terjemahan Bahasa Indonesia"}.' + suffix,
+          struk_split: 'Baca struk belanja/makan ini. Format JSON: {"store":"nama toko","items":[{"name":"nama item","qty":1,"price":25000}],"tax":0,"service":0,"total":25000} (harga angka murni tanpa Rp).' + suffix,
+          cek_produk: 'Analisis komposisi/ingredients makanan atau skincare pada gambar. Format JSON: {"product":"nama produk","summary":"ringkasan singkat","items":[{"name":"nama bahan","level":"Aman|Perhatian|Hindari","note":"penjelasan singkat"}]}.' + suffix,
+          catatan_rapi: 'Rapikan tulisan papan tulis/dokumen ini menjadi catatan terstruktur. Format JSON: {"title":"judul","points":["poin penting 1"],"todos":["daftar tugas 1"]}.' + suffix,
+          cek_error: 'Identifikasi kode error atau lampu indikator pada gambar. Format JSON: {"title":"nama error","urgency":"Tinggi|Sedang|Rendah","meaning":"arti error","steps":["langkah perbaikan 1"]}.' + suffix,
+          tutor_soal: 'Bahas soal pada gambar langkah demi langkah. Format JSON: {"subject":"mata pelajaran","formula":"rumus/konsep","steps":["langkah 1"],"answer":"jawaban akhir"}.' + suffix,
+          dokter_tanaman: 'Diagnosis kondisi daun/tanaman pada gambar. Format JSON: {"name":"nama tanaman","severity":"Ringan|Sedang|Parah","diagnosis":"penjelasan masalah","steps":["cara perawatan 1"]}.' + suffix,
+          palet_warna: 'Ekstrak 5 kode warna HEX dominan paling estetik dari gambar. Format JSON: {"title":"nama palet","colors":[{"hex":"#E07A5F","name":"nama warna","role":"Utama"}],"tip":"saran paduan warna"}.' + suffix,
+          caption_ig: 'Buat 3 caption Instagram/TikTok (Santai, Estetik, Profesional) sesuai gambar. Format JSON: {"captions":[{"style":"Santai","text":"isi caption","tags":"#tag1 #tag2"}]}.' + suffix,
+          rate_outfit: 'Nilai outfit atau tata ruangan pada gambar dengan skor estetika 1 sampai 10. Format JSON: {"score":8.5,"vibe":"julukan gaya","analysis":"ulasan singkat","tips":["saran perbaikan 1","saran perbaikan 2","saran perbaikan 3"]}.' + suffix
+        };
+        return map[mode] || map.auto_foto;
+      }
+
+      function safeParseAiJson(rawText) {
+        if (!rawText) return null;
+        var cleaned = String(rawText).trim();
+        cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+        try {
+          return JSON.parse(cleaned);
+        } catch (e) {
+          var firstBrace = cleaned.indexOf('{');
+          var lastBrace = cleaned.lastIndexOf('}');
+          if (firstBrace !== -1 && lastBrace > firstBrace) {
+            try {
+              return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+            } catch (e2) {}
+          }
+        }
+        return null;
+      }
+
+      /* --- RUN AI ANALYSIS --- */
       async function runAiAnalysis() {
         if (state.scanning) return;
 
-        const b64 = captureBase64();
+        var b64 = captureBase64ForAi();
         if (!b64) {
           showToast('Nyalakan kamera atau Upload Foto dulu.');
           return;
         }
 
-        const customKey = getApiKey();
+        var customKey = getStored(STORAGE_KEY);
         if (!customKey && !isPreviewEnv()) {
-          showToast('Masukkan Gemini API Key dulu agar AI aktif di Safari.', 5500, true);
+          showToast('Masukkan Gemini API Key dulu agar AI aktif.', 5000, true);
           return;
         }
 
-        const apiKey = customKey || '';
+        var apiKey = customKey || '';
         state.scanning = true;
         $('scanOverlay').classList.remove('hidden');
         showToast('AI sedang menganalisis...', 5000);
 
-        const requestBody = JSON.stringify({
+        var bodyPayload = JSON.stringify({
           contents: [{
             role: 'user',
             parts: [
               { text: getPrompt(state.mode) },
               { inlineData: { mimeType: 'image/jpeg', data: b64 } }
             ]
-          }],
-          generationConfig: {
-            responseMimeType: 'application/json',
-            temperature: 0.3
-          }
+          }]
         });
 
         try {
-          let model = customKey ? (getActiveModel() || DEFAULT_MODEL) : 'gemini-3-flash-preview';
-          let apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          let res = await fetchWithBackoff(apiUrl, {
+          var model = customKey ? (getStored(STORAGE_MODEL) || DEFAULT_MODEL) : 'gemini-3-flash-preview';
+          var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+          var res = await fetchWithBackoff(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: requestBody
+            body: bodyPayload
           }, 2);
 
-          // Jika terjadi HTTP 404 dengan customKey, cari model aktif yang lolos ping & coba ulang sekali
           if (res.status === 404 && customKey) {
-            model = await findWorkingModel(customKey, DEFAULT_MODEL);
-            setActiveModel(model);
+            model = await findWorkingModel(customKey, '');
+            setStored(STORAGE_MODEL, model);
             updateApiUi();
-            apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            res = await fetchWithBackoff(apiUrl, {
+            url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+            res = await fetchWithBackoff(url, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: requestBody
+              body: bodyPayload
             }, 1);
           }
 
           if (!res.ok) {
-            const errMsg = await extractApiError(res);
-            const err = new Error(errMsg);
+            var errMsg = await extractErrorMessage(res);
+            var err = new Error(errMsg);
             err.status = res.status;
             throw err;
           }
 
-          const json = await res.json();
-          const rawText = json && json.candidates && json.candidates[0] &&
-            json.candidates[0].content && json.candidates[0].content.parts &&
-            json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text;
+          var json = await res.json();
+          var rawText = '';
+          if (json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0]) {
+            rawText = json.candidates[0].content.parts[0].text || '';
+          }
 
           if (!rawText) throw new Error('Respon AI kosong.');
-          const data = JSON.parse(rawText);
+          var parsed = safeParseAiJson(rawText);
 
-          if (state.mode === 'auto_foto') {
-            const objs = Array.isArray(data.objects) ? data.objects : [];
-            if (!objs.length) {
+          if (state.mode === 'auto_foto' && parsed && Array.isArray(parsed.objects)) {
+            if (!parsed.objects.length) {
               clearBoxes();
               showToast('Objek belum terdeteksi, coba geser kamera.');
             } else {
-              objs.sort((a, b) => (b.score || 0) - (a.score || 0));
-              state.objects = objs;
+              parsed.objects.sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+              state.objects = parsed.objects;
               selectObject(0);
-              showToast(`Ditemukan ${objs.length} objek! Auto-setting aktif.`);
+              showToast('Ditemukan ' + parsed.objects.length + ' objek! Auto-setting aktif.');
             }
           } else {
             state.lastMode = state.mode;
-            state.lastData = data;
-            $('rightDot').classList.remove('hidden');
-            openSheet(state.mode, data);
+            state.lastData = parsed;
+            state.lastRaw = rawText;
+            $('btnQuickResult').classList.remove('hidden');
+            openSheet(state.mode, parsed, rawText);
           }
         } catch (err) {
-          const needKeyBtn = err.status === 400 || err.status === 401 || err.status === 403;
-          showToast(err.message || 'Gagal menganalisis. Cek koneksi internet atau coba lagi.', 6000, needKeyBtn);
+          var needKey = err && (err.status === 400 || err.status === 401 || err.status === 403);
+          showToast((err && err.message) ? err.message : 'Gagal menganalisis foto.', 5500, needKey);
         } finally {
           state.scanning = false;
           $('scanOverlay').classList.add('hidden');
         }
       }
 
-      /* --- BOUNDING BOXES --- */
+      /* --- BOUNDING BOXES (AUTO FOTO) --- */
       function clearBoxes() {
         state.objects = [];
         state.selObj = -1;
         $('bboxLayer').innerHTML = '';
+        $('objPills').innerHTML = '';
         $('objBanner').classList.add('hidden');
       }
 
       function selectObject(idx) {
-        const obj = state.objects[idx];
+        var obj = state.objects[idx];
         if (!obj) return;
         state.selObj = idx;
         $('bboxLayer').innerHTML = '';
+        $('objPills').innerHTML = '';
 
-        state.objects.forEach((item, i) => {
-          if (!Array.isArray(item.box_2d) || item.box_2d.length !== 4) return;
-          const [y1, x1, y2, x2] = item.box_2d;
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'bbox-btn' + (i === idx ? ' selected' : '');
-          btn.style.top = clamp(y1 / 10, 0, 92) + '%';
-          btn.style.left = clamp(x1 / 10, 0, 92) + '%';
-          btn.style.width = clamp((x2 - x1) / 10, 8, 98) + '%';
-          btn.style.height = clamp((y2 - y1) / 10, 8, 98) + '%';
-          btn.innerHTML = `<span class="bbox-tag">${esc(item.label)} ${Math.round(item.score || 90)}</span>`;
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            selectObject(i);
-          });
-          $('bboxLayer').appendChild(btn);
-        });
+        for (var i = 0; i < state.objects.length; i++) {
+          var item = state.objects[i];
+          if (Array.isArray(item.box_2d) && item.box_2d.length === 4) {
+            var y1 = item.box_2d[0], x1 = item.box_2d[1], y2 = item.box_2d[2], x2 = item.box_2d[3];
+            var box = el('div', 'bbox-box' + (i === idx ? ' selected' : ''));
+            box.style.top = clamp(y1 / 10, 0, 92) + '%';
+            box.style.left = clamp(x1 / 10, 0, 92) + '%';
+            box.style.width = clamp((x2 - x1) / 10, 8, 98) + '%';
+            box.style.height = clamp((y2 - y1) / 10, 8, 98) + '%';
+            var tag = el('span', 'bbox-tag', (item.label || 'Objek') + ' ' + Math.round(item.score || 90));
+            box.appendChild(tag);
+            $('bboxLayer').appendChild(box);
+          }
 
-        $('objScore').textContent = Math.round(obj.score || 90);
+          var pill = el('button', 'obj-pill-btn' + (i === idx ? ' active' : ''), (item.label || 'Objek') + ' (' + Math.round(item.score || 90) + ')');
+          pill.type = 'button';
+          pill.setAttribute('data-obj-idx', String(i));
+          $('objPills').appendChild(pill);
+        }
+
+        $('objScore').textContent = String(Math.round(obj.score || 90));
         $('objName').textContent = obj.label || 'Objek';
-        $('objTip').textContent = obj.tip ? 'Tips: ' + obj.tip : '';
+        $('objTip').textContent = obj.tip ? ('Tips: ' + obj.tip) : '';
         $('objBanner').classList.remove('hidden');
 
         state.cfg = {
@@ -2019,201 +2099,333 @@
         applySettings();
       }
 
-      /* --- SLIDE-UP BOTTOM SHEET RENDERER --- */
-      function openSheet(mode, d) {
-        const meta = MODE_META[mode] || MODE_META.translate;
+      /* --- SLIDE-UP BOTTOM SHEET RENDERER (PURE DOM, ZERO NESTED TEMPLATES) --- */
+      function renderRawFallback(box, rawText) {
+        var card = el('div', 'res-card');
+        var row = el('div', 'res-row');
+        row.appendChild(el('span', 'res-label', 'Hasil Analisis AI'));
+        var cpBtn = el('button', 'btn-primary btn-sm', 'Copy');
+        cpBtn.type = 'button';
+        cpBtn.addEventListener('click', function () { copyText(rawText, 'Hasil AI'); });
+        row.appendChild(cpBtn);
+        card.appendChild(row);
+        card.appendChild(el('p', 'res-text', rawText));
+        box.appendChild(card);
+      }
+
+      function openSheet(mode, d, rawText) {
+        var meta = MODE_META[mode] || MODE_META.translate;
         $('sheetIcon').textContent = meta.icon;
         $('sheetTitle').textContent = meta.name;
-        const box = $('sheetContent');
+        var box = $('sheetContent');
         box.innerHTML = '';
 
-        if (mode === 'translate') {
-          box.innerHTML = `
-            <div><span class="badge amber">Bahasa: ${esc(d.lang)}</span></div>
-            <div class="res-card">
-              <div class="res-row">
-                <span class="res-label">Terjemahan Indonesia</span>
-                <button id="cpTr" type="button" class="btn-primary btn-sm">Copy</button>
-              </div>
-              <p class="res-text">${esc(d.trans)}</p>
-            </div>
-            <div class="res-card dark">
-              <span class="res-label">Teks Asli</span>
-              <p class="res-muted">${esc(d.orig)}</p>
-            </div>`;
-          $('cpTr').addEventListener('click', () => copyText(d.trans || '', 'Terjemahan'));
+        if (!d || typeof d !== 'object') {
+          renderRawFallback(box, rawText || 'Tidak ada data.');
+        } else if (mode === 'translate') {
+          var bWrap = el('div');
+          bWrap.appendChild(el('span', 'badge amber', 'Bahasa: ' + (d.lang || 'Asing')));
+          box.appendChild(bWrap);
+
+          var c1 = el('div', 'res-card');
+          var r1 = el('div', 'res-row');
+          r1.appendChild(el('span', 'res-label', 'Terjemahan Indonesia'));
+          var cpTr = el('button', 'btn-primary btn-sm', 'Copy');
+          cpTr.type = 'button';
+          cpTr.addEventListener('click', function () { copyText(d.trans || '', 'Terjemahan'); });
+          r1.appendChild(cpTr);
+          c1.appendChild(r1);
+          c1.appendChild(el('p', 'res-text', d.trans || ''));
+          box.appendChild(c1);
+
+          var c2 = el('div', 'res-card dark');
+          c2.appendChild(el('span', 'res-label', 'Teks Asli'));
+          c2.appendChild(el('p', 'res-muted', d.orig || ''));
+          box.appendChild(c2);
         } else if (mode === 'struk_split') {
-          const items = Array.isArray(d.items) ? d.items : [];
+          var items = Array.isArray(d.items) ? d.items : [];
           state.splitPeople = 2;
-          state.splitSelected = new Set(items.map((_, i) => i));
-          box.innerHTML = `
-            <div class="res-row">
-              <strong style="font-size:14px;">${esc(d.store || 'Struk Belanja')}</strong>
-              <div class="counter-box">
-                <button id="pMin" type="button" class="counter-btn">-</button>
-                <span id="pCnt" style="font-family:var(--font-mono); font-size:12px; color:var(--amber);">2 Org</span>
-                <button id="pPls" type="button" class="counter-btn">+</button>
-              </div>
-            </div>
-            <div id="spList"></div>
-            <div class="split-grid">
-              <div class="res-card amber">
-                <span class="res-label" style="color:#fcd34d;">Bagi Rata</span>
-                <div id="spEq" style="font-family:var(--font-mono); font-weight:800; font-size:15px; margin-top:4px;"></div>
-              </div>
-              <div class="res-card green">
-                <span class="res-label" style="color:#6ee7b7;">Item Tercentang</span>
-                <div id="spSel" style="font-family:var(--font-mono); font-weight:800; font-size:15px; margin-top:4px;"></div>
-              </div>
-            </div>`;
-          const calc = () => {
-            const sub = items.reduce((a, b) => a + (Number(b.price) || 0), 0);
-            const ext = (Number(d.tax) || 0) + (Number(d.service) || 0);
-            const tot = Number(d.total) || (sub + ext);
-            let sel = 0;
-            state.splitSelected.forEach((i) => { sel += Number(items[i] && items[i].price) || 0; });
-            $('pCnt').textContent = state.splitPeople + ' Org';
-            $('spEq').textContent = formatRp(tot / Math.max(1, state.splitPeople));
-            $('spSel').textContent = formatRp(sel + (sub > 0 ? ext * (sel / sub) : 0));
-          };
-          items.forEach((it, i) => {
-            const lbl = document.createElement('label');
-            lbl.className = 'check-row';
-            lbl.innerHTML = `<span class="check-left"><input type="checkbox" checked /><span>${esc(it.qty || 1)}x ${esc(it.name)}</span></span><span style="font-family:var(--font-mono);">${formatRp(it.price)}</span>`;
-            lbl.querySelector('input').addEventListener('change', (e) => {
-              if (e.target.checked) state.splitSelected.add(i);
-              else state.splitSelected.delete(i);
-              calc();
+          state.splitSelected = {};
+          for (var i = 0; i < items.length; i++) state.splitSelected[i] = true;
+
+          var topRow = el('div', 'res-row');
+          var storeTitle = el('strong', '', d.store || 'Struk Belanja');
+          storeTitle.style.fontSize = '14px';
+          topRow.appendChild(storeTitle);
+
+          var counter = el('div', 'counter-box');
+          var btnMin = el('button', 'counter-btn', '-');
+          btnMin.type = 'button';
+          var cntSpan = el('span', '', '2 Org');
+          cntSpan.style.fontFamily = 'var(--font-mono)';
+          cntSpan.style.fontSize = '12px';
+          cntSpan.style.color = 'var(--amber)';
+          var btnPls = el('button', 'counter-btn', '+');
+          btnPls.type = 'button';
+          counter.appendChild(btnMin);
+          counter.appendChild(cntSpan);
+          counter.appendChild(btnPls);
+          topRow.appendChild(counter);
+          box.appendChild(topRow);
+
+          var listWrap = el('div');
+          box.appendChild(listWrap);
+
+          var grid = el('div', 'split-grid');
+          var eqCard = el('div', 'res-card amber');
+          var eqLbl = el('span', 'res-label', 'Bagi Rata');
+          eqLbl.style.color = '#fcd34d';
+          var eqVal = el('div', '', 'Rp 0');
+          eqVal.style.fontFamily = 'var(--font-mono)';
+          eqVal.style.fontWeight = '800';
+          eqVal.style.fontSize = '15px';
+          eqVal.style.marginTop = '4px';
+          eqCard.appendChild(eqLbl);
+          eqCard.appendChild(eqVal);
+
+          var selCard = el('div', 'res-card green');
+          var selLbl = el('span', 'res-label', 'Item Tercentang');
+          selLbl.style.color = '#6ee7b7';
+          var selVal = el('div', '', 'Rp 0');
+          selVal.style.fontFamily = 'var(--font-mono)';
+          selVal.style.fontWeight = '800';
+          selVal.style.fontSize = '15px';
+          selVal.style.marginTop = '4px';
+          selCard.appendChild(selLbl);
+          selCard.appendChild(selVal);
+
+          grid.appendChild(eqCard);
+          grid.appendChild(selCard);
+          box.appendChild(grid);
+
+          function recalcSplit() {
+            var sub = 0;
+            for (var k = 0; k < items.length; k++) sub += (Number(items[k].price) || 0);
+            var ext = (Number(d.tax) || 0) + (Number(d.service) || 0);
+            var tot = Number(d.total) || (sub + ext);
+            var sel = 0;
+            for (var j = 0; j < items.length; j++) {
+              if (state.splitSelected[j]) sel += (Number(items[j].price) || 0);
+            }
+            cntSpan.textContent = state.splitPeople + ' Org';
+            eqVal.textContent = formatRp(tot / Math.max(1, state.splitPeople));
+            selVal.textContent = formatRp(sel + (sub > 0 ? ext * (sel / sub) : 0));
+          }
+
+          items.forEach(function (it, idx) {
+            var lbl = el('label', 'check-row');
+            var left = el('span', 'check-left');
+            var cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = true;
+            cb.addEventListener('change', function () {
+              state.splitSelected[idx] = cb.checked;
+              recalcSplit();
             });
-            $('spList').appendChild(lbl);
+            left.appendChild(cb);
+            left.appendChild(el('span', '', (it.qty || 1) + 'x ' + (it.name || 'Item')));
+            var pr = el('span', '', formatRp(it.price));
+            pr.style.fontFamily = 'var(--font-mono)';
+            lbl.appendChild(left);
+            lbl.appendChild(pr);
+            listWrap.appendChild(lbl);
           });
-          $('pMin').addEventListener('click', () => { state.splitPeople = Math.max(1, state.splitPeople - 1); calc(); });
-          $('pPls').addEventListener('click', () => { state.splitPeople = Math.min(20, state.splitPeople + 1); calc(); });
-          calc();
+
+          btnMin.addEventListener('click', function () {
+            state.splitPeople = Math.max(1, state.splitPeople - 1);
+            recalcSplit();
+          });
+          btnPls.addEventListener('click', function () {
+            state.splitPeople = Math.min(20, state.splitPeople + 1);
+            recalcSplit();
+          });
+          recalcSplit();
         } else if (mode === 'cek_produk') {
-          const badgeClass = (lv) => {
-            const s = String(lv || '').toLowerCase();
-            if (s.includes('waspada') || s.includes('merah')) return 'red';
-            if (s.includes('perhatian') || s.includes('kuning')) return 'amber';
-            return 'green';
-          };
-          box.innerHTML = `
-            <div class="res-card">
-              <strong style="font-size:14px;">${esc(d.product || 'Produk')}</strong>
-              <p class="res-muted">${esc(d.summary)}</p>
-            </div>` +
-            (d.items || []).map((x) => `
-              <div class="res-card dark">
-                <div class="res-row">
-                  <strong style="font-size:12.5px;">${esc(x.name)}</strong>
-                  <span class="badge ${badgeClass(x.level)}">${esc(x.level)}</span>
-                </div>
-                <p class="res-muted">${esc(x.note)}</p>
-              </div>`).join('');
-        } else if (mode === 'catatan_rapi') {
-          const fullText = `${d.title || 'Catatan'}\n\n${(d.points || []).map((p) => '- ' + p).join('\n')}\n\n${(d.todos || []).map((t) => '[ ] ' + t).join('\n')}`;
-          box.innerHTML = `
-            <div class="res-row">
-              <strong style="font-size:14px;">${esc(d.title || 'Catatan Rapi')}</strong>
-              <button id="cpNote" type="button" class="btn-primary btn-sm">Copy</button>
-            </div>
-            <div class="res-card">
-              <span class="res-label">Ringkasan Poin</span>
-              <ul class="res-list">${(d.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-            </div>
-            <div class="res-card dark">
-              <span class="res-label">Checklist Tugas</span>
-              <div style="margin-top:8px;">
-                ${(d.todos || []).map((t) => `<label class="check-row"><span class="check-left"><input type="checkbox" /><span>${esc(t)}</span></span></label>`).join('')}
-              </div>
-            </div>`;
-          $('cpNote').addEventListener('click', () => copyText(fullText, 'Catatan'));
-        } else if (mode === 'cek_error') {
-          box.innerHTML = `
-            <div class="res-card">
-              <div class="res-row">
-                <strong style="font-size:14px;">${esc(d.title)}</strong>
-                <span class="badge amber">${esc(d.urgency)}</span>
-              </div>
-              <p class="res-muted">${esc(d.meaning)}</p>
-            </div>
-            <div class="res-card dark">
-              <span class="res-label">Langkah Perbaikan</span>
-              <ol class="res-list">${(d.steps || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
-            </div>`;
-        } else if (mode === 'tutor_soal') {
-          box.innerHTML = `
-            <div class="res-card">
-              <span class="badge amber">${esc(d.subject)}</span>
-              <p class="res-text">${esc(d.formula)}</p>
-            </div>
-            <div class="res-card dark">
-              <span class="res-label">Langkah Penyelesaian</span>
-              <ol class="res-list">${(d.steps || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
-            </div>
-            <div class="res-card green">
-              <span class="res-label" style="color:#6ee7b7;">Jawaban Akhir</span>
-              <p class="res-text" style="font-weight:700; font-size:14px;">${esc(d.answer)}</p>
-            </div>`;
-        } else if (mode === 'dokter_tanaman') {
-          box.innerHTML = `
-            <div class="res-card">
-              <div class="res-row">
-                <strong style="font-size:14px;">${esc(d.name)}</strong>
-                <span class="badge amber">${esc(d.severity)}</span>
-              </div>
-              <p class="res-muted">${esc(d.diagnosis)}</p>
-            </div>
-            <div class="res-card dark">
-              <span class="res-label">Saran Perawatan</span>
-              <ol class="res-list">${(d.steps || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
-            </div>`;
-        } else if (mode === 'palet_warna') {
-          box.innerHTML = `
-            <strong style="font-size:14px;">${esc(d.title || 'Palet Warna')}</strong>
-            <div id="swList" style="display:flex; flex-direction:column; gap:8px;"></div>
-            <div class="res-card"><span class="res-label">Tips Paduan</span><p class="res-muted">${esc(d.tip)}</p></div>`;
-          (d.colors || []).forEach((c) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'swatch-btn';
-            btn.innerHTML = `
-              <span class="swatch-color" style="background:${esc(c.hex)};"></span>
-              <div style="flex:1;">
-                <strong style="display:block; font-size:13px;">${esc(c.name)}</strong>
-                <span style="font-family:var(--font-mono); font-size:11px; color:var(--amber);">${esc(c.hex)} • ${esc(c.role)}</span>
-              </div>
-              <span class="btn-secondary btn-sm">Copy</span>`;
-            btn.addEventListener('click', () => copyText(c.hex || '', c.hex || 'Warna'));
-            $('swList').appendChild(btn);
+          var head = el('div', 'res-card');
+          var pt = el('strong', '', d.product || 'Produk');
+          pt.style.fontSize = '14px';
+          head.appendChild(pt);
+          head.appendChild(el('p', 'res-muted', d.summary || ''));
+          box.appendChild(head);
+
+          var pItems = Array.isArray(d.items) ? d.items : [];
+          pItems.forEach(function (x) {
+            var lv = String(x.level || 'Aman').toLowerCase();
+            var bClass = 'green';
+            if (lv.indexOf('hindari') !== -1 || lv.indexOf('waspada') !== -1) bClass = 'red';
+            else if (lv.indexOf('perhatian') !== -1) bClass = 'amber';
+
+            var card = el('div', 'res-card dark');
+            var row = el('div', 'res-row');
+            var nm = el('strong', '', x.name || '');
+            nm.style.fontSize = '12.5px';
+            row.appendChild(nm);
+            row.appendChild(el('span', 'badge ' + bClass, x.level || 'Aman'));
+            card.appendChild(row);
+            card.appendChild(el('p', 'res-muted', x.note || ''));
+            box.appendChild(card);
           });
+        } else if (mode === 'catatan_rapi') {
+          var pts = Array.isArray(d.points) ? d.points : [];
+          var tds = Array.isArray(d.todos) ? d.todos : [];
+          var fullNote = (d.title || 'Catatan') + '\n\n' +
+            pts.map(function (p) { return '- ' + p; }).join('\n') + '\n\n' +
+            tds.map(function (t) { return '[ ] ' + t; }).join('\n');
+
+          var nr = el('div', 'res-row');
+          var nt = el('strong', '', d.title || 'Catatan Rapi');
+          nt.style.fontSize = '14px';
+          var cpNote = el('button', 'btn-primary btn-sm', 'Copy');
+          cpNote.type = 'button';
+          cpNote.addEventListener('click', function () { copyText(fullNote, 'Catatan'); });
+          nr.appendChild(nt);
+          nr.appendChild(cpNote);
+          box.appendChild(nr);
+
+          var pc = el('div', 'res-card');
+          pc.appendChild(el('span', 'res-label', 'Ringkasan Poin'));
+          var ul = el('ul', 'res-list');
+          pts.forEach(function (p) { ul.appendChild(el('li', '', p)); });
+          pc.appendChild(ul);
+          box.appendChild(pc);
+
+          var tc = el('div', 'res-card dark');
+          tc.appendChild(el('span', 'res-label', 'Checklist Tugas'));
+          var tdWrap = el('div');
+          tdWrap.style.marginTop = '8px';
+          tds.forEach(function (t) {
+            var l = el('label', 'check-row');
+            var lf = el('span', 'check-left');
+            var cb = document.createElement('input');
+            cb.type = 'checkbox';
+            lf.appendChild(cb);
+            lf.appendChild(el('span', '', t));
+            l.appendChild(lf);
+            tdWrap.appendChild(l);
+          });
+          tc.appendChild(tdWrap);
+          box.appendChild(tc);
+        } else if (mode === 'cek_error' || mode === 'dokter_tanaman') {
+          var isErr = mode === 'cek_error';
+          var ec = el('div', 'res-card');
+          var er = el('div', 'res-row');
+          var et = el('strong', '', isErr ? (d.title || 'Error') : (d.name || 'Tanaman'));
+          et.style.fontSize = '14px';
+          er.appendChild(et);
+          er.appendChild(el('span', 'badge amber', isErr ? (d.urgency || 'Sedang') : (d.severity || 'Sedang')));
+          ec.appendChild(er);
+          ec.appendChild(el('p', 'res-muted', isErr ? (d.meaning || '') : (d.diagnosis || '')));
+          box.appendChild(ec);
+
+          var sc = el('div', 'res-card dark');
+          sc.appendChild(el('span', 'res-label', isErr ? 'Langkah Perbaikan' : 'Saran Perawatan'));
+          var ol = el('ol', 'res-list');
+          (Array.isArray(d.steps) ? d.steps : []).forEach(function (s) { ol.appendChild(el('li', '', s)); });
+          sc.appendChild(ol);
+          box.appendChild(sc);
+        } else if (mode === 'tutor_soal') {
+          var cSub = el('div', 'res-card');
+          cSub.appendChild(el('span', 'badge amber', d.subject || 'Soal'));
+          cSub.appendChild(el('p', 'res-text', d.formula || ''));
+          box.appendChild(cSub);
+
+          var cSt = el('div', 'res-card dark');
+          cSt.appendChild(el('span', 'res-label', 'Langkah Penyelesaian'));
+          var ol2 = el('ol', 'res-list');
+          (Array.isArray(d.steps) ? d.steps : []).forEach(function (s) { ol2.appendChild(el('li', '', s)); });
+          cSt.appendChild(ol2);
+          box.appendChild(cSt);
+
+          var cAns = el('div', 'res-card green');
+          var aLbl = el('span', 'res-label', 'Jawaban Akhir');
+          aLbl.style.color = '#6ee7b7';
+          var aTxt = el('p', 'res-text', d.answer || '');
+          aTxt.style.fontWeight = '700';
+          aTxt.style.fontSize = '14px';
+          cAns.appendChild(aLbl);
+          cAns.appendChild(aTxt);
+          box.appendChild(cAns);
+        } else if (mode === 'palet_warna') {
+          var pTitle = el('strong', '', d.title || 'Palet Warna');
+          pTitle.style.fontSize = '14px';
+          box.appendChild(pTitle);
+
+          var swList = el('div');
+          swList.style.display = 'flex';
+          swList.style.flexDirection = 'column';
+          swList.style.gap = '8px';
+
+          (Array.isArray(d.colors) ? d.colors : []).forEach(function (c) {
+            var btn = el('button', 'swatch-btn');
+            btn.type = 'button';
+            var sw = el('span', 'swatch-color');
+            sw.style.background = c.hex || '#888888';
+            var info = el('div');
+            info.style.flex = '1';
+            var cn = el('strong', '', c.name || 'Warna');
+            cn.style.display = 'block';
+            cn.style.fontSize = '13px';
+            var ch = el('span', '', (c.hex || '') + ' • ' + (c.role || ''));
+            ch.style.fontFamily = 'var(--font-mono)';
+            ch.style.fontSize = '11px';
+            ch.style.color = 'var(--amber)';
+            info.appendChild(cn);
+            info.appendChild(ch);
+
+            btn.appendChild(sw);
+            btn.appendChild(info);
+            btn.appendChild(el('span', 'btn-secondary btn-sm', 'Copy'));
+            btn.addEventListener('click', function () { copyText(c.hex || '', c.hex || 'HEX'); });
+            swList.appendChild(btn);
+          });
+          box.appendChild(swList);
+
+          var tipC = el('div', 'res-card');
+          tipC.appendChild(el('span', 'res-label', 'Tips Paduan'));
+          tipC.appendChild(el('p', 'res-muted', d.tip || ''));
+          box.appendChild(tipC);
         } else if (mode === 'caption_ig') {
-          (d.captions || []).forEach((c) => {
-            const card = document.createElement('div');
-            card.className = 'res-card';
-            card.innerHTML = `
-              <div class="res-row">
-                <span class="badge amber">${esc(c.style)}</span>
-                <button type="button" class="btn-primary btn-sm cp-cap">Copy</button>
-              </div>
-              <p class="res-text">${esc(c.text)}</p>
-              <p style="margin:6px 0 0; font-size:11.5px; color:var(--sky);">${esc(c.tags)}</p>`;
-            card.querySelector('.cp-cap').addEventListener('click', () => copyText(`${c.text}\n\n${c.tags}`, 'Caption ' + c.style));
+          (Array.isArray(d.captions) ? d.captions : []).forEach(function (c) {
+            var card = el('div', 'res-card');
+            var row = el('div', 'res-row');
+            row.appendChild(el('span', 'badge amber', c.style || 'Caption'));
+            var cp = el('button', 'btn-primary btn-sm', 'Copy');
+            cp.type = 'button';
+            cp.addEventListener('click', function () {
+              copyText((c.text || '') + '\n\n' + (c.tags || ''), 'Caption ' + (c.style || ''));
+            });
+            row.appendChild(cp);
+            card.appendChild(row);
+            card.appendChild(el('p', 'res-text', c.text || ''));
+            var tg = el('p', '', c.tags || '');
+            tg.style.margin = '6px 0 0';
+            tg.style.fontSize = '11.5px';
+            tg.style.color = 'var(--sky)';
+            card.appendChild(tg);
             box.appendChild(card);
           });
         } else if (mode === 'rate_outfit') {
-          box.innerHTML = `
-            <div class="res-card" style="display:flex; align-items:center; gap:12px;">
-              <div class="score-circle">${Math.round(d.score || 82)}</div>
-              <div>
-                <span class="badge amber">${esc(d.vibe)}</span>
-                <p class="res-muted">${esc(d.analysis)}</p>
-              </div>
-            </div>
-            <div class="res-card dark">
-              <span class="res-label">Saran Perbaikan</span>
-              <ol class="res-list">${(d.tips || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
-            </div>`;
+          var rc = el('div', 'res-card');
+          rc.style.display = 'flex';
+          rc.style.alignItems = 'center';
+          rc.style.gap = '12px';
+          var scVal = Number(d.score) || 8;
+          if (scVal > 10) scVal = Math.round(scVal) / 10;
+          rc.appendChild(el('div', 'score-circle', scVal.toFixed(1)));
+          var rInfo = el('div');
+          rInfo.appendChild(el('span', 'badge amber', d.vibe || 'Estetik'));
+          rInfo.appendChild(el('p', 'res-muted', d.analysis || ''));
+          rc.appendChild(rInfo);
+          box.appendChild(rc);
+
+          var tc2 = el('div', 'res-card dark');
+          tc2.appendChild(el('span', 'res-label', 'Saran Penataan & Warna'));
+          var ol3 = el('ol', 'res-list');
+          (Array.isArray(d.tips) ? d.tips : []).forEach(function (t) { ol3.appendChild(el('li', '', t)); });
+          tc2.appendChild(ol3);
+          box.appendChild(tc2);
+        } else {
+          renderRawFallback(box, rawText || JSON.stringify(d, null, 2));
         }
 
         $('sheetBackdrop').classList.remove('hidden');
@@ -2229,31 +2441,33 @@
 
       /* --- SAVE & TEST API KEY --- */
       async function saveAndTestKey() {
-        const k = $('inputApiKey').value.trim();
-        const manualModel = ($('inputModelId').value || '').trim() || DEFAULT_MODEL;
-        const fb = $('apiFeedback');
+        var k = $('inputApiKey').value.trim();
+        var manualModel = $('inputModelId').value.trim();
+        var fb = $('apiFeedback');
         fb.classList.remove('hidden');
+
         if (!k) {
           fb.textContent = 'Masukkan Gemini API Key terlebih dahulu.';
           fb.style.color = 'var(--amber)';
           return;
         }
+
         $('btnSaveKey').textContent = 'Menguji koneksi...';
         $('btnSaveKey').disabled = true;
+
         try {
-          const workingModel = await findWorkingModel(k, manualModel, (m) => {
+          var workingModel = await findWorkingModel(k, manualModel, function (m) {
             $('btnSaveKey').textContent = 'Coba ' + m + '...';
           });
-
-          try { localStorage.setItem(KEY_STORAGE, k); } catch (e) {}
-          setActiveModel(workingModel);
+          setStored(STORAGE_KEY, k);
+          setStored(STORAGE_MODEL, workingModel);
           $('inputModelId').value = workingModel;
           updateApiUi();
-          fb.textContent = `Berhasil terhubung! Model aktif: ${workingModel}`;
+          fb.textContent = 'Berhasil terhubung! Model aktif: ' + workingModel;
           fb.style.color = 'var(--green)';
-          showToast(`API Key aktif (${workingModel})!`);
+          showToast('API Key aktif (' + workingModel + ')!');
         } catch (err) {
-          fb.textContent = 'Gagal: ' + (err.message || 'Tidak dapat terhubung ke server Gemini.');
+          fb.textContent = 'Gagal: ' + ((err && err.message) ? err.message : 'Tidak dapat terhubung ke server Gemini.');
           fb.style.color = 'var(--red)';
         } finally {
           $('btnSaveKey').textContent = 'Simpan & Tes Koneksi';
@@ -2261,77 +2475,98 @@
         }
       }
 
-      /* --- BIND ALL EVENTS --- */
+      /* --- BIND ALL EVENTS (NO INLINE HANDLERS) --- */
       function bindEvents() {
         $('btnStartCam').addEventListener('click', startCamera);
         $('btnBackLive').addEventListener('click', startCamera);
         $('btnFlash').addEventListener('click', toggleFlash);
-        $('btnOverlayUpload').addEventListener('click', () => $('fileInput').click());
-        $('btnUpload').addEventListener('click', () => $('fileInput').click());
-        $('fileInput').addEventListener('change', (e) => {
+
+        $('btnOverlayUpload').addEventListener('click', function () { $('fileInput').click(); });
+        $('btnUpload').addEventListener('click', function () { $('fileInput').click(); });
+        $('fileInput').addEventListener('change', function (e) {
           if (e.target.files && e.target.files[0]) handleUpload(e.target.files[0]);
           e.target.value = '';
         });
 
-        $('btnGrid').addEventListener('click', () => {
+        $('btnGrid').addEventListener('click', function () {
           state.grid = !state.grid;
           $('gridOverlay').classList.toggle('off', !state.grid);
           $('btnGrid').classList.toggle('active', state.grid);
         });
 
-        $('btnSwitchCam').addEventListener('click', () => {
+        $('btnSwitchCam').addEventListener('click', function () {
           state.facing = state.facing === 'environment' ? 'user' : 'environment';
           startCamera();
         });
 
-        $('btnInstall').addEventListener('click', () => $('installModal').classList.remove('hidden'));
-        $('btnCloseInstall').addEventListener('click', () => $('installModal').classList.add('hidden'));
-        $('btnOkInstall').addEventListener('click', () => $('installModal').classList.add('hidden'));
+        $('btnInstall').addEventListener('click', function () {
+          if (state.deferredInstall) {
+            state.deferredInstall.prompt();
+            state.deferredInstall = null;
+          } else {
+            $('installModal').classList.remove('hidden');
+          }
+        });
+        $('btnCloseInstall').addEventListener('click', function () { $('installModal').classList.add('hidden'); });
+        $('btnOkInstall').addEventListener('click', function () { $('installModal').classList.add('hidden'); });
 
-        $('btnApiSettings').addEventListener('click', () => {
-          $('inputApiKey').value = getApiKey();
-          $('inputModelId').value = getActiveModel() || DEFAULT_MODEL;
+        $('btnApiSettings').addEventListener('click', function () {
+          $('inputApiKey').value = getStored(STORAGE_KEY);
+          $('inputModelId').value = getStored(STORAGE_MODEL);
           $('apiFeedback').classList.add('hidden');
           updateApiUi();
           $('apiModal').classList.remove('hidden');
         });
-        $('btnToastKey').addEventListener('click', () => {
+        $('btnToastKey').addEventListener('click', function () {
           $('toastWrap').classList.add('hidden');
           $('btnApiSettings').click();
         });
-        $('btnCloseApi').addEventListener('click', () => $('apiModal').classList.add('hidden'));
-        $('btnToggleKey').addEventListener('click', () => {
-          const isPwd = $('inputApiKey').type === 'password';
+        $('btnCloseApi').addEventListener('click', function () { $('apiModal').classList.add('hidden'); });
+        $('btnToggleKey').addEventListener('click', function () {
+          var isPwd = $('inputApiKey').type === 'password';
           $('inputApiKey').type = isPwd ? 'text' : 'password';
           $('btnToggleKey').textContent = isPwd ? 'Sembunyi' : 'Lihat';
         });
         $('btnSaveKey').addEventListener('click', saveAndTestKey);
-        $('btnDelKey').addEventListener('click', () => {
-          try { localStorage.removeItem(KEY_STORAGE); } catch (e) {}
-          clearActiveModel();
+        $('btnDelKey').addEventListener('click', function () {
+          setStored(STORAGE_KEY, '');
+          setStored(STORAGE_MODEL, '');
           $('inputApiKey').value = '';
-          $('inputModelId').value = DEFAULT_MODEL;
+          $('inputModelId').value = '';
           $('apiFeedback').classList.remove('hidden');
-          $('apiFeedback').textContent = 'API Key & info model dihapus.';
+          $('apiFeedback').textContent = 'API Key & model tersimpan telah dihapus.';
           $('apiFeedback').style.color = 'var(--muted)';
           updateApiUi();
         });
 
-        document.querySelectorAll('.zoom-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            state.cfg.zoom = parseFloat(btn.dataset.zoom);
-            applySettings();
-          });
+        /* Event delegation for Zoom buttons */
+        $('zoomGroup').addEventListener('click', function (e) {
+          var btn = e.target.closest('.zoom-btn');
+          if (!btn) return;
+          state.cfg.zoom = parseFloat(btn.getAttribute('data-zoom')) || 1;
+          applySettings();
         });
 
-        document.querySelectorAll('.mode-chip').forEach((chip) => {
-          chip.addEventListener('click', () => selectMode(chip.dataset.mode));
+        /* Event delegation for 11-Mode bar */
+        $('modeBar').addEventListener('click', function (e) {
+          var chip = e.target.closest('.mode-chip');
+          if (!chip) return;
+          selectMode(chip.getAttribute('data-mode'));
         });
 
-        $('viewfinder').addEventListener('click', (e) => {
+        /* Event delegation for detected object pills */
+        $('objPills').addEventListener('click', function (e) {
+          var pill = e.target.closest('.obj-pill-btn');
+          if (!pill) return;
+          var idx = parseInt(pill.getAttribute('data-obj-idx'), 10);
+          if (!isNaN(idx)) selectObject(idx);
+        });
+
+        /* Tap-to-Focus on viewfinder */
+        $('viewfinder').addEventListener('click', function (e) {
           if (e.target.closest('button') || !$('cameraCardWrap').classList.contains('hidden')) return;
-          const rect = $('viewfinder').getBoundingClientRect();
-          const ring = $('focusIndicator');
+          var rect = $('viewfinder').getBoundingClientRect();
+          var ring = $('focusIndicator');
           ring.style.left = (e.clientX - rect.left) + 'px';
           ring.style.top = (e.clientY - rect.top) + 'px';
           ring.classList.remove('hidden', 'focus-anim');
@@ -2341,27 +2576,30 @@
 
         $('btnShutter').addEventListener('click', runAiAnalysis);
         $('btnSavePhoto').addEventListener('click', saveFinalPhoto);
+        $('btnDrawerSave').addEventListener('click', function () {
+          $('manualDrawer').classList.add('hidden');
+          saveFinalPhoto();
+        });
 
-        $('btnRight').addEventListener('click', () => {
-          if (state.mode === 'auto_foto') {
-            $('manualDrawer').classList.remove('hidden');
-          } else if (state.lastData) {
-            openSheet(state.lastMode, state.lastData);
-          } else {
-            showToast('Belum ada hasil. Tekan tombol tengah dulu.');
+        $('btnManual').addEventListener('click', function () {
+          $('manualDrawer').classList.remove('hidden');
+        });
+        $('btnQuickResult').addEventListener('click', function () {
+          if (state.lastMode) {
+            openSheet(state.lastMode, state.lastData, state.lastRaw);
           }
         });
 
         $('btnCloseSheet').addEventListener('click', closeSheet);
         $('sheetBackdrop').addEventListener('click', closeSheet);
-        $('btnCloseManual').addEventListener('click', () => $('manualDrawer').classList.add('hidden'));
-        $('btnResetManual').addEventListener('click', () => {
+        $('btnCloseManual').addEventListener('click', function () { $('manualDrawer').classList.add('hidden'); });
+        $('btnResetManual').addEventListener('click', function () {
           state.cfg = { iso: 'AUTO', s: '1/125', wb: 5200, ev: 0, zoom: 1, bright: 1, cont: 1, sat: 1, warm: 0 };
           applySettings();
         });
 
-        ['slBright', 'slCont', 'slSat', 'slWarm'].forEach((id) => {
-          $(id).addEventListener('input', () => {
+        ['slBright', 'slCont', 'slSat', 'slWarm'].forEach(function (id) {
+          $(id).addEventListener('input', function () {
             state.cfg.bright = parseFloat($('slBright').value);
             state.cfg.cont = parseFloat($('slCont').value);
             state.cfg.sat = parseFloat($('slSat').value);
@@ -2370,20 +2608,18 @@
           });
         });
 
-        $('btnRetake').addEventListener('click', () => $('captureModal').classList.add('hidden'));
-        $('btnCloseCap').addEventListener('click', () => $('captureModal').classList.add('hidden'));
+        $('btnRetake').addEventListener('click', function () { $('captureModal').classList.add('hidden'); });
+        $('btnCloseCap').addEventListener('click', function () { $('captureModal').classList.add('hidden'); });
       }
 
-      /* --- INIT --- */
-      window.addEventListener('DOMContentLoaded', () => {
-        initPwaIcon();
-        bindEvents();
-        updateApiUi();
-        selectMode('auto_foto');
-        applySettings();
-        startCamera();
-      });
-    })();
+      /* --- INIT APP --- */
+      initPwa();
+      bindEvents();
+      updateApiUi();
+      selectMode('auto_foto');
+      applySettings();
+      startCamera();
+    });
   </script>
 </body>
 </html>
