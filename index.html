@@ -1,197 +1,5 @@
-<ul class="list-disc list-inside text-xs text-zinc-200 space-y-1.5 bg-white/5 p-3.5 rounded-2xl">${(d.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
-          <div class="space-y-1.5 bg-white/5 p-3.5 rounded-2xl">${(d.todos||[]).map(t=>`<label class="flex gap-2 text-xs text-zinc-200"><input type="checkbox" class="accent-emerald-500"/><span>${esc(t)}</span></label>`).join('')}</div>`;<!DOCTYPE html>
-<html lang="id" class="dark">
-      } else if (mode === 'cek_error') {
-        box.innerHTML = `<div class="rounded-2xl bg-white/5 p-3.5"><div class="flex justify-between"><h3 class="text-sm font-bold">${esc(d.title)}</h3><span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">${esc(d.urgency)}</span></div><p class="text-xs text-zinc-300 mt-1.5">${esc(d.meaning)}</p></div>
-          <ol class="list-decimal list-inside text-xs text-zinc-200 space-y-1.5 bg-black/50 p-3.5 rounded-2xl border border-white/10">${(d.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
-      } else if (mode === 'tutor_soal') {
-        box.innerHTML = `<div class="rounded-2xl bg-white/5 p-3.5 text-xs"><span class="text-amber-400 font-bold">${esc(d.subject)}</span><p class="mt-1 text-zinc-200">${esc(d.formula)}</p></div>
-          <ol class="list-decimal list-inside text-xs text-zinc-200 space-y-1.5 bg-black/50 p-3.5 rounded-2xl border border-white/10">${(d.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
-          <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-3.5"><span class="text-[10px] text-emerald-300">JAWABAN AKHIR</span><p class="text-sm font-bold text-white mt-0.5">${esc(d.answer)}</p></div>`;
-      } else if (mode === 'dokter_tanaman') {
-        box.innerHTML = `<div class="rounded-2xl bg-white/5 p-3.5"><div class="flex justify-between"><h3 class="text-sm font-bold">${esc(d.name)}</h3><span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">${esc(d.severity)}</span></div><p class="text-xs text-zinc-300 mt-1">${esc(d.diagnosis)}</p></div>
-          <ol class="list-decimal list-inside text-xs text-zinc-200 space-y-1.5 bg-black/50 p-3.5 rounded-2xl border border-white/10">${(d.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
-      } else if (mode === 'palet_warna') {
-        box.innerHTML = `<h3 class="text-sm font-bold">${esc(d.title)}</h3><div id="swGrid" class="grid grid-cols-1 gap-2"></div><p class="text-xs text-zinc-300 bg-white/5 p-3 rounded-2xl">${esc(d.tip)}</p>`;
-        (d.colors || []).forEach((c) => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'flex items-center gap-3 p-2.5 rounded-2xl bg-black/50 border border-white/10 text-left active:scale-95';
-          b.innerHTML = `<span class="w-10 h-10 rounded-xl border border-white/20 shrink-0" style="background:${esc(c.hex)}"></span><div class="flex-1"><span class="block text-xs font-bold">${esc(c.name)}</span><span class="text-[11px] font-mono text-amber-400">${esc(c.hex)} • ${esc(c.role)}</span></div><span class="text-[10px] px-2 py-1 rounded bg-white/10">Copy</span>`;
-          b.onclick = () => copyTxt(c.hex, c.hex);
-          $('swGrid').appendChild(b);
-        });
-      } else if (mode === 'caption_ig') {
-        (d.captions || []).forEach((c) => {
-          const card = document.createElement('div');
-          card.className = 'rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-1.5';
-          card.innerHTML = `<div class="flex justify-between"><span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">${esc(c.style)}</span><button type="button" class="cpCap px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-[11px]">Copy</button></div><p class="text-xs text-white">${esc(c.text)}</p><p class="text-[11px] text-sky-400">${esc(c.tags)}</p>`;
-          card.querySelector('.cpCap').onclick = () => copyTxt(`${c.text}\n\n${c.tags}`, `Caption ${c.style}`);
-          box.appendChild(card);
-        });
-      } else if (mode === 'rate_outfit') {
-        box.innerHTML = `<div class="flex items-center gap-3 rounded-2xl bg-white/5 p-3.5"><div class="w-14 h-14 rounded-2xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center font-mono text-lg font-bold text-amber-400 shrink-0">${Math.round(d.score||80)}</div><div><span class="text-xs font-bold text-amber-300">${esc(d.vibe)}</span><p class="text-xs text-zinc-300 mt-0.5">${esc(d.analysis)}</p></div></div>
-          <ol class="list-decimal list-inside text-xs text-zinc-200 space-y-1.5 bg-black/50 p-3.5 rounded-2xl border border-white/10">${(d.tips||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;
-      }
-
-      $('sheetBackdrop').classList.remove('hidden');
-      $('resultSheet').classList.remove('translate-y-full', 'pointer-events-none');
-    }
-
-    function closeSheet() {
-      $('sheetBackdrop').classList.add('hidden');
-      $('resultSheet').classList.add('translate-y-full', 'pointer-events-none');
-    }
-
-    // --- API KEY TEST & SAVE ---
-    async function saveAndTestKey() {
-      const k = $('inputApiKey').value.trim();
-      if (!k) {
-        $('apiFeedback').textContent = 'Masukkan Gemini API Key dulu.';
-        $('apiFeedback').className = 'text-[11px] px-1 text-amber-400';
-        return;
-      }
-      $('btnSaveKey').textContent = 'Menguji...';
-      $('btnSaveKey').disabled = true;
-      try {
-        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(k)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: 'Hi' }] }], generationConfig: { maxOutputTokens: 5 } })
-        });
-        if (!r.ok) throw new Error('Key ditolak (HTTP ' + r.status + ')');
-        try { localStorage.setItem(KEY_STORAGE, k); } catch (e) {}
-        updateApiUi();
-        $('apiFeedback').textContent = 'Berhasil! API Key valid & tersimpan.';
-        $('apiFeedback').className = 'text-[11px] px-1 text-emerald-400';
-        showToast('API Key aktif!');
-      } catch (e) {
-        $('apiFeedback').textContent = 'Gagal: ' + e.message;
-        $('apiFeedback').className = 'text-[11px] px-1 text-red-400';
-      } finally {
-        $('btnSaveKey').textContent = 'Simpan & Tes Koneksi';
-        $('btnSaveKey').disabled = false;
-      }
-    }
-
-    // --- HELPERS ---
-    let toastT = null;
-    function showToast(msg, ms = 3000, showKeyBtn = false) {
-      $('toastText').textContent = msg;
-      $('btnToastKey').classList.toggle('hidden', !showKeyBtn);
-      $('toastWrap').classList.remove('hidden');
-      clearTimeout(toastT);
-      toastT = setTimeout(() => $('toastWrap').classList.add('hidden'), ms);
-    }
-    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-    const rp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
-    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    function copyTxt(t, label) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
-        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
-        document.body.removeChild(ta); showToast(`${label} disalin!`);
-      } catch (e) { showToast('Gagal menyalin.'); }
-    }
-
-    // --- EVENT BINDINGS ---
-    function bindEvents() {
-      $('btnStartCam').onclick = startCamera;
-      $('btnBackLive').onclick = startCamera;
-      $('btnOverlayUpload').onclick = () => $('fileInput').click();
-      $('btnUpload').onclick = () => $('fileInput').click();
-      $('fileInput').onchange = (e) => { if (e.target.files[0]) handleUpload(e.target.files[0]); e.target.value = ''; };
-
-      $('btnGrid').onclick = () => {
-        state.grid = !state.grid;
-        $('gridOverlay').classList.toggle('opacity-0', !state.grid);
-        $('gridOverlay').classList.toggle('opacity-30', state.grid);
-        $('btnGrid').classList.toggle('text-amber-400', state.grid);
-        $('btnGrid').classList.toggle('text-zinc-400', !state.grid);
-      };
-
-      $('btnSwitchCam').onclick = () => {
-        state.facing = state.facing === 'environment' ? 'user' : 'environment';
-        startCamera();
-      };
-
-      $('btnInstall').onclick = () => $('installModal').classList.remove('hidden');
-      $('btnCloseInstall').onclick = () => $('installModal').classList.add('hidden');
-      $('btnOkInstall').onclick = () => $('installModal').classList.add('hidden');
-
-      $('btnApiSettings').onclick = () => {
-        $('inputApiKey').value = getApiKey();
-        $('apiFeedback').classList.add('hidden');
-        updateApiUi();
-        $('apiModal').classList.remove('hidden');
-      };
-      $('btnToastKey').onclick = () => { $('toastWrap').classList.add('hidden'); $('btnApiSettings').click(); };
-      $('btnCloseApi').onclick = () => $('apiModal').classList.add('hidden');
-      $('btnToggleKey').onclick = () => {
-        const p = $('inputApiKey').type === 'password';
-        $('inputApiKey').type = p ? 'text' : 'password';
-        $('btnToggleKey').textContent = p ? 'Sembunyi' : 'Lihat';
-      };
-      $('btnSaveKey').onclick = saveAndTestKey;
-      $('btnDelKey').onclick = () => {
-        try { localStorage.removeItem(KEY_STORAGE); } catch (e) {}
-        $('inputApiKey').value = '';
-        $('apiFeedback').textContent = 'API Key dihapus.';
-        $('apiFeedback').className = 'text-[11px] px-1 text-zinc-400';
-        updateApiUi();
-      };
-
-      document.querySelectorAll('.zoom-btn').forEach((b) => {
-        b.onclick = () => { state.cfg.zoom = parseFloat(b.dataset.zoom); applySettings(); };
-      });
-
-      $('viewfinder').onclick = (e) => {
-        if (e.target.closest('button') || !$('cameraStartOverlay').classList.contains('hidden')) return;
-        const r = $('viewfinder').getBoundingClientRect();
-        $('focusIndicator').style.left = `${e.clientX - r.left}px`;
-        $('focusIndicator').style.top = `${e.clientY - r.top}px`;
-        $('focusIndicator').classList.remove('hidden', 'focus-anim');
-        void $('focusIndicator').offsetWidth;
-        $('focusIndicator').classList.add('focus-anim');
-      };
-
-      $('btnShutter').onclick = runAi;
-      $('btnSavePhoto').onclick = saveFinalPhoto;
-
-      $('btnRight').onclick = () => {
-        if (state.mode === 'auto_foto') $('manualDrawer').classList.remove('hidden');
-        else if (state.lastData) openSheet(state.lastMode, state.lastData);
-        else showToast('Belum ada hasil. Tekan tombol tengah dulu.');
-      };
-
-      $('btnCloseSheet').onclick = closeSheet;
-      $('sheetBackdrop').onclick = closeSheet;
-      $('btnCloseManual').onclick = () => $('manualDrawer').classList.add('hidden');
-      $('btnResetManual').onclick = () => {
-        state.cfg = { iso: 'AUTO', s: '1/125', wb: 5200, ev: 0, zoom: 1, bright: 1, cont: 1, sat: 1, warm: 0 };
-        applySettings();
-      };
-      ['slBright', 'slCont', 'slSat', 'slWarm'].forEach((id) => {
-        $(id).oninput = () => {
-          state.cfg.bright = parseFloat($('slBright').value);
-          state.cfg.cont = parseFloat($('slCont').value);
-          state.cfg.sat = parseFloat($('slSat').value);
-          state.cfg.warm = parseInt($('slWarm').value, 10);
-          applySettings();
-        };
-      });
-
-      $('btnRetake').onclick = () => $('captureModal').classList.add('hidden');
-      $('btnCloseCap').onclick = () => $('captureModal').classList.add('hidden');
-    }
-
-    // --- INIT ---
-    window.addEventListener('DOMContentLoaded', () => {
-      initPwa();
-      bindEvents();
-      updateApiUi();
-      renderModes();
+<!DOCTYPE html>
+<html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -201,733 +9,2240 @@
   <meta name="apple-mobile-web-app-title" content="AI Cam" />
   <meta name="theme-color" content="#000000" />
   <title>AI Smart Camera & Super Lens</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } }
-    };
-  </script>
   <style>
-    html, body {
-      height: 100dvh; width: 100%; margin: 0; padding: 0;
-      overflow: hidden; background: #000;
-      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+    /* =========================================================
+       PURE CSS - DARK OLED FLAGSHIP CAMERA THEME (ZERO CDN)
+       ========================================================= */
+    :root {
+      --bg: #000000;
+      --surface: #0c0c0f;
+      --surface-2: #18181d;
+      --glass: rgba(12, 12, 16, 0.72);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.18);
+      --amber-border: rgba(245, 158, 11, 0.45);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.18);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.18);
+      --sky: #38bdf8;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
-    .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
-    @keyframes scanLaser {
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button, a, input {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+      padding: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.94);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* MAIN APP SHELL */
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* 1. VIEWFINDER LAYER (z-index: 1) */
+    .viewfinder {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      overflow: hidden;
+      background: #050507;
+    }
+
+    .media-stage {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.25s ease;
+      transform-origin: center center;
+    }
+
+    #cameraVideo, #uploadedImg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .warmth-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+    }
+
+    .bbox-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .bbox-btn {
+      position: absolute;
+      pointer-events: auto;
+      border-radius: 8px;
+      border: 2px solid rgba(255, 255, 255, 0.75);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .bbox-btn.selected {
+      border-color: var(--amber);
+      background: rgba(245, 158, 11, 0.12);
+      z-index: 12;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .bbox-tag {
+      position: absolute;
+      top: -24px;
+      left: -2px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: rgba(0, 0, 0, 0.82);
+      color: #fff;
+    }
+
+    .bbox-btn.selected .bbox-tag {
+      background: var(--amber);
+      color: #09090b;
+    }
+
+    /* Decorative Overlays - STRICTLY pointer-events: none */
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      opacity: 0.28;
+      transition: opacity 0.2s ease;
+    }
+
+    .grid-overlay.off {
+      opacity: 0;
+    }
+
+    .grid-cell {
+      border-right: 1px solid rgba(255, 255, 255, 0.55);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .grid-cell:nth-child(3n) { border-right: none; }
+    .grid-cell:nth-child(n+7) { border-bottom: none; }
+
+    .scan-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      overflow: hidden;
+      background: rgba(245, 158, 11, 0.05);
+    }
+
+    .scan-laser {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--amber), transparent);
+      box-shadow: 0 0 18px 4px rgba(245, 158, 11, 0.85);
+      animation: scanMove 1.6s ease-in-out infinite;
+    }
+
+    @keyframes scanMove {
       0% { transform: translateY(0); opacity: 0; }
       15%, 85% { opacity: 1; }
       100% { transform: translateY(100dvh); opacity: 0; }
     }
-    .ai-laser { animation: scanLaser 1.6s ease-in-out infinite; }
-    @keyframes focusRing {
-      0% { transform: translate(-50%, -50%) scale(1.4); opacity: 1; border-color: #facc15; }
-      60% { transform: translate(-50%, -50%) scale(1); opacity: 1; border-color: #22c55e; }
+
+    .focus-ring {
+      position: absolute;
+      z-index: 16;
+      pointer-events: none;
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      border: 2px solid #facc15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .focus-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #facc15;
+    }
+
+    .focus-anim {
+      animation: focusPop 0.95s ease-out forwards;
+    }
+
+    @keyframes focusPop {
+      0% { transform: translate(-50%, -50%) scale(1.35); opacity: 1; border-color: #facc15; }
+      55% { transform: translate(-50%, -50%) scale(1); opacity: 1; border-color: #22c55e; }
       100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0; border-color: #22c55e; }
     }
-    .focus-anim { animation: focusRing 1s ease-out forwards; }
-    @keyframes flashPop { 0% { opacity: 0.85; } 100% { opacity: 0; } }
-    .flash-anim { animation: flashPop 0.25s ease-out forwards; }
-    input[type="range"].cam-slider {
-      -webkit-appearance: none; appearance: none; height: 4px;
-      border-radius: 999px; background: rgba(255,255,255,0.2); outline: none;
+
+    .flash-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 45;
+      pointer-events: none;
+      background: #ffffff;
+      animation: flashFade 0.25s ease-out forwards;
     }
-    input[type="range"].cam-slider::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-      background: #f59e0b; border: 2px solid #fff; cursor: pointer;
+
+    @keyframes flashFade {
+      0% { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+
+    /* Camera Start Fallback Card (Centered, does NOT cover top/bottom bars) */
+    .cam-card-wrap {
+      position: absolute;
+      inset: 0;
+      z-index: 18;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .cam-card {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 310px;
+      background: rgba(14, 14, 18, 0.9);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 24px;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .cam-card-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cam-card h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .cam-card p {
+      margin: 6px 0 16px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .cam-card-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    /* 2. TOP BAR (z-index: 30) */
+    .top-bar {
+      position: relative;
+      z-index: 30;
+      width: 100%;
+      padding: max(12px, env(safe-area-inset-top)) 12px 10px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.4) 70%, transparent 100%);
+    }
+
+    .top-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .mode-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .icon-btn.active {
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #fcd34d;
+      font-size: 11px;
+      font-weight: 700;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .pill-btn.live-btn {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
+    }
+
+    .status-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1.5px solid #000;
+      background: var(--green);
+    }
+
+    .status-dot.warn {
+      background: var(--amber);
+      animation: pulseDot 1.4s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Toast Notification */
+    .toast-wrap {
+      max-width: 460px;
+      margin: 8px auto 0;
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .toast-box {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(20, 20, 24, 0.95);
+      border: 1px solid var(--amber-border);
+      font-size: 11.5px;
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+
+    .toast-action {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: #09090b;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    /* 3. BOTTOM CONTROLS (z-index: 30) */
+    .bottom-bar {
+      position: relative;
+      z-index: 30;
+      width: 100%;
+      padding: 12px 12px max(14px, env(safe-area-inset-bottom));
+      background: linear-gradient(0deg, rgba(0,0,0,0.96) 0%, rgba(0,0,0,0.78) 72%, transparent 100%);
+    }
+
+    .bottom-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Zoom Row */
+    .zoom-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .zoom-btn {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #d4d4d8;
+    }
+
+    .zoom-btn.active {
+      background: var(--amber);
+      color: #09090b;
+    }
+
+    /* Locked Object Banner */
+    .obj-banner {
+      border-radius: 16px;
+      background: rgba(12, 12, 16, 0.85);
+      border: 1px solid var(--amber-border);
+      padding: 9px 12px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .obj-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .obj-banner-info {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .obj-score {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--amber);
+      color: #09090b;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .obj-name {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .obj-tip {
+      margin: 4px 0 0;
+      font-size: 11px;
+      color: #fcd34d;
+      line-height: 1.35;
+    }
+
+    /* Pro HUD Bar */
+    .pro-hud {
+      border-radius: 16px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      text-align: center;
+      font-family: var(--font-mono);
+    }
+
+    .hud-item {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 10px;
+      padding: 4px 2px;
+    }
+
+    .hud-lbl {
+      display: block;
+      font-size: 9px;
+      color: var(--muted);
+    }
+
+    .hud-val {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 1px;
+    }
+
+    .hud-val.accent {
+      color: var(--amber);
+    }
+
+    /* Scrollable 11-Mode Bar */
+    .mode-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      padding: 3px 2px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .mode-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .mode-chip {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e4e4e7;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .mode-chip.active {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #09090b;
+      font-weight: 700;
+    }
+
+    /* Main Shutter Row */
+    .shutter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 14px 0;
+    }
+
+    .side-btn {
+      position: relative;
+      width: 66px;
+      padding: 8px 4px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .side-dot {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 2px solid #000;
+    }
+
+    .shutter-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
+    }
+
+    .shutter-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #09090b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Common Buttons */
+    .btn-primary {
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--amber);
+      color: #09090b;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: #27272a;
+      border: 1px solid #3f3f46;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* 4. SLIDE-UP BOTTOM SHEET (z-index: 50) */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .bottom-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      max-height: 82dvh;
+      display: flex;
+      flex-direction: column;
+      background: rgba(14, 14, 18, 0.97);
+      border-top: 1px solid var(--border);
+      border-radius: 24px 24px 0 0;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transform: translateY(105%);
+      transition: transform 0.28s ease;
+      pointer-events: none;
+    }
+
+    .bottom-sheet.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .sheet-head {
+      padding: 10px 18px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: #52525b;
+      margin: 0 auto 10px;
+    }
+
+    .sheet-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .sheet-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: #d4d4d8;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sheet-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Result Cards inside Sheet */
+    .res-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 13px;
+    }
+
+    .res-card.dark {
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .res-card.amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+
+    .res-card.green {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .res-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .res-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .res-text {
+      margin: 6px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #f4f4f5;
+      white-space: pre-line;
+    }
+
+    .res-muted {
+      margin: 5px 0 0;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #a1a1aa;
+      white-space: pre-line;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .badge.green { background: var(--green-soft); color: #6ee7b7; }
+    .badge.amber { background: var(--amber-soft); color: #fcd34d; }
+    .badge.red { background: var(--red-soft); color: #fca5a5; }
+
+    .res-list {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e4e4e7;
+    }
+
+    .res-list li {
+      margin-bottom: 5px;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .counter-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 4px 8px;
+    }
+
+    .counter-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(0, 0, 0, 0.55);
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      font-size: 12.5px;
+      margin-bottom: 6px;
+    }
+
+    .check-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .swatch-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: left;
+    }
+
+    .swatch-color {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+    }
+
+    .score-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--amber-soft);
+      border: 2px solid var(--amber);
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 5. MANUAL SLIDER DRAWER & MODALS (z-index: 60) */
+    .drawer {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: #0c0c0f;
+      border-top: 1px solid #27272a;
+      border-radius: 24px 24px 0 0;
+      padding: 16px 18px max(18px, env(safe-area-inset-bottom));
+    }
+
+    .drawer-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+    }
+
+    .slider-lbl { width: 66px; color: #d4d4d8; }
+    .slider-val { width: 40px; text-align: right; color: var(--amber); }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--amber);
+      cursor: pointer;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-overlay { align-items: center; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #0f0f13;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input {
+      width: 100%;
+      padding: 12px 68px 12px 12px;
+      border-radius: 14px;
+      background: #000;
+      border: 1px solid var(--border);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--amber);
+    }
+
+    .input-toggle {
+      position: absolute;
+      right: 8px;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 10px;
+      color: #d4d4d8;
+    }
+
+    .cap-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(0, 0, 0, 0.96);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+    }
+
+    .cap-img-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 12px 0;
+    }
+
+    .cap-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 16px;
+      border: 1px solid #27272a;
+      object-fit: contain;
     }
   </style>
 </head>
-<body class="text-zinc-100 font-sans select-none">
+<body>
+  <div class="app-shell">
 
-  <!-- MAIN FULL-SCREEN OLED APP -->
-  <div class="relative w-full h-[100dvh] bg-black overflow-hidden flex flex-col justify-between">
-
-    <!-- 1. VIEWFINDER LAYER (z-0) -->
-    <div id="viewfinder" class="absolute inset-0 z-0 overflow-hidden bg-black">
-      <div id="mediaStage" class="relative w-full h-full transition-transform duration-300 origin-center">
-        <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
-        <img id="uploadedImg" src="" alt="Foto" class="hidden w-full h-full object-cover" />
-        <div id="warmthLayer" class="pointer-events-none absolute inset-0 mix-blend-soft-light"></div>
-        <div id="bboxLayer" class="pointer-events-none absolute inset-0 z-10"></div>
+    <!-- 1. VIEWFINDER LAYER -->
+    <div id="viewfinder" class="viewfinder">
+      <div id="mediaStage" class="media-stage">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <img id="uploadedImg" src="" alt="Pratinjau Foto" class="hidden" />
+        <div id="warmthLayer" class="warmth-layer"></div>
+        <div id="bboxLayer" class="bbox-layer"></div>
       </div>
 
-      <!-- Grid 3x3 Overlay (pointer-events-none) -->
-      <div id="gridOverlay" class="pointer-events-none absolute inset-0 z-10 grid grid-cols-3 grid-rows-3 opacity-30">
-        <div class="border-r border-b border-white/60"></div>
-        <div class="border-r border-b border-white/60"></div>
-        <div class="border-b border-white/60"></div>
-        <div class="border-r border-b border-white/60"></div>
-        <div class="border-r border-b border-white/60"></div>
-        <div class="border-b border-white/60"></div>
-        <div class="border-r border-white/60"></div>
-        <div class="border-r border-white/60"></div>
-        <div></div>
+      <!-- Grid 3x3 -->
+      <div id="gridOverlay" class="grid-overlay">
+        <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
+        <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
       </div>
 
-      <!-- AI Laser Scan (pointer-events-none) -->
-      <div id="scanOverlay" class="hidden pointer-events-none absolute inset-0 z-20 overflow-hidden">
-        <div class="ai-laser w-full h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_16px_4px_rgba(245,158,11,0.85)]"></div>
-        <div class="absolute inset-0 bg-amber-500/5"></div>
+      <!-- AI Laser Scan -->
+      <div id="scanOverlay" class="scan-overlay hidden">
+        <div class="scan-laser"></div>
       </div>
 
-      <!-- Tap-to-Focus Ring (pointer-events-none) -->
-      <div id="focusIndicator" class="hidden pointer-events-none absolute z-20 w-16 h-16 rounded-xl border-2 border-yellow-400 flex items-center justify-center">
-        <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
+      <!-- Tap-to-Focus Ring -->
+      <div id="focusIndicator" class="focus-ring hidden">
+        <span class="focus-dot"></span>
       </div>
 
-      <!-- Shutter Flash (pointer-events-none) -->
-      <div id="flashOverlay" class="hidden pointer-events-none absolute inset-0 z-40 bg-white"></div>
+      <!-- Shutter Flash -->
+      <div id="flashOverlay" class="flash-overlay hidden"></div>
 
-      <!-- Camera Start / Fallback Overlay (Center) -->
-      <div id="cameraStartOverlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm p-6 text-center">
-        <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 mb-3">
-          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
-          </svg>
-        </div>
-        <h2 class="text-base font-bold text-white">Aktifkan Kamera</h2>
-        <p id="cameraOverlayMsg" class="text-xs text-zinc-400 max-w-xs mt-1">Ketuk tombol di bawah untuk menyalakan kamera di Safari, atau pilih foto dari galeri.</p>
-        <div class="flex flex-wrap justify-center gap-2.5 mt-4">
-          <button id="btnStartCam" type="button" class="px-5 py-2.5 rounded-2xl bg-amber-500 active:scale-95 text-zinc-950 font-bold text-sm shadow-lg">Nyalakan Kamera</button>
-          <button id="btnOverlayUpload" type="button" class="px-4 py-2.5 rounded-2xl bg-zinc-800 border border-zinc-700 active:scale-95 text-white font-semibold text-sm">Upload Foto</button>
+      <!-- Center Camera Start / Fallback Card -->
+      <div id="cameraCardWrap" class="cam-card-wrap hidden">
+        <div class="cam-card">
+          <div class="cam-card-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
+          </div>
+          <h2>Aktifkan Kamera</h2>
+          <p id="cameraOverlayMsg">Ketuk tombol di bawah untuk menyalakan kamera, atau unggah foto dari galeri untuk langsung uji coba AI.</p>
+          <div class="cam-card-actions">
+            <button id="btnStartCam" type="button" class="btn-primary">Nyalakan Kamera</button>
+            <button id="btnOverlayUpload" type="button" class="btn-secondary">Upload Foto</button>
+          </div>
         </div>
       </div>
     </div>
 
     <input id="fileInput" type="file" accept="image/*" class="hidden" />
 
-    <!-- 2. TOP BAR (z-30) -->
-    <header class="relative z-30 w-full px-3 safe-top pb-2 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
-      <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/65 border border-white/15 backdrop-blur-md">
-          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="topModeLabel" class="text-xs font-bold text-white">Auto Foto</span>
+    <!-- 2. TOP BAR -->
+    <header class="top-bar">
+      <div class="top-inner">
+        <div class="mode-pill">
+          <span class="mode-pill-dot"></span>
+          <span id="topModeLabel">📸 Auto Foto</span>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <button id="btnBackLive" type="button" class="hidden px-2.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold">Live</button>
+        <div class="top-actions">
+          <button id="btnBackLive" type="button" class="pill-btn live-btn hidden">Live</button>
 
-          <button id="btnInstall" type="button" class="flex items-center gap-1 px-2.5 py-2 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold backdrop-blur-md active:scale-95">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          <button id="btnInstall" type="button" class="pill-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+            </svg>
             <span>Pasang</span>
           </button>
 
-          <button id="btnGrid" type="button" aria-label="Grid 3x3" class="p-2.5 rounded-full bg-black/65 border border-white/15 text-amber-400 backdrop-blur-md active:scale-95">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+          <button id="btnGrid" type="button" class="icon-btn active" aria-label="Grid 3x3">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
+            </svg>
           </button>
 
-          <button id="btnSwitchCam" type="button" aria-label="Ganti Kamera" class="p-2.5 rounded-full bg-black/65 border border-white/15 text-white backdrop-blur-md active:scale-95">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5m4 0h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3M6 2l3 3-3 3"/></svg>
+          <button id="btnSwitchCam" type="button" class="icon-btn" aria-label="Ganti Kamera">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5m4 0h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3M6 2l3 3-3 3"/>
+            </svg>
           </button>
 
-          <button id="btnApiSettings" type="button" aria-label="Pengaturan API Key" class="relative p-2.5 rounded-full bg-black/65 border border-white/15 text-zinc-200 backdrop-blur-md active:scale-95">
-            <span id="apiDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 border border-black"></span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <button id="btnApiSettings" type="button" class="icon-btn" aria-label="Pengaturan API Key">
+            <span id="apiDot" class="status-dot"></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
           </button>
         </div>
       </div>
 
-      <!-- Toast (pointer-events-none wrapper, button clickable) -->
-      <div id="toastWrap" class="hidden pointer-events-none max-w-md mx-auto mt-2 flex justify-center">
-        <div class="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/95 border border-amber-500/40 text-[11px] text-zinc-100 shadow-lg">
+      <!-- Toast -->
+      <div id="toastWrap" class="toast-wrap hidden">
+        <div class="toast-box">
           <span id="toastText"></span>
-          <button id="btnToastKey" type="button" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-zinc-950 font-bold text-[10px]">Atur Key</button>
+          <button id="btnToastKey" type="button" class="toast-action hidden">Atur Key</button>
         </div>
       </div>
     </header>
 
-    <!-- 3. BOTTOM CONTROLS (z-30) -->
-    <footer class="relative z-30 w-full px-3 safe-bottom pt-3 bg-gradient-to-t from-black/95 via-black/75 to-transparent">
-      <div class="max-w-xl mx-auto space-y-2">
+    <!-- 3. BOTTOM CONTROLS -->
+    <footer class="bottom-bar">
+      <div class="bottom-inner">
 
-        <!-- Quick Zoom 1x / 2x / 3x -->
-        <div class="flex justify-center">
-          <div class="inline-flex items-center gap-1 p-1 rounded-full bg-black/65 border border-white/15 backdrop-blur-md">
-            <button type="button" data-zoom="1" class="zoom-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500 text-zinc-950">1x</button>
-            <button type="button" data-zoom="2" class="zoom-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-zinc-300">2x</button>
-            <button type="button" data-zoom="3" class="zoom-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-zinc-300">3x</button>
+        <!-- Zoom Controls -->
+        <div class="zoom-row">
+          <div class="zoom-group">
+            <button type="button" data-zoom="1" class="zoom-btn active">1x</button>
+            <button type="button" data-zoom="2" class="zoom-btn">2x</button>
+            <button type="button" data-zoom="3" class="zoom-btn">3x</button>
           </div>
         </div>
 
         <!-- Locked Object Banner (Auto Foto) -->
-        <div id="objBanner" class="hidden rounded-2xl bg-black/70 border border-amber-500/40 backdrop-blur-md px-3 py-2">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <span id="objScore" class="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 font-mono text-[10px] font-bold">95</span>
-              <p id="objName" class="text-xs font-bold text-white truncate"></p>
+        <div id="objBanner" class="obj-banner hidden">
+          <div class="obj-banner-top">
+            <div class="obj-banner-info">
+              <span id="objScore" class="obj-score">95</span>
+              <span id="objName" class="obj-name">Objek</span>
             </div>
-            <button id="btnSavePhoto" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-[10px] shrink-0 active:scale-95">Simpan Foto</button>
+            <button id="btnSavePhoto" type="button" class="btn-primary btn-sm">Simpan Foto</button>
           </div>
-          <p id="objTip" class="text-[11px] text-amber-300/90 mt-1 leading-snug"></p>
+          <p id="objTip" class="obj-tip"></p>
         </div>
 
         <!-- Pro HUD Bar -->
-        <div id="proHud" class="rounded-2xl bg-black/65 border border-white/15 backdrop-blur-md px-2.5 py-1.5">
-          <div class="grid grid-cols-5 gap-1 text-center font-mono">
-            <div class="rounded-lg bg-white/5 py-1"><span class="block text-[9px] text-zinc-400">ISO</span><span id="hudIso" class="block text-[11px] font-bold text-amber-400">AUTO</span></div>
-            <div class="rounded-lg bg-white/5 py-1"><span class="block text-[9px] text-zinc-400">S</span><span id="hudS" class="block text-[11px] font-bold text-white">1/125</span></div>
-            <div class="rounded-lg bg-white/5 py-1"><span class="block text-[9px] text-zinc-400">WB</span><span id="hudWb" class="block text-[11px] font-bold text-white">5200K</span></div>
-            <div class="rounded-lg bg-white/5 py-1"><span class="block text-[9px] text-zinc-400">EV</span><span id="hudEv" class="block text-[11px] font-bold text-amber-400">0.0</span></div>
-            <div class="rounded-lg bg-white/5 py-1"><span class="block text-[9px] text-zinc-400">ZOOM</span><span id="hudZoom" class="block text-[11px] font-bold text-white">1.0x</span></div>
+        <div id="proHud" class="pro-hud">
+          <div class="hud-grid">
+            <div class="hud-item"><span class="hud-lbl">ISO</span><span id="hudIso" class="hud-val accent">AUTO</span></div>
+            <div class="hud-item"><span class="hud-lbl">S</span><span id="hudS" class="hud-val">1/125</span></div>
+            <div class="hud-item"><span class="hud-lbl">WB</span><span id="hudWb" class="hud-val">5200K</span></div>
+            <div class="hud-item"><span class="hud-lbl">EV</span><span id="hudEv" class="hud-val accent">0.0</span></div>
+            <div class="hud-item"><span class="hud-lbl">ZOOM</span><span id="hudZoom" class="hud-val">1.0x</span></div>
           </div>
         </div>
 
-        <!-- Scrollable 11-Mode Bar -->
-        <div id="modeBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5" style="-webkit-overflow-scrolling: touch;"></div>
+        <!-- Scrollable 11-Mode Bar (Pre-rendered in HTML for 100% reliability) -->
+        <div id="modeBar" class="mode-bar">
+          <button type="button" class="mode-chip active" data-mode="auto_foto"><span>📸</span><span>Auto Foto</span></button>
+          <button type="button" class="mode-chip" data-mode="translate"><span>🌐</span><span>Translate</span></button>
+          <button type="button" class="mode-chip" data-mode="struk_split"><span>🧾</span><span>Struk &amp; Split</span></button>
+          <button type="button" class="mode-chip" data-mode="cek_produk"><span>🧪</span><span>Cek Produk</span></button>
+          <button type="button" class="mode-chip" data-mode="catatan_rapi"><span>📝</span><span>Catatan Rapi</span></button>
+          <button type="button" class="mode-chip" data-mode="cek_error"><span>⚠️</span><span>Cek Error</span></button>
+          <button type="button" class="mode-chip" data-mode="tutor_soal"><span>🎓</span><span>Tutor Soal</span></button>
+          <button type="button" class="mode-chip" data-mode="dokter_tanaman"><span>🌿</span><span>Dokter Tanaman</span></button>
+          <button type="button" class="mode-chip" data-mode="palet_warna"><span>🎨</span><span>Palet Warna</span></button>
+          <button type="button" class="mode-chip" data-mode="caption_ig"><span>✨</span><span>Caption IG</span></button>
+          <button type="button" class="mode-chip" data-mode="rate_outfit"><span>⭐</span><span>Rate Outfit</span></button>
+        </div>
 
         <!-- Main Action Row -->
-        <div class="flex items-center justify-between px-4 pt-0.5">
-          <button id="btnUpload" type="button" class="flex flex-col items-center justify-center gap-1 w-16 py-2 rounded-2xl bg-white/10 border border-white/15 text-white active:scale-95">
-            <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
-            <span class="text-[10px] font-semibold">Upload</span>
+        <div class="shutter-row">
+          <button id="btnUpload" type="button" class="side-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>
+            </svg>
+            <span>Upload</span>
           </button>
 
-          <button id="btnShutter" type="button" aria-label="Scan AI" class="w-[72px] h-[72px] rounded-full border-4 border-white p-1 flex items-center justify-center active:scale-90 transition shadow-xl">
-            <span class="w-full h-full rounded-full bg-white flex items-center justify-center text-zinc-950">
-              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
+          <button id="btnShutter" type="button" class="shutter-btn" aria-label="Analisis AI">
+            <span class="shutter-inner">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+              </svg>
             </span>
           </button>
 
-          <button id="btnRight" type="button" class="relative flex flex-col items-center justify-center gap-1 w-16 py-2 rounded-2xl bg-white/10 border border-white/15 text-white active:scale-95">
-            <span id="rightDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400 border-2 border-black"></span>
-            <svg class="w-5 h-5 text-zinc-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4"/></svg>
-            <span id="rightLabel" class="text-[10px] font-semibold">Manual</span>
+          <button id="btnRight" type="button" class="side-btn">
+            <span id="rightDot" class="side-dot hidden"></span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4"/>
+            </svg>
+            <span id="rightLabel">Manual</span>
           </button>
         </div>
 
       </div>
     </footer>
 
-    <!-- 4. SLIDE-UP BOTTOM SHEET (AI RESULTS, z-50) -->
-    <div id="sheetBackdrop" class="hidden fixed inset-0 z-40 bg-black/65"></div>
-    <section id="resultSheet" class="fixed inset-x-0 bottom-0 z-50 max-h-[82dvh] flex flex-col bg-zinc-950/95 border-t border-white/15 backdrop-blur-xl rounded-t-3xl transition-transform duration-300 translate-y-full pointer-events-none">
-      <div class="shrink-0 px-5 pt-3 pb-3 border-b border-white/10">
-        <div class="w-10 h-1 rounded-full bg-zinc-600 mx-auto mb-2.5"></div>
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="sheetIcon" class="text-lg"></span>
-            <h2 id="sheetTitle" class="text-sm font-bold text-white truncate">Hasil AI</h2>
+    <!-- 4. SLIDE-UP BOTTOM SHEET (AI RESULTS) -->
+    <div id="sheetBackdrop" class="backdrop hidden"></div>
+    <section id="resultSheet" class="bottom-sheet" aria-hidden="true">
+      <div class="sheet-head">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title-row">
+          <div class="sheet-title">
+            <span id="sheetIcon">✨</span>
+            <span id="sheetTitle">Hasil AI</span>
           </div>
-          <button id="btnCloseSheet" type="button" class="p-2 rounded-full bg-white/10 text-zinc-300">✕</button>
+          <button id="btnCloseSheet" type="button" class="close-btn" aria-label="Tutup">✕</button>
         </div>
       </div>
-      <div id="sheetContent" class="flex-1 overflow-y-auto px-5 py-4 space-y-3 pb-8"></div>
+      <div id="sheetContent" class="sheet-body"></div>
     </section>
 
-    <!-- 5. MANUAL SLIDER DRAWER (z-50) -->
-    <div id="manualDrawer" class="hidden fixed inset-x-0 bottom-0 z-50 p-4 bg-zinc-950/95 border-t border-zinc-800 rounded-t-3xl">
-      <div class="max-w-xl mx-auto space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white">Pengaturan Manual</h3>
-          <div class="flex gap-2">
-            <button id="btnResetManual" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-300">Reset</button>
-            <button id="btnCloseManual" type="button" class="px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-xs">Selesai</button>
+    <!-- 5. MANUAL SLIDER DRAWER -->
+    <div id="manualDrawer" class="drawer hidden">
+      <div class="drawer-inner">
+        <div class="res-row">
+          <strong style="font-size:14px;">Pengaturan Manual</strong>
+          <div style="display:flex; gap:8px;">
+            <button id="btnResetManual" type="button" class="btn-secondary btn-sm">Reset</button>
+            <button id="btnCloseManual" type="button" class="btn-primary btn-sm">Selesai</button>
           </div>
         </div>
-        <div class="space-y-2.5 text-xs font-mono">
-          <div class="flex items-center gap-3"><span class="w-16 text-zinc-300">Cahaya</span><input id="slBright" type="range" min="0.6" max="1.4" step="0.05" value="1" class="cam-slider flex-1" /><span id="vBright" class="w-10 text-right text-amber-400">1.00</span></div>
-          <div class="flex items-center gap-3"><span class="w-16 text-zinc-300">Kontras</span><input id="slCont" type="range" min="0.7" max="1.4" step="0.05" value="1" class="cam-slider flex-1" /><span id="vCont" class="w-10 text-right text-amber-400">1.00</span></div>
-          <div class="flex items-center gap-3"><span class="w-16 text-zinc-300">Saturasi</span><input id="slSat" type="range" min="0.5" max="1.6" step="0.05" value="1" class="cam-slider flex-1" /><span id="vSat" class="w-10 text-right text-amber-400">1.00</span></div>
-          <div class="flex items-center gap-3"><span class="w-16 text-zinc-300">Hangat</span><input id="slWarm" type="range" min="-30" max="30" step="2" value="0" class="cam-slider flex-1" /><span id="vWarm" class="w-10 text-right text-amber-400">0</span></div>
+        <div class="slider-row">
+          <span class="slider-lbl">Cahaya</span>
+          <input id="slBright" type="range" min="0.6" max="1.4" step="0.05" value="1" />
+          <span id="vBright" class="slider-val">1.00</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-lbl">Kontras</span>
+          <input id="slCont" type="range" min="0.7" max="1.4" step="0.05" value="1" />
+          <span id="vCont" class="slider-val">1.00</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-lbl">Saturasi</span>
+          <input id="slSat" type="range" min="0.5" max="1.6" step="0.05" value="1" />
+          <span id="vSat" class="slider-val">1.00</span>
+        </div>
+        <div class="slider-row">
+          <span class="slider-lbl">Hangat</span>
+          <input id="slWarm" type="range" min="-30" max="30" step="2" value="0" />
+          <span id="vWarm" class="slider-val">0</span>
         </div>
       </div>
     </div>
 
-    <!-- 6. CAPTURE PREVIEW MODAL (z-50) -->
-    <div id="captureModal" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-between p-4">
-      <div class="w-full max-w-xl flex items-center justify-between">
+    <!-- 6. CAPTURE PREVIEW MODAL -->
+    <div id="captureModal" class="cap-modal hidden">
+      <div class="res-row" style="max-width:560px; width:100%; margin:0 auto;">
         <div>
-          <h2 class="text-sm font-bold text-white">Foto Siap Disimpan</h2>
-          <p id="captureMeta" class="text-[11px] font-mono text-amber-400"></p>
+          <strong style="font-size:15px;">Foto Siap Disimpan</strong>
+          <div id="captureMeta" style="font-size:11px; font-family:var(--font-mono); color:var(--amber); margin-top:2px;"></div>
         </div>
-        <button id="btnCloseCap" type="button" class="p-2 rounded-full bg-zinc-800 text-white">✕</button>
+        <button id="btnCloseCap" type="button" class="close-btn">✕</button>
       </div>
-      <div class="flex-1 w-full max-w-xl flex items-center justify-center my-3 overflow-hidden">
-        <img id="capPreviewImg" src="" alt="Hasil" class="max-h-full max-w-full rounded-2xl border border-zinc-800 object-contain" />
+      <div class="cap-img-wrap">
+        <img id="capPreviewImg" src="" alt="Hasil Foto" />
       </div>
-      <div class="w-full max-w-xl grid grid-cols-2 gap-3 pb-2">
-        <button id="btnRetake" type="button" class="py-3 rounded-2xl bg-zinc-800 text-white font-semibold text-sm">Ambil Lagi</button>
-        <a id="btnDownload" href="#" download="ai-cam.jpg" class="py-3 rounded-2xl bg-amber-500 text-zinc-950 font-bold text-sm text-center">Download Foto</a>
+      <div class="split-grid" style="max-width:560px; width:100%; margin:0 auto;">
+        <button id="btnRetake" type="button" class="btn-secondary">Ambil Lagi</button>
+        <a id="btnDownload" href="#" download="ai-cam.jpg" class="btn-primary">Download Foto</a>
       </div>
     </div>
 
-    <!-- 7. MODAL PASANG DI HP (SAFARI iOS, z-50) -->
-    <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-end sm:items-center justify-center p-4">
-      <div class="w-full max-w-md rounded-3xl bg-zinc-950 border border-white/15 p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white">Pasang Shortcut di Safari iPhone</h3>
-          <button id="btnCloseInstall" type="button" class="p-1.5 rounded-full bg-white/10 text-zinc-300">✕</button>
+    <!-- 7. MODAL PASANG SHORTCUT -->
+    <div id="installModal" class="modal-overlay hidden">
+      <div class="modal-box">
+        <div class="res-row">
+          <strong style="font-size:15px;">Pasang Shortcut di Menu HP</strong>
+          <button id="btnCloseInstall" type="button" class="close-btn">✕</button>
         </div>
-        <ol class="list-decimal list-inside text-xs text-zinc-300 space-y-2 leading-relaxed">
-          <li>Ketuk ikon <strong>Share (kotak panah ke atas)</strong> di bar bawah Safari.</li>
-          <li>Geser ke bawah lalu pilih <strong>Add to Home Screen (Tambah ke Layar Utama)</strong>.</li>
-          <li>Ketuk <strong>Add (Tambah)</strong> di pojok kanan atas. Ikon <strong>AI Cam</strong> langsung muncul di menu HP.</li>
-        </ol>
-        <button id="btnOkInstall" type="button" class="w-full py-3 rounded-2xl bg-amber-500 text-zinc-950 font-bold text-sm">Mengerti</button>
+        <div class="res-card">
+          <span class="res-label" style="color:var(--amber);">Safari iPhone / iPad</span>
+          <ol class="res-list">
+            <li>Ketuk ikon <strong>Share (kotak panah ke atas)</strong> di bar bawah Safari.</li>
+            <li>Pilih <strong>Add to Home Screen (Tambah ke Layar Utama)</strong>.</li>
+            <li>Ketuk <strong>Add (Tambah)</strong> di pojok kanan atas.</li>
+          </ol>
+        </div>
+        <div class="res-card dark">
+          <span class="res-label">Chrome Android</span>
+          <p class="res-muted">Ketuk menu titik tiga (⋮) di kanan atas Chrome, lalu pilih <strong>Tambahkan ke layar utama / Install app</strong>.</p>
+        </div>
+        <button id="btnOkInstall" type="button" class="btn-primary">Mengerti</button>
       </div>
     </div>
 
-    <!-- 8. MODAL PENGATURAN API KEY (z-50) -->
-    <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-end sm:items-center justify-center p-4">
-      <div class="w-full max-w-md rounded-3xl bg-zinc-950 border border-white/15 p-5 space-y-4">
-        <div class="flex items-center justify-between">
+    <!-- 8. MODAL PENGATURAN API KEY -->
+    <div id="apiModal" class="modal-overlay hidden">
+      <div class="modal-box">
+        <div class="res-row">
           <div>
-            <h3 class="text-sm font-bold text-white">Pengaturan Gemini API Key</h3>
-            <p class="text-[11px] text-zinc-400">Wajib diisi jika dibuka dari GitHub Pages / Safari.</p>
+            <strong style="font-size:15px;">Pengaturan Gemini API Key</strong>
+            <div style="font-size:11px; color:var(--muted); margin-top:2px;">Diperlukan saat dibuka di Safari / GitHub Pages.</div>
           </div>
-          <button id="btnCloseApi" type="button" class="p-1.5 rounded-full bg-white/10 text-zinc-300">✕</button>
+          <button id="btnCloseApi" type="button" class="close-btn">✕</button>
         </div>
 
-        <div class="rounded-2xl bg-white/5 border border-white/10 px-3 py-2 flex items-center gap-2 text-xs">
-          <span id="apiModalDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="apiModalStatus" class="text-zinc-200"></span>
+        <div class="res-card" style="display:flex; align-items:center; gap:8px; padding:10px 12px;">
+          <span id="apiModalDot" style="width:9px; height:9px; border-radius:50%; background:var(--green); flex-shrink:0;"></span>
+          <span id="apiModalStatus" style="font-size:12px;">Siap digunakan.</span>
         </div>
 
-        <div class="space-y-2">
-          <div class="relative flex items-center">
-            <input id="inputApiKey" type="password" placeholder="Tempel key AIzaSy..." autocomplete="off" class="w-full pl-3 pr-14 py-3 rounded-2xl bg-black border border-white/15 focus:border-amber-400 focus:outline-none text-xs font-mono text-white" />
-            <button id="btnToggleKey" type="button" class="absolute right-2 px-2 py-1 rounded-lg bg-white/10 text-[10px] text-zinc-300">Lihat</button>
+        <div>
+          <div class="input-wrap">
+            <input id="inputApiKey" type="password" class="text-input" placeholder="Tempel key AIzaSy..." autocomplete="off" />
+            <button id="btnToggleKey" type="button" class="input-toggle">Lihat</button>
           </div>
-          <p id="apiFeedback" class="hidden text-[11px] px-1"></p>
+          <div id="apiFeedback" class="hidden" style="font-size:11px; margin-top:6px; padding:0 4px;"></div>
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <button id="btnDelKey" type="button" class="py-3 rounded-2xl bg-zinc-800 text-zinc-200 font-semibold text-xs">Hapus Key</button>
-          <button id="btnSaveKey" type="button" class="col-span-2 py-3 rounded-2xl bg-amber-500 text-zinc-950 font-bold text-xs">Simpan & Tes Koneksi</button>
+        <div style="display:grid; grid-template-columns: 1fr 2fr; gap:8px;">
+          <button id="btnDelKey" type="button" class="btn-secondary">Hapus Key</button>
+          <button id="btnSaveKey" type="button" class="btn-primary">Simpan &amp; Tes Koneksi</button>
         </div>
 
-        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-3 flex items-center justify-between gap-2">
-          <span class="text-[11px] text-amber-200">Belum punya API Key gratis?</span>
-          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-zinc-950 font-bold text-[10px] shrink-0">Ambil di AI Studio ↗</a>
+        <div class="res-card amber res-row">
+          <span style="font-size:11.5px; color:#fde68a;">Belum punya API Key gratis?</span>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="btn-primary btn-sm">Ambil di AI Studio ↗</a>
         </div>
       </div>
     </div>
 
   </div>
 
-  <!-- ========================================================= -->
-  <!-- CLEAN, COMPACT JAVASCRIPT (100% iOS SAFARI SAFE)          -->
-  <!-- ========================================================= -->
+  <!-- =========================================================
+       PURE VANILLA JAVASCRIPT (100% SYNTAX & RUNTIME SAFE)
+       ========================================================= -->
   <script>
-    const MODES = [
-      { id: 'auto_foto', name: 'Auto Foto', icon: '📸' },
-      { id: 'translate', name: 'Translate', icon: '🌐' },
-      { id: 'struk_split', name: 'Struk & Split', icon: '🧾' },
-      { id: 'cek_produk', name: 'Cek Produk', icon: '🧪' },
-      { id: 'catatan_rapi', name: 'Catatan Rapi', icon: '📝' },
-      { id: 'cek_error', name: 'Cek Error', icon: '⚠️' },
-      { id: 'tutor_soal', name: 'Tutor Soal', icon: '🎓' },
-      { id: 'dokter_tanaman', name: 'Dokter Tanaman', icon: '🌿' },
-      { id: 'palet_warna', name: 'Palet Warna', icon: '🎨' },
-      { id: 'caption_ig', name: 'Caption IG', icon: '✨' },
-      { id: 'rate_outfit', name: 'Rate Outfit', icon: '⭐' }
-    ];
+    (function () {
+      'use strict';
 
-    const KEY_STORAGE = 'gemini_custom_api_key';
-    const $ = (id) => document.getElementById(id);
-
-    const state = {
-      source: 'camera',
-      facing: 'environment',
-      mode: 'auto_foto',
-      stream: null,
-      grid: true,
-      scanning: false,
-      objects: [],
-      selObj: -1,
-      lastMode: null,
-      lastData: null,
-      splitPeople: 2,
-      splitSelected: new Set(),
-      cfg: { iso: 'AUTO', s: '1/125', wb: 5200, ev: 0, zoom: 1, bright: 1, cont: 1, sat: 1, warm: 0 }
-    };
-
-    // --- SAFE STORAGE & ENVIRONMENT ---
-    function getApiKey() {
-      try { return (localStorage.getItem(KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
-    }
-    function isPreview() {
-      try { return window.self !== window.top; } catch (e) { return true; }
-    }
-    function updateApiUi() {
-      const k = getApiKey();
-      const prev = isPreview();
-      if (k) {
-        $('apiDot').className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 border border-black';
-        $('apiModalDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
-        $('apiModalStatus').textContent = 'API Key pribadi tersimpan & aktif (gemini-2.5-flash).';
-      } else if (prev) {
-        $('apiDot').className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 border border-black';
-        $('apiModalDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
-        $('apiModalStatus').textContent = 'Mode Preview aktif (otomatis terhubung).';
-      } else {
-        $('apiDot').className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 border border-black animate-pulse';
-        $('apiModalDot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
-        $('apiModalStatus').textContent = 'Belum ada API Key. Masukkan key gratis agar AI aktif di Safari.';
-      }
-    }
-
-    // --- SAFE PWA ICON SETUP ---
-    function initPwa() {
-      try {
-        const c = document.createElement('canvas');
-        c.width = 192; c.height = 192;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, 192, 192);
-        ctx.beginPath(); ctx.arc(96, 96, 62, 0, Math.PI * 2);
-        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 10; ctx.stroke();
-        ctx.beginPath(); ctx.arc(96, 96, 36, 0, Math.PI * 2);
-        ctx.fillStyle = '#38bdf8'; ctx.fill();
-        const link = document.createElement('link');
-        link.rel = 'apple-touch-icon'; link.href = c.toDataURL('image/png');
-        document.head.appendChild(link);
-      } catch (e) {}
-    }
-
-    // --- CAMERA ENGINE (iOS SAFARI OPTIMIZED) ---
-    async function startCamera() {
-      try {
-        if (state.stream) state.stream.getTracks().forEach((t) => t.stop());
-      } catch (e) {}
-      state.source = 'camera';
-      $('btnBackLive').classList.add('hidden');
-      $('uploadedImg').classList.add('hidden');
-      $('cameraVideo').classList.remove('hidden');
-      $('cameraStartOverlay').classList.add('hidden');
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        $('cameraOverlayMsg').textContent = 'Browser tidak mendukung kamera langsung. Gunakan tombol Upload Foto.';
-        $('cameraStartOverlay').classList.remove('hidden');
-        return;
-      }
-
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: state.facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
-          audio: false
-        });
-        state.stream = stream;
-        $('cameraVideo').srcObject = stream;
-        await $('cameraVideo').play();
-      } catch (err) {
-        $('cameraOverlayMsg').textContent = 'Ketuk "Nyalakan Kamera" dan pilih Allow (Izinkan) di Safari.';
-        $('cameraStartOverlay').classList.remove('hidden');
-      }
-    }
-
-    function handleUpload(file) {
-      if (!file || !file.type.startsWith('image/')) return showToast('Pilih file gambar (JPG/PNG).');
-      try { if (state.stream) state.stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
-      state.source = 'upload';
-      $('btnBackLive').classList.remove('hidden');
-      $('cameraStartOverlay').classList.add('hidden');
-      $('cameraVideo').classList.add('hidden');
-      $('uploadedImg').classList.remove('hidden');
-      const r = new FileReader();
-      r.onload = (e) => {
-        $('uploadedImg').src = e.target.result;
-        clearBoxes();
-        showToast('Foto dimuat! Tekan tombol tengah untuk analisis AI.');
+      const MODE_META = {
+        auto_foto:      { name: 'Auto Foto',      icon: '📸' },
+        translate:      { name: 'Translate',      icon: '🌐' },
+        struk_split:    { name: 'Struk & Split',  icon: '🧾' },
+        cek_produk:     { name: 'Cek Produk',     icon: '🧪' },
+        catatan_rapi:   { name: 'Catatan Rapi',   icon: '📝' },
+        cek_error:      { name: 'Cek Error',      icon: '⚠️' },
+        tutor_soal:     { name: 'Tutor Soal',     icon: '🎓' },
+        dokter_tanaman: { name: 'Dokter Tanaman', icon: '🌿' },
+        palet_warna:    { name: 'Palet Warna',    icon: '🎨' },
+        caption_ig:     { name: 'Caption IG',     icon: '✨' },
+        rate_outfit:    { name: 'Rate Outfit',    icon: '⭐' }
       };
-      r.readAsDataURL(file);
-    }
 
-    // --- MODE BAR ---
-    function renderModes() {
-      const bar = $('modeBar');
-      bar.innerHTML = '';
-      MODES.forEach((m) => {
-        const active = m.id === state.mode;
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = `shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold active:scale-95 ${
-          active ? 'bg-amber-500 text-zinc-950' : 'bg-white/10 text-zinc-200 border border-white/10'
-        }`;
-        b.innerHTML = `<span>${m.icon}</span><span>${m.name}</span>`;
-        b.onclick = () => selectMode(m.id);
-        bar.appendChild(b);
-      });
-    }
+      const KEY_STORAGE = 'gemini_custom_api_key';
+      const $ = (id) => document.getElementById(id);
 
-    function selectMode(id) {
-      state.mode = id;
-      const m = MODES.find((x) => x.id === id) || MODES[0];
-      $('topModeLabel').textContent = `${m.icon} ${m.name}`;
-      renderModes();
-      if (id === 'auto_foto') {
-        $('proHud').classList.remove('hidden');
-        $('rightLabel').textContent = 'Manual';
-        $('rightDot').classList.add('hidden');
-      } else {
-        $('proHud').classList.add('hidden');
-        clearBoxes();
-        $('rightLabel').textContent = 'Hasil';
-        $('rightDot').classList.toggle('hidden', !state.lastData);
-      }
-    }
-
-    // --- FILTERS & ZOOM ---
-    function applySettings() {
-      const c = state.cfg;
-      const f = `brightness(${c.bright}) contrast(${c.cont}) saturate(${c.sat})`;
-      $('cameraVideo').style.filter = f;
-      $('uploadedImg').style.filter = f;
-      $('mediaStage').style.transform = `scale(${c.zoom})`;
-      if (c.warm === 0) {
-        $('warmthLayer').style.backgroundColor = 'transparent';
-      } else {
-        const a = Math.min(0.35, Math.abs(c.warm) / 85);
-        $('warmthLayer').style.backgroundColor = c.warm > 0 ? `rgba(255,165,50,${a})` : `rgba(60,150,255,${a})`;
-      }
-      $('hudIso').textContent = c.iso;
-      $('hudS').textContent = c.s;
-      $('hudWb').textContent = `${Math.round(c.wb)}K`;
-      $('hudEv').textContent = c.ev > 0 ? `+${c.ev.toFixed(1)}` : c.ev.toFixed(1);
-      $('hudZoom').textContent = `${c.zoom.toFixed(1)}x`;
-      $('slBright').value = c.bright; $('vBright').textContent = c.bright.toFixed(2);
-      $('slCont').value = c.cont; $('vCont').textContent = c.cont.toFixed(2);
-      $('slSat').value = c.sat; $('vSat').textContent = c.sat.toFixed(2);
-      $('slWarm').value = c.warm; $('vWarm').textContent = c.warm;
-      document.querySelectorAll('.zoom-btn').forEach((btn) => {
-        const z = parseFloat(btn.dataset.zoom);
-        const on = Math.abs(c.zoom - z) < 0.25;
-        btn.className = `zoom-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-bold ${on ? 'bg-amber-500 text-zinc-950' : 'text-zinc-300'}`;
-      });
-    }
-
-    // --- FRAME CAPTURE ---
-    function drawToCanvas(canvas, withEffects) {
-      const src = state.source === 'camera' ? $('cameraVideo') : $('uploadedImg');
-      const sw0 = src.videoWidth || src.naturalWidth;
-      const sh0 = src.videoHeight || src.naturalHeight;
-      if (!sw0 || !sh0) return false;
-      const ctx = canvas.getContext('2d');
-      const cw = canvas.width, ch = canvas.height;
-      const sr = sw0 / sh0, dr = cw / ch;
-      let sx = 0, sy = 0, sw = sw0, sh = sh0;
-      if (sr > dr) { sw = sh0 * dr; sx = (sw0 - sw) / 2; }
-      else { sh = sw0 / dr; sy = (sh0 - sh) / 2; }
-      if (withEffects) {
-        const z = Math.max(1, state.cfg.zoom);
-        const zw = sw / z, zh = sh / z;
-        sx += (sw - zw) / 2; sy += (sh - zh) / 2; sw = zw; sh = zh;
-        ctx.filter = `brightness(${state.cfg.bright}) contrast(${state.cfg.cont}) saturate(${state.cfg.sat})`;
-      }
-      ctx.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
-      ctx.filter = 'none';
-      return true;
-    }
-
-    function captureBase64() {
-      const c = document.createElement('canvas');
-      c.width = 540; c.height = 960;
-      return drawToCanvas(c, false) ? c.toDataURL('image/jpeg', 0.82).split(',')[1] : null;
-    }
-
-    function saveFinalPhoto() {
-      $('flashOverlay').classList.remove('hidden', 'flash-anim');
-      void $('flashOverlay').offsetWidth;
-      $('flashOverlay').classList.add('flash-anim');
-      setTimeout(() => $('flashOverlay').classList.add('hidden'), 260);
-      const c = document.createElement('canvas');
-      c.width = 900; c.height = 1600;
-      if (!drawToCanvas(c, true)) return;
-      const url = c.toDataURL('image/jpeg', 0.92);
-      $('capPreviewImg').src = url;
-      $('btnDownload').href = url;
-      $('btnDownload').download = `ai-cam-${Date.now()}.jpg`;
-      $('captureMeta').textContent = `ISO ${state.cfg.iso} • ${state.cfg.s} • ${Math.round(state.cfg.wb)}K • ${state.cfg.zoom.toFixed(1)}x`;
-      $('captureModal').classList.remove('hidden');
-    }
-
-    // --- PROMPTS & GEMINI API ---
-    function getModePrompt(mode) {
-      const p = {
-        auto_foto: `Temukan 1-3 objek paling bagus difoto. Balas JSON persis: {"objects":[{"label":"nama","box_2d":[ymin,xmin,ymax,xmax],"score":90,"tip":"saran angle","iso":"100","s":"1/125","wb":5200,"ev":0,"zoom":1.2,"bright":1.05,"cont":1.08,"sat":1.12,"warm":4}]} (skala box_2d 0-1000, Bahasa Indonesia).`,
-        translate: `Terjemahkan semua teks bahasa asing pada gambar ke Bahasa Indonesia. Balas JSON: {"lang":"bahasa asal","orig":"teks asli","trans":"terjemahan Indonesia"}.`,
-        struk_split: `Baca struk ini. Balas JSON: {"store":"nama toko","items":[{"name":"item","qty":1,"price":25000}],"tax":0,"service":0,"total":25000} (harga angka murni).`,
-        cek_produk: `Analisis komposisi makanan/skincare ini. Balas JSON: {"product":"nama","summary":"ringkasan","items":[{"name":"bahan","level":"hijau|kuning|merah","note":"penjelasan singkat"}]}.`,
-        catatan_rapi: `Rapikan tulisan/papan tulis ini jadi catatan. Balas JSON: {"title":"judul","points":["poin 1"],"todos":["tugas 1"]}.`,
-        cek_error: `Identifikasi kode error/indikator ini. Balas JSON: {"title":"nama error","urgency":"Tinggi|Sedang|Rendah","meaning":"arti","steps":["langkah 1"]}.`,
-        tutor_soal: `Bahas soal pada gambar langkah demi langkah. Balas JSON: {"subject":"mapel","formula":"rumus/konsep","steps":["langkah 1"],"answer":"jawaban akhir"}.`,
-        dokter_tanaman: `Diagnosis tanaman/barang ini. Balas JSON: {"name":"nama","severity":"Ringan|Sedang|Parah","diagnosis":"penjelasan","steps":["cara rawat 1"]}.`,
-        palet_warna: `Ekstrak 5 warna dominan estetik. Balas JSON: {"title":"nama palet","colors":[{"hex":"#E07A5F","name":"nama warna","role":"Utama"}],"tip":"saran paduan"}.`,
-        caption_ig: `Buat 3 caption IG/TikTok (Santai, Estetik, Profesional). Balas JSON: {"captions":[{"style":"Santai","text":"isi caption","tags":"#tag1 #tag2"}]}.`,
-        rate_outfit: `Nilai outfit atau ruangan ini (1-100). Balas JSON: {"score":85,"vibe":"julukan gaya","analysis":"ulasan singkat","tips":["saran 1","saran 2","saran 3"]}.`
-      };
-      return p[mode] || p.auto_foto;
-    }
-
-    async function runAi() {
-      if (state.scanning) return;
-      const b64 = captureBase64();
-      if (!b64) return showToast('Nyalakan kamera atau Upload Foto dulu.');
-
-      const customKey = getApiKey();
-      if (!customKey && !isPreview()) {
-        return showToast('Masukkan Gemini API Key dulu agar AI aktif di Safari.', 5500, true);
-      }
-
-      const model = customKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(customKey)}`;
-
-      state.scanning = true;
-      $('scanOverlay').classList.remove('hidden');
-      showToast('AI sedang menganalisis...', 4500);
-
-      try {
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ role: 'user', parts: [{ text: getModePrompt(state.mode) }, { inlineData: { mimeType: 'image/jpeg', data: b64 } }] }],
-            generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
-          })
-        });
-        if (!res.ok) {
-          if (res.status === 400 || res.status === 401 || res.status === 403) throw new Error('AUTH');
-          throw new Error('HTTP ' + res.status);
+      const state = {
+        source: 'camera',
+        facing: 'environment',
+        mode: 'auto_foto',
+        stream: null,
+        grid: true,
+        scanning: false,
+        objects: [],
+        selObj: -1,
+        lastMode: null,
+        lastData: null,
+        splitPeople: 2,
+        splitSelected: new Set(),
+        cfg: {
+          iso: 'AUTO', s: '1/125', wb: 5200, ev: 0, zoom: 1,
+          bright: 1, cont: 1, sat: 1, warm: 0
         }
-        const json = await res.json();
-        const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!txt) throw new Error('Kosong');
-        const data = JSON.parse(txt);
+      };
 
-        if (state.mode === 'auto_foto') {
-          const objs = Array.isArray(data.objects) ? data.objects : [];
-          if (!objs.length) { clearBoxes(); showToast('Objek belum terdeteksi, geser kamera.'); }
-          else {
-            objs.sort((a, b) => (b.score || 0) - (a.score || 0));
-            state.objects = objs;
-            pickObj(0);
-            showToast(`Ditemukan ${objs.length} objek! Auto-setting aktif.`);
-          }
+      /* --- SAFE HELPERS --- */
+      function getApiKey() {
+        try { return (localStorage.getItem(KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+      }
+
+      function isPreviewEnv() {
+        try { return window.self !== window.top; } catch (e) { return true; }
+      }
+
+      function clamp(val, min, max) {
+        return Math.min(max, Math.max(min, val));
+      }
+
+      function formatRp(num) {
+        return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg, duration, showKeyBtn) {
+        $('toastText').textContent = msg;
+        $('btnToastKey').classList.toggle('hidden', !showKeyBtn);
+        $('toastWrap').classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $('toastWrap').classList.add('hidden'), duration || 3200);
+      }
+
+      function copyText(text, label) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(label + ' berhasil disalin!');
+        } catch (e) {
+          showToast('Gagal menyalin teks.');
+        }
+      }
+
+      /* --- API STATUS UI --- */
+      function updateApiUi() {
+        const key = getApiKey();
+        const inPreview = isPreviewEnv();
+        if (key) {
+          $('apiDot').className = 'status-dot';
+          $('apiModalDot').style.background = 'var(--green)';
+          $('apiModalStatus').textContent = 'API Key pribadi tersimpan & aktif.';
+        } else if (inPreview) {
+          $('apiDot').className = 'status-dot';
+          $('apiModalDot').style.background = 'var(--green)';
+          $('apiModalStatus').textContent = 'Mode Preview aktif (terhubung otomatis).';
         } else {
-          state.lastMode = state.mode;
-          state.lastData = data;
-          $('rightDot').classList.remove('hidden');
-          openSheet(state.mode, data);
+          $('apiDot').className = 'status-dot warn';
+          $('apiModalDot').style.background = 'var(--amber)';
+          $('apiModalStatus').textContent = 'Belum ada API Key. Masukkan key gratis agar AI aktif di Safari.';
         }
-      } catch (err) {
-        if (err.message === 'AUTH') showToast('API Key diperlukan atau tidak valid.', 5500, true);
-        else showToast('Gagal terhubung ke AI. Cek koneksi internet.');
-      } finally {
-        state.scanning = false;
-        $('scanOverlay').classList.add('hidden');
       }
-    }
 
-    // --- BOUNDING BOXES (AUTO FOTO) ---
-    function clearBoxes() {
-      state.objects = []; state.selObj = -1;
-      $('bboxLayer').innerHTML = '';
-      $('objBanner').classList.add('hidden');
-    }
+      /* --- SAFE PWA ICON --- */
+      function initPwaIcon() {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 192;
+          c.height = 192;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#09090b';
+          ctx.fillRect(0, 0, 192, 192);
+          ctx.beginPath();
+          ctx.arc(96, 96, 60, 0, Math.PI * 2);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 10;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(96, 96, 34, 0, Math.PI * 2);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fill();
+          const link = document.createElement('link');
+          link.rel = 'apple-touch-icon';
+          link.href = c.toDataURL('image/png');
+          document.head.appendChild(link);
+        } catch (e) {}
+      }
 
-    function pickObj(idx) {
-      const o = state.objects[idx];
-      if (!o) return;
-      state.selObj = idx;
-      $('bboxLayer').innerHTML = '';
-      state.objects.forEach((item, i) => {
-        if (!Array.isArray(item.box_2d) || item.box_2d.length !== 4) return;
-        const [y1, x1, y2, x2] = item.box_2d;
-        const sel = i === idx;
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.style.cssText = `top:${clamp(y1/10,0,92)}%;left:${clamp(x1/10,0,92)}%;width:${clamp((x2-x1)/10,8,98)}%;height:${clamp((y2-y1)/10,8,98)}%;`;
-        el.className = `pointer-events-auto absolute rounded-md border-2 ${sel ? 'border-amber-400 bg-amber-400/10 z-20' : 'border-white/70 z-10'}`;
-        el.innerHTML = `<span class="absolute -top-6 left-0 px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${sel ? 'bg-amber-500 text-zinc-950' : 'bg-black/80 text-white'}">${esc(item.label)} ${Math.round(item.score||90)}</span>`;
-        el.onclick = (e) => { e.stopPropagation(); pickObj(i); };
-        $('bboxLayer').appendChild(el);
-      });
+      /* --- CAMERA ENGINE --- */
+      async function startCamera() {
+        try {
+          if (state.stream) {
+            state.stream.getTracks().forEach((t) => t.stop());
+            state.stream = null;
+          }
+        } catch (e) {}
 
-      $('objScore').textContent = Math.round(o.score || 90);
-      $('objName').textContent = o.label || 'Objek';
-      $('objTip').textContent = o.tip ? `Tips: ${o.tip}` : '';
-      $('objBanner').classList.remove('hidden');
+        state.source = 'camera';
+        $('btnBackLive').classList.add('hidden');
+        $('uploadedImg').classList.add('hidden');
+        $('cameraVideo').classList.remove('hidden');
+        $('cameraCardWrap').classList.add('hidden');
 
-      state.cfg = {
-        iso: String(o.iso || '100'), s: String(o.s || '1/125'), wb: Number(o.wb) || 5200,
-        ev: Number(o.ev) || 0, zoom: clamp(Number(o.zoom) || 1, 1, 3),
-        bright: clamp(Number(o.bright) || 1, 0.6, 1.4), cont: clamp(Number(o.cont) || 1, 0.7, 1.4),
-        sat: clamp(Number(o.sat) || 1, 0.5, 1.6), warm: clamp(Number(o.warm) || 0, -30, 30)
-      };
-      applySettings();
-    }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          $('cameraOverlayMsg').textContent = 'Kamera tidak tersedia di browser ini. Gunakan tombol Upload Foto untuk uji coba.';
+          $('cameraCardWrap').classList.remove('hidden');
+          return;
+        }
 
-    // --- BOTTOM SHEET RESULTS ---
-    function openSheet(mode, d) {
-      const m = MODES.find((x) => x.id === mode) || MODES[1];
-      $('sheetIcon').textContent = m.icon;
-      $('sheetTitle').textContent = m.name;
-      const box = $('sheetContent');
-      box.innerHTML = '';
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: state.facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: false
+          });
+          state.stream = stream;
+          $('cameraVideo').srcObject = stream;
+          await $('cameraVideo').play();
+        } catch (err) {
+          $('cameraOverlayMsg').textContent = 'Ketuk "Nyalakan Kamera" dan pilih Izinkan, atau klik "Upload Foto" untuk langsung mencoba AI.';
+          $('cameraCardWrap').classList.remove('hidden');
+        }
+      }
 
-      if (mode === 'translate') {
-        box.innerHTML = `
-          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">Bahasa: ${esc(d.lang)}</span>
-          <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
-            <div class="flex justify-between items-center"><span class="text-[11px] text-zinc-400">TERJEMAHAN</span><button id="cpTr" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-[11px]">Copy</button></div>
-            <p class="text-sm text-white whitespace-pre-line">${esc(d.trans)}</p>
-          </div>
-          <div class="rounded-2xl bg-black/50 border border-white/10 p-3 text-xs text-zinc-400 whitespace-pre-line">${esc(d.orig)}</div>`;
-        $('cpTr').onclick = () => copyTxt(d.trans, 'Terjemahan');
-      } else if (mode === 'struk_split') {
-        const items = d.items || [];
-        state.splitPeople = 2;
-        state.splitSelected = new Set(items.map((_, i) => i));
-        box.innerHTML = `
-          <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold text-white">${esc(d.store || 'Struk')}</h3>
-            <div class="flex items-center gap-2 bg-white/10 rounded-xl px-2 py-1">
-              <button id="pMin" type="button" class="w-6 h-6 rounded bg-black/50 font-bold">-</button>
-              <span id="pCnt" class="text-xs font-mono text-amber-400">2 Org</span>
-              <button id="pPls" type="button" class="w-6 h-6 rounded bg-black/50 font-bold">+</button>
-            </div>
-          </div>
-          <div id="spList" class="space-y-1.5"></div>
-          <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <div class="rounded-2xl bg-amber-500/15 border border-amber-500/40 p-3"><span class="block text-[10px] text-amber-300">BAGI RATA</span><span id="spEq" class="font-mono font-bold text-sm text-white"></span></div>
-            <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-3"><span class="block text-[10px] text-emerald-300">TERCENTANG</span><span id="spSel" class="font-mono font-bold text-sm text-white"></span></div>
-          </div>`;
-        const calc = () => {
-          const sub = items.reduce((a, b) => a + (Number(b.price) || 0), 0);
-          const ext = (Number(d.tax) || 0) + (Number(d.service) || 0);
-          const tot = Number(d.total) || (sub + ext);
-          let sel = 0; state.splitSelected.forEach((i) => sel += Number(items[i]?.price) || 0);
-          $('pCnt').textContent = `${state.splitPeople} Org`;
-          $('spEq').textContent = rp(tot / Math.max(1, state.splitPeople));
-          $('spSel').textContent = rp(sel + (sub > 0 ? ext * (sel / sub) : 0));
+      function handleUpload(file) {
+        if (!file || !file.type.startsWith('image/')) {
+          showToast('Pilih file gambar (JPG/PNG).');
+          return;
+        }
+        try {
+          if (state.stream) {
+            state.stream.getTracks().forEach((t) => t.stop());
+            state.stream = null;
+          }
+        } catch (e) {}
+
+        state.source = 'upload';
+        $('btnBackLive').classList.remove('hidden');
+        $('cameraCardWrap').classList.add('hidden');
+        $('cameraVideo').classList.add('hidden');
+        $('uploadedImg').classList.remove('hidden');
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          $('uploadedImg').src = e.target.result;
+          clearBoxes();
+          showToast('Foto dimuat! Tekan tombol bulat tengah untuk analisis AI.');
         };
-        items.forEach((it, i) => {
-          const l = document.createElement('label');
-          l.className = 'flex justify-between items-center p-2 rounded-xl bg-white/5 text-xs';
-          l.innerHTML = `<span class="flex items-center gap-2"><input type="checkbox" checked class="accent-amber-500" />${esc(it.qty||1)}x ${esc(it.name)}</span><span class="font-mono">${rp(it.price)}</span>`;
-          l.querySelector('input').onchange = (e) => { e.target.checked ? state.splitSelected.add(i) : state.splitSelected.delete(i); calc(); };
-          $('spList').appendChild(l);
+        reader.readAsDataURL(file);
+      }
+
+      /* --- MODE SWITCHER --- */
+      function selectMode(modeId) {
+        if (!MODE_META[modeId]) return;
+        state.mode = modeId;
+        const meta = MODE_META[modeId];
+        $('topModeLabel').textContent = meta.icon + ' ' + meta.name;
+
+        document.querySelectorAll('.mode-chip').forEach((chip) => {
+          chip.classList.toggle('active', chip.dataset.mode === modeId);
         });
-        $('pMin').onclick = () => { state.splitPeople = Math.max(1, state.splitPeople - 1); calc(); };
-        $('pPls').onclick = () => { state.splitPeople = Math.min(20, state.splitPeople + 1); calc(); };
-        calc();
-      } else if (mode === 'cek_produk') {
-        const badge = (l) => String(l).toLowerCase().includes('merah') ? 'bg-red-500/20 text-red-300' : String(l).toLowerCase().includes('kuning') ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300';
-        box.innerHTML = `<div class="rounded-2xl bg-white/5 p-3.5"><h3 class="text-sm font-bold">${esc(d.product)}</h3><p class="text-xs text-zinc-300 mt-1">${esc(d.summary)}</p></div>` +
-          (d.items || []).map((x) => `<div class="rounded-2xl bg-black/50 border border-white/10 p-3"><div class="flex justify-between"><span class="text-xs font-bold">${esc(x.name)}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge(x.level)}">${esc(x.level)}</span></div><p class="text-xs text-zinc-300 mt-1">${esc(x.note)}</p></div>`).join('');
-      } else if (mode === 'catatan_rapi') {
-        const full = `${d.title}\n\n${(d.points||[]).map(p=>'- '+p).join('\n')}\n\n${(d.todos||[]).map(t=>'[ ] '+t).join('\n')}`;
-        box.innerHTML = `<div class="flex justify-between items-center"><h3 class="text-sm font-bold">${esc(d.title)}</h3><button id="cpNote" type="button" class="px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-xs">Copy</button></div>
-        $('cpNote').onclick = () => copyTxt(full, 'Catatan');
-      selectMode('auto_foto');
-      applySettings();
-      startCamera();
-    });
+
+        if (modeId === 'auto_foto') {
+          $('proHud').classList.remove('hidden');
+          $('rightLabel').textContent = 'Manual';
+          $('rightDot').classList.add('hidden');
+        } else {
+          $('proHud').classList.add('hidden');
+          clearBoxes();
+          $('rightLabel').textContent = 'Hasil';
+          $('rightDot').classList.toggle('hidden', !state.lastData);
+        }
+      }
+
+      /* --- FILTERS, ZOOM & HUD --- */
+      function applySettings() {
+        const c = state.cfg;
+        const filterStr = `brightness(${c.bright}) contrast(${c.cont}) saturate(${c.sat})`;
+        $('cameraVideo').style.filter = filterStr;
+        $('uploadedImg').style.filter = filterStr;
+        $('mediaStage').style.transform = `scale(${c.zoom})`;
+
+        if (c.warm === 0) {
+          $('warmthLayer').style.backgroundColor = 'transparent';
+        } else {
+          const alpha = Math.min(0.35, Math.abs(c.warm) / 85);
+          $('warmthLayer').style.backgroundColor = c.warm > 0
+            ? `rgba(255, 165, 50, ${alpha})`
+            : `rgba(60, 150, 255, ${alpha})`;
+        }
+
+        $('hudIso').textContent = c.iso;
+        $('hudS').textContent = c.s;
+        $('hudWb').textContent = Math.round(c.wb) + 'K';
+        $('hudEv').textContent = c.ev > 0 ? '+' + c.ev.toFixed(1) : c.ev.toFixed(1);
+        $('hudZoom').textContent = c.zoom.toFixed(1) + 'x';
+
+        $('slBright').value = c.bright; $('vBright').textContent = c.bright.toFixed(2);
+        $('slCont').value = c.cont;     $('vCont').textContent = c.cont.toFixed(2);
+        $('slSat').value = c.sat;       $('vSat').textContent = c.sat.toFixed(2);
+        $('slWarm').value = c.warm;     $('vWarm').textContent = c.warm;
+
+        document.querySelectorAll('.zoom-btn').forEach((btn) => {
+          const z = parseFloat(btn.dataset.zoom);
+          btn.classList.toggle('active', Math.abs(c.zoom - z) < 0.25);
+        });
+      }
+
+      /* --- CANVAS CAPTURE --- */
+      function drawFrameToCanvas(canvas, withEffects) {
+        const src = state.source === 'camera' ? $('cameraVideo') : $('uploadedImg');
+        const sw0 = src.videoWidth || src.naturalWidth;
+        const sh0 = src.videoHeight || src.naturalHeight;
+        if (!sw0 || !sh0) return false;
+
+        const ctx = canvas.getContext('2d');
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const sr = sw0 / sh0;
+        const dr = cw / ch;
+        let sx = 0, sy = 0, sw = sw0, sh = sh0;
+
+        if (sr > dr) {
+          sw = sh0 * dr;
+          sx = (sw0 - sw) / 2;
+        } else {
+          sh = sw0 / dr;
+          sy = (sh0 - sh) / 2;
+        }
+
+        if (withEffects) {
+          const z = Math.max(1, state.cfg.zoom);
+          const zw = sw / z;
+          const zh = sh / z;
+          sx += (sw - zw) / 2;
+          sy += (sh - zh) / 2;
+          sw = zw;
+          sh = zh;
+          ctx.filter = `brightness(${state.cfg.bright}) contrast(${state.cfg.cont}) saturate(${state.cfg.sat})`;
+        }
+
+        ctx.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
+        ctx.filter = 'none';
+        return true;
+      }
+
+      function captureBase64() {
+        const c = document.createElement('canvas');
+        c.width = 540;
+        c.height = 960;
+        if (!drawFrameToCanvas(c, false)) return null;
+        return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+      }
+
+      function saveFinalPhoto() {
+        $('flashOverlay').classList.remove('hidden');
+        setTimeout(() => $('flashOverlay').classList.add('hidden'), 260);
+
+        const c = document.createElement('canvas');
+        c.width = 900;
+        c.height = 1600;
+        if (!drawFrameToCanvas(c, true)) {
+          showToast('Belum ada gambar untuk disimpan.');
+          return;
+        }
+        const url = c.toDataURL('image/jpeg', 0.92);
+        $('capPreviewImg').src = url;
+        $('btnDownload').href = url;
+        $('btnDownload').download = 'ai-cam-' + Date.now() + '.jpg';
+        $('captureMeta').textContent = `ISO ${state.cfg.iso} • ${state.cfg.s} • ${Math.round(state.cfg.wb)}K • ${state.cfg.zoom.toFixed(1)}x`;
+        $('captureModal').classList.remove('hidden');
+      }
+
+      /* --- GEMINI API WITH EXPONENTIAL BACKOFF --- */
+      function getPrompt(mode) {
+        const map = {
+          auto_foto: 'Temukan 1-3 objek paling menarik untuk difoto. Balas JSON persis: {"objects":[{"label":"nama objek","box_2d":[ymin,xmin,ymax,xmax],"score":92,"tip":"saran angle singkat","iso":"100","s":"1/125","wb":5200,"ev":0,"zoom":1.2,"bright":1.05,"cont":1.08,"sat":1.12,"warm":4}]} (skala box_2d 0-1000, Bahasa Indonesia).',
+          translate: 'Terjemahkan semua teks bahasa asing pada gambar ke Bahasa Indonesia. Balas JSON: {"lang":"bahasa asal","orig":"teks asli","trans":"terjemahan Bahasa Indonesia"}.',
+          struk_split: 'Baca struk belanja/makan ini. Balas JSON: {"store":"nama toko","items":[{"name":"nama item","qty":1,"price":25000}],"tax":0,"service":0,"total":25000} (harga angka murni tanpa Rp).',
+          cek_produk: 'Analisis komposisi/ingredients makanan atau skincare pada gambar. Balas JSON: {"product":"nama produk","summary":"ringkasan singkat","items":[{"name":"nama bahan","level":"Aman|Perhatian|Waspada","note":"penjelasan singkat"}]}.',
+          catatan_rapi: 'Rapikan tulisan papan tulis/dokumen ini menjadi catatan terstruktur. Balas JSON: {"title":"judul","points":["poin penting 1"],"todos":["daftar tugas 1"]}.',
+          cek_error: 'Identifikasi kode error atau lampu indikator pada gambar. Balas JSON: {"title":"nama error","urgency":"Tinggi|Sedang|Rendah","meaning":"arti error","steps":["langkah perbaikan 1"]}.',
+          tutor_soal: 'Bahas soal pada gambar langkah demi langkah. Balas JSON: {"subject":"mata pelajaran","formula":"rumus/konsep","steps":["langkah 1"],"answer":"jawaban akhir"}.',
+          dokter_tanaman: 'Diagnosis kondisi daun/tanaman pada gambar. Balas JSON: {"name":"nama tanaman","severity":"Ringan|Sedang|Parah","diagnosis":"penjelasan masalah","steps":["cara perawatan 1"]}.',
+          palet_warna: 'Ekstrak 5 kode warna HEX dominan paling estetik dari gambar. Balas JSON: {"title":"nama palet","colors":[{"hex":"#E07A5F","name":"nama warna","role":"Utama"}],"tip":"saran paduan warna"}.',
+          caption_ig: 'Buat 3 caption Instagram/TikTok (Santai, Estetik, Profesional) sesuai gambar. Balas JSON: {"captions":[{"style":"Santai","text":"isi caption","tags":"#tag1 #tag2"}]}.',
+          rate_outfit: 'Nilai outfit atau tata ruangan pada gambar (skor 1-100). Balas JSON: {"score":86,"vibe":"julukan gaya","analysis":"ulasan singkat","tips":["saran perbaikan 1","saran perbaikan 2","saran perbaikan 3"]}.'
+        };
+        return map[mode] || map.auto_foto;
+      }
+
+      async function fetchWithBackoff(url, options, retries) {
+        let delay = 1000;
+        for (let i = 0; i <= retries; i++) {
+          const res = await fetch(url, options);
+          if (res.ok || (res.status !== 429 && res.status < 500) || i === retries) {
+            return res;
+          }
+          await new Promise((r) => setTimeout(r, delay));
+          delay *= 2;
+        }
+      }
+
+      async function runAiAnalysis() {
+        if (state.scanning) return;
+
+        const b64 = captureBase64();
+        if (!b64) {
+          showToast('Nyalakan kamera atau Upload Foto dulu.');
+          return;
+        }
+
+        const customKey = getApiKey();
+        if (!customKey && !isPreviewEnv()) {
+          showToast('Masukkan Gemini API Key dulu agar AI aktif di Safari.', 5500, true);
+          return;
+        }
+
+        const apiKey = customKey || '';
+        const model = customKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+        state.scanning = true;
+        $('scanOverlay').classList.remove('hidden');
+        showToast('AI sedang menganalisis...', 5000);
+
+        try {
+          const res = await fetchWithBackoff(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                role: 'user',
+                parts: [
+                  { text: getPrompt(state.mode) },
+                  { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+                ]
+              }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.3
+              }
+            })
+          }, 2);
+
+          if (!res.ok) {
+            if (res.status === 400 || res.status === 401 || res.status === 403) {
+              throw new Error('AUTH');
+            }
+            throw new Error('HTTP_' + res.status);
+          }
+
+          const json = await res.json();
+          const rawText = json && json.candidates && json.candidates[0] &&
+            json.candidates[0].content && json.candidates[0].content.parts &&
+            json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text;
+
+          if (!rawText) throw new Error('EMPTY');
+          const data = JSON.parse(rawText);
+
+          if (state.mode === 'auto_foto') {
+            const objs = Array.isArray(data.objects) ? data.objects : [];
+            if (!objs.length) {
+              clearBoxes();
+              showToast('Objek belum terdeteksi, coba geser kamera.');
+            } else {
+              objs.sort((a, b) => (b.score || 0) - (a.score || 0));
+              state.objects = objs;
+              selectObject(0);
+              showToast(`Ditemukan ${objs.length} objek! Auto-setting aktif.`);
+            }
+          } else {
+            state.lastMode = state.mode;
+            state.lastData = data;
+            $('rightDot').classList.remove('hidden');
+            openSheet(state.mode, data);
+          }
+        } catch (err) {
+          if (err.message === 'AUTH') {
+            showToast('API Key diperlukan atau tidak valid.', 5500, true);
+          } else {
+            showToast('Gagal menganalisis. Cek koneksi internet atau coba lagi.');
+          }
+        } finally {
+          state.scanning = false;
+          $('scanOverlay').classList.add('hidden');
+        }
+      }
+
+      /* --- BOUNDING BOXES --- */
+      function clearBoxes() {
+        state.objects = [];
+        state.selObj = -1;
+        $('bboxLayer').innerHTML = '';
+        $('objBanner').classList.add('hidden');
+      }
+
+      function selectObject(idx) {
+        const obj = state.objects[idx];
+        if (!obj) return;
+        state.selObj = idx;
+        $('bboxLayer').innerHTML = '';
+
+        state.objects.forEach((item, i) => {
+          if (!Array.isArray(item.box_2d) || item.box_2d.length !== 4) return;
+          const [y1, x1, y2, x2] = item.box_2d;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bbox-btn' + (i === idx ? ' selected' : '');
+          btn.style.top = clamp(y1 / 10, 0, 92) + '%';
+          btn.style.left = clamp(x1 / 10, 0, 92) + '%';
+          btn.style.width = clamp((x2 - x1) / 10, 8, 98) + '%';
+          btn.style.height = clamp((y2 - y1) / 10, 8, 98) + '%';
+          btn.innerHTML = `<span class="bbox-tag">${esc(item.label)} ${Math.round(item.score || 90)}</span>`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectObject(i);
+          });
+          $('bboxLayer').appendChild(btn);
+        });
+
+        $('objScore').textContent = Math.round(obj.score || 90);
+        $('objName').textContent = obj.label || 'Objek';
+        $('objTip').textContent = obj.tip ? 'Tips: ' + obj.tip : '';
+        $('objBanner').classList.remove('hidden');
+
+        state.cfg = {
+          iso: String(obj.iso || '100'),
+          s: String(obj.s || '1/125'),
+          wb: Number(obj.wb) || 5200,
+          ev: Number(obj.ev) || 0,
+          zoom: clamp(Number(obj.zoom) || 1, 1, 3),
+          bright: clamp(Number(obj.bright) || 1, 0.6, 1.4),
+          cont: clamp(Number(obj.cont) || 1, 0.7, 1.4),
+          sat: clamp(Number(obj.sat) || 1, 0.5, 1.6),
+          warm: clamp(Number(obj.warm) || 0, -30, 30)
+        };
+        applySettings();
+      }
+
+      /* --- SLIDE-UP BOTTOM SHEET RENDERER --- */
+      function openSheet(mode, d) {
+        const meta = MODE_META[mode] || MODE_META.translate;
+        $('sheetIcon').textContent = meta.icon;
+        $('sheetTitle').textContent = meta.name;
+        const box = $('sheetContent');
+        box.innerHTML = '';
+
+        if (mode === 'translate') {
+          box.innerHTML = `
+            <div><span class="badge amber">Bahasa: ${esc(d.lang)}</span></div>
+            <div class="res-card">
+              <div class="res-row">
+                <span class="res-label">Terjemahan Indonesia</span>
+                <button id="cpTr" type="button" class="btn-primary btn-sm">Copy</button>
+              </div>
+              <p class="res-text">${esc(d.trans)}</p>
+            </div>
+            <div class="res-card dark">
+              <span class="res-label">Teks Asli</span>
+              <p class="res-muted">${esc(d.orig)}</p>
+            </div>`;
+          $('cpTr').addEventListener('click', () => copyText(d.trans || '', 'Terjemahan'));
+        } else if (mode === 'struk_split') {
+          const items = Array.isArray(d.items) ? d.items : [];
+          state.splitPeople = 2;
+          state.splitSelected = new Set(items.map((_, i) => i));
+          box.innerHTML = `
+            <div class="res-row">
+              <strong style="font-size:14px;">${esc(d.store || 'Struk Belanja')}</strong>
+              <div class="counter-box">
+                <button id="pMin" type="button" class="counter-btn">-</button>
+                <span id="pCnt" style="font-family:var(--font-mono); font-size:12px; color:var(--amber);">2 Org</span>
+                <button id="pPls" type="button" class="counter-btn">+</button>
+              </div>
+            </div>
+            <div id="spList"></div>
+            <div class="split-grid">
+              <div class="res-card amber">
+                <span class="res-label" style="color:#fcd34d;">Bagi Rata</span>
+                <div id="spEq" style="font-family:var(--font-mono); font-weight:800; font-size:15px; margin-top:4px;"></div>
+              </div>
+              <div class="res-card green">
+                <span class="res-label" style="color:#6ee7b7;">Item Tercentang</span>
+                <div id="spSel" style="font-family:var(--font-mono); font-weight:800; font-size:15px; margin-top:4px;"></div>
+              </div>
+            </div>`;
+          const calc = () => {
+            const sub = items.reduce((a, b) => a + (Number(b.price) || 0), 0);
+            const ext = (Number(d.tax) || 0) + (Number(d.service) || 0);
+            const tot = Number(d.total) || (sub + ext);
+            let sel = 0;
+            state.splitSelected.forEach((i) => { sel += Number(items[i] && items[i].price) || 0; });
+            $('pCnt').textContent = state.splitPeople + ' Org';
+            $('spEq').textContent = formatRp(tot / Math.max(1, state.splitPeople));
+            $('spSel').textContent = formatRp(sel + (sub > 0 ? ext * (sel / sub) : 0));
+          };
+          items.forEach((it, i) => {
+            const lbl = document.createElement('label');
+            lbl.className = 'check-row';
+            lbl.innerHTML = `<span class="check-left"><input type="checkbox" checked /><span>${esc(it.qty || 1)}x ${esc(it.name)}</span></span><span style="font-family:var(--font-mono);">${formatRp(it.price)}</span>`;
+            lbl.querySelector('input').addEventListener('change', (e) => {
+              if (e.target.checked) state.splitSelected.add(i);
+              else state.splitSelected.delete(i);
+              calc();
+            });
+            $('spList').appendChild(lbl);
+          });
+          $('pMin').addEventListener('click', () => { state.splitPeople = Math.max(1, state.splitPeople - 1); calc(); });
+          $('pPls').addEventListener('click', () => { state.splitPeople = Math.min(20, state.splitPeople + 1); calc(); });
+          calc();
+        } else if (mode === 'cek_produk') {
+          const badgeClass = (lv) => {
+            const s = String(lv || '').toLowerCase();
+            if (s.includes('waspada') || s.includes('merah')) return 'red';
+            if (s.includes('perhatian') || s.includes('kuning')) return 'amber';
+            return 'green';
+          };
+          box.innerHTML = `
+            <div class="res-card">
+              <strong style="font-size:14px;">${esc(d.product || 'Produk')}</strong>
+              <p class="res-muted">${esc(d.summary)}</p>
+            </div>` +
+            (d.items || []).map((x) => `
+              <div class="res-card dark">
+                <div class="res-row">
+                  <strong style="font-size:12.5px;">${esc(x.name)}</strong>
+                  <span class="badge ${badgeClass(x.level)}">${esc(x.level)}</span>
+                </div>
+                <p class="res-muted">${esc(x.note)}</p>
+              </div>`).join('');
+        } else if (mode === 'catatan_rapi') {
+          const fullText = `${d.title || 'Catatan'}\n\n${(d.points || []).map((p) => '- ' + p).join('\n')}\n\n${(d.todos || []).map((t) => '[ ] ' + t).join('\n')}`;
+          box.innerHTML = `
+            <div class="res-row">
+              <strong style="font-size:14px;">${esc(d.title || 'Catatan Rapi')}</strong>
+              <button id="cpNote" type="button" class="btn-primary btn-sm">Copy</button>
+            </div>
+            <div class="res-card">
+              <span class="res-label">Ringkasan Poin</span>
+              <ul class="res-list">${(d.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+            </div>
+            <div class="res-card dark">
+              <span class="res-label">Checklist Tugas</span>
+              <div style="margin-top:8px;">
+                ${(d.todos || []).map((t) => `<label class="check-row"><span class="check-left"><input type="checkbox" /><span>${esc(t)}</span></span></label>`).join('')}
+              </div>
+            </div>`;
+          $('cpNote').addEventListener('click', () => copyText(fullText, 'Catatan'));
+        } else if (mode === 'cek_error') {
+          box.innerHTML = `
+            <div class="res-card">
+              <div class="res-row">
+                <strong style="font-size:14px;">${esc(d.title)}</strong>
+                <span class="badge amber">${esc(d.urgency)}</span>
+              </div>
+              <p class="res-muted">${esc(d.meaning)}</p>
+            </div>
+            <div class="res-card dark">
+              <span class="res-label">Langkah Perbaikan</span>
+              <ol class="res-list">${(d.steps || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+            </div>`;
+        } else if (mode === 'tutor_soal') {
+          box.innerHTML = `
+            <div class="res-card">
+              <span class="badge amber">${esc(d.subject)}</span>
+              <p class="res-text">${esc(d.formula)}</p>
+            </div>
+            <div class="res-card dark">
+              <span class="res-label">Langkah Penyelesaian</span>
+              <ol class="res-list">${(d.steps || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+            </div>
+            <div class="res-card green">
+              <span class="res-label" style="color:#6ee7b7;">Jawaban Akhir</span>
+              <p class="res-text" style="font-weight:700; font-size:14px;">${esc(d.answer)}</p>
+            </div>`;
+        } else if (mode === 'dokter_tanaman') {
+          box.innerHTML = `
+            <div class="res-card">
+              <div class="res-row">
+                <strong style="font-size:14px;">${esc(d.name)}</strong>
+                <span class="badge amber">${esc(d.severity)}</span>
+              </div>
+              <p class="res-muted">${esc(d.diagnosis)}</p>
+            </div>
+            <div class="res-card dark">
+              <span class="res-label">Saran Perawatan</span>
+              <ol class="res-list">${(d.steps || []).map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+            </div>`;
+        } else if (mode === 'palet_warna') {
+          box.innerHTML = `
+            <strong style="font-size:14px;">${esc(d.title || 'Palet Warna')}</strong>
+            <div id="swList" style="display:flex; flex-direction:column; gap:8px;"></div>
+            <div class="res-card"><span class="res-label">Tips Paduan</span><p class="res-muted">${esc(d.tip)}</p></div>`;
+          (d.colors || []).forEach((c) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'swatch-btn';
+            btn.innerHTML = `
+              <span class="swatch-color" style="background:${esc(c.hex)};"></span>
+              <div style="flex:1;">
+                <strong style="display:block; font-size:13px;">${esc(c.name)}</strong>
+                <span style="font-family:var(--font-mono); font-size:11px; color:var(--amber);">${esc(c.hex)} • ${esc(c.role)}</span>
+              </div>
+              <span class="btn-secondary btn-sm">Copy</span>`;
+            btn.addEventListener('click', () => copyText(c.hex || '', c.hex || 'Warna'));
+            $('swList').appendChild(btn);
+          });
+        } else if (mode === 'caption_ig') {
+          (d.captions || []).forEach((c) => {
+            const card = document.createElement('div');
+            card.className = 'res-card';
+            card.innerHTML = `
+              <div class="res-row">
+                <span class="badge amber">${esc(c.style)}</span>
+                <button type="button" class="btn-primary btn-sm cp-cap">Copy</button>
+              </div>
+              <p class="res-text">${esc(c.text)}</p>
+              <p style="margin:6px 0 0; font-size:11.5px; color:var(--sky);">${esc(c.tags)}</p>`;
+            card.querySelector('.cp-cap').addEventListener('click', () => copyText(`${c.text}\n\n${c.tags}`, 'Caption ' + c.style));
+            box.appendChild(card);
+          });
+        } else if (mode === 'rate_outfit') {
+          box.innerHTML = `
+            <div class="res-card" style="display:flex; align-items:center; gap:12px;">
+              <div class="score-circle">${Math.round(d.score || 82)}</div>
+              <div>
+                <span class="badge amber">${esc(d.vibe)}</span>
+                <p class="res-muted">${esc(d.analysis)}</p>
+              </div>
+            </div>
+            <div class="res-card dark">
+              <span class="res-label">Saran Perbaikan</span>
+              <ol class="res-list">${(d.tips || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ol>
+            </div>`;
+        }
+
+        $('sheetBackdrop').classList.remove('hidden');
+        $('resultSheet').classList.add('open');
+        $('resultSheet').setAttribute('aria-hidden', 'false');
+      }
+
+      function closeSheet() {
+        $('sheetBackdrop').classList.add('hidden');
+        $('resultSheet').classList.remove('open');
+        $('resultSheet').setAttribute('aria-hidden', 'true');
+      }
+
+      /* --- SAVE & TEST API KEY --- */
+      async function saveAndTestKey() {
+        const k = $('inputApiKey').value.trim();
+        const fb = $('apiFeedback');
+        fb.classList.remove('hidden');
+        if (!k) {
+          fb.textContent = 'Masukkan Gemini API Key terlebih dahulu.';
+          fb.style.color = 'var(--amber)';
+          return;
+        }
+        $('btnSaveKey').textContent = 'Menguji...';
+        $('btnSaveKey').disabled = true;
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(k)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: 'Halo' }] }], generationConfig: { maxOutputTokens: 5 } })
+          });
+          if (!res.ok) throw new Error('Key ditolak (HTTP ' + res.status + ')');
+          try { localStorage.setItem(KEY_STORAGE, k); } catch (e) {}
+          updateApiUi();
+          fb.textContent = 'Berhasil! API Key valid dan tersimpan.';
+          fb.style.color = 'var(--green)';
+          showToast('API Key aktif!');
+        } catch (err) {
+          fb.textContent = 'Gagal: ' + err.message;
+          fb.style.color = 'var(--red)';
+        } finally {
+          $('btnSaveKey').textContent = 'Simpan & Tes Koneksi';
+          $('btnSaveKey').disabled = false;
+        }
+      }
+
+      /* --- BIND ALL EVENTS --- */
+      function bindEvents() {
+        $('btnStartCam').addEventListener('click', startCamera);
+        $('btnBackLive').addEventListener('click', startCamera);
+        $('btnOverlayUpload').addEventListener('click', () => $('fileInput').click());
+        $('btnUpload').addEventListener('click', () => $('fileInput').click());
+        $('fileInput').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) handleUpload(e.target.files[0]);
+          e.target.value = '';
+        });
+
+        $('btnGrid').addEventListener('click', () => {
+          state.grid = !state.grid;
+          $('gridOverlay').classList.toggle('off', !state.grid);
+          $('btnGrid').classList.toggle('active', state.grid);
+        });
+
+        $('btnSwitchCam').addEventListener('click', () => {
+          state.facing = state.facing === 'environment' ? 'user' : 'environment';
+          startCamera();
+        });
+
+        $('btnInstall').addEventListener('click', () => $('installModal').classList.remove('hidden'));
+        $('btnCloseInstall').addEventListener('click', () => $('installModal').classList.add('hidden'));
+        $('btnOkInstall').addEventListener('click', () => $('installModal').classList.add('hidden'));
+
+        $('btnApiSettings').addEventListener('click', () => {
+          $('inputApiKey').value = getApiKey();
+          $('apiFeedback').classList.add('hidden');
+          updateApiUi();
+          $('apiModal').classList.remove('hidden');
+        });
+        $('btnToastKey').addEventListener('click', () => {
+          $('toastWrap').classList.add('hidden');
+          $('btnApiSettings').click();
+        });
+        $('btnCloseApi').addEventListener('click', () => $('apiModal').classList.add('hidden'));
+        $('btnToggleKey').addEventListener('click', () => {
+          const isPwd = $('inputApiKey').type === 'password';
+          $('inputApiKey').type = isPwd ? 'text' : 'password';
+          $('btnToggleKey').textContent = isPwd ? 'Sembunyi' : 'Lihat';
+        });
+        $('btnSaveKey').addEventListener('click', saveAndTestKey);
+        $('btnDelKey').addEventListener('click', () => {
+          try { localStorage.removeItem(KEY_STORAGE); } catch (e) {}
+          $('inputApiKey').value = '';
+          $('apiFeedback').classList.remove('hidden');
+          $('apiFeedback').textContent = 'API Key dihapus.';
+          $('apiFeedback').style.color = 'var(--muted)';
+          updateApiUi();
+        });
+
+        document.querySelectorAll('.zoom-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.cfg.zoom = parseFloat(btn.dataset.zoom);
+            applySettings();
+          });
+        });
+
+        document.querySelectorAll('.mode-chip').forEach((chip) => {
+          chip.addEventListener('click', () => selectMode(chip.dataset.mode));
+        });
+
+        $('viewfinder').addEventListener('click', (e) => {
+          if (e.target.closest('button') || !$('cameraCardWrap').classList.contains('hidden')) return;
+          const rect = $('viewfinder').getBoundingClientRect();
+          const ring = $('focusIndicator');
+          ring.style.left = (e.clientX - rect.left) + 'px';
+          ring.style.top = (e.clientY - rect.top) + 'px';
+          ring.classList.remove('hidden', 'focus-anim');
+          void ring.offsetWidth;
+          ring.classList.add('focus-anim');
+        });
+
+        $('btnShutter').addEventListener('click', runAiAnalysis);
+        $('btnSavePhoto').addEventListener('click', saveFinalPhoto);
+
+        $('btnRight').addEventListener('click', () => {
+          if (state.mode === 'auto_foto') {
+            $('manualDrawer').classList.remove('hidden');
+          } else if (state.lastData) {
+            openSheet(state.lastMode, state.lastData);
+          } else {
+            showToast('Belum ada hasil. Tekan tombol tengah dulu.');
+          }
+        });
+
+        $('btnCloseSheet').addEventListener('click', closeSheet);
+        $('sheetBackdrop').addEventListener('click', closeSheet);
+        $('btnCloseManual').addEventListener('click', () => $('manualDrawer').classList.add('hidden'));
+        $('btnResetManual').addEventListener('click', () => {
+          state.cfg = { iso: 'AUTO', s: '1/125', wb: 5200, ev: 0, zoom: 1, bright: 1, cont: 1, sat: 1, warm: 0 };
+          applySettings();
+        });
+
+        ['slBright', 'slCont', 'slSat', 'slWarm'].forEach((id) => {
+          $(id).addEventListener('input', () => {
+            state.cfg.bright = parseFloat($('slBright').value);
+            state.cfg.cont = parseFloat($('slCont').value);
+            state.cfg.sat = parseFloat($('slSat').value);
+            state.cfg.warm = parseInt($('slWarm').value, 10);
+            applySettings();
+          });
+        });
+
+        $('btnRetake').addEventListener('click', () => $('captureModal').classList.add('hidden'));
+        $('btnCloseCap').addEventListener('click', () => $('captureModal').classList.add('hidden'));
+      }
+
+      /* --- INIT --- */
+      window.addEventListener('DOMContentLoaded', () => {
+        initPwaIcon();
+        bindEvents();
+        updateApiUi();
+        selectMode('auto_foto');
+        applySettings();
+        startCamera();
+      });
+    })();
   </script>
 </body>
 </html>
