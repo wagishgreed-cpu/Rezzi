@@ -1417,6 +1417,7 @@
       };
 
       const KEY_STORAGE = 'gemini_custom_api_key';
+      const MODEL_STORAGE = 'gemini_active_model';
       const $ = (id) => document.getElementById(id);
 
       const state = {
@@ -1441,6 +1442,18 @@
       /* --- SAFE HELPERS --- */
       function getApiKey() {
         try { return (localStorage.getItem(KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+      }
+
+      function getActiveModel() {
+        try { return (localStorage.getItem(MODEL_STORAGE) || '').trim(); } catch (e) { return ''; }
+      }
+
+      function setActiveModel(m) {
+        try { localStorage.setItem(MODEL_STORAGE, m); } catch (e) {}
+      }
+
+      function clearActiveModel() {
+        try { localStorage.removeItem(MODEL_STORAGE); } catch (e) {}
       }
 
       function isPreviewEnv() {
@@ -1491,11 +1504,14 @@
       /* --- API STATUS UI --- */
       function updateApiUi() {
         const key = getApiKey();
+        const activeModel = getActiveModel();
         const inPreview = isPreviewEnv();
         if (key) {
           $('apiDot').className = 'status-dot';
           $('apiModalDot').style.background = 'var(--green)';
-          $('apiModalStatus').textContent = 'API Key pribadi tersimpan & aktif.';
+          $('apiModalStatus').textContent = activeModel
+            ? `API Key aktif • Model: ${activeModel}`
+            : 'API Key pribadi tersimpan & aktif.';
         } else if (inPreview) {
           $('apiDot').className = 'status-dot';
           $('apiModalDot').style.background = 'var(--green)';
@@ -1746,6 +1762,64 @@
         }
       }
 
+      async function extractApiError(res) {
+        let serverMsg = '';
+        try {
+          const errJson = await res.json();
+          serverMsg = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : '';
+        } catch (e) {}
+
+        let prefix = `HTTP ${res.status}`;
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          prefix = `API Key tidak valid/dibatasi (HTTP ${res.status})`;
+        } else if (res.status === 404) {
+          prefix = `Model tidak ditemukan (HTTP 404)`;
+        } else if (res.status === 429) {
+          prefix = `Batas kuota tercapai (HTTP 429)`;
+        }
+        return serverMsg ? `${prefix}: ${serverMsg}` : prefix;
+      }
+
+      async function detectBestModel(apiKey) {
+        const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(listUrl);
+        if (!res.ok) {
+          const msg = await extractApiError(res);
+          const err = new Error(msg);
+          err.status = res.status;
+          throw err;
+        }
+        const data = await res.json();
+        const models = Array.isArray(data.models) ? data.models : [];
+
+        const excluded = ['embedding', 'tts', 'imagen', 'audio', 'veo', 'aqa'];
+        const validNames = models
+          .filter((m) => {
+            const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+            const nameLower = String(m.name || '').toLowerCase();
+            if (!methods.includes('generateContent')) return false;
+            if (!nameLower.includes('gemini')) return false;
+            return !excluded.some((ex) => nameLower.includes(ex));
+          })
+          .map((m) => String(m.name).replace(/^models\//, ''));
+
+        if (!validNames.length) {
+          throw new Error('Tidak ada model Gemini (generateContent) yang tersedia untuk API Key ini.');
+        }
+
+        const priority = [
+          'gemini-2.5-flash',
+          'gemini-2.5-flash-lite',
+          'gemini-2.0-flash',
+          'gemini-1.5-flash'
+        ];
+        for (const p of priority) {
+          if (validNames.includes(p)) return p;
+        }
+        const anyFlash = validNames.find((n) => n.toLowerCase().includes('flash'));
+        return anyFlash || validNames[0];
+      }
+
       async function runAiAnalysis() {
         if (state.scanning) return;
 
@@ -1762,37 +1836,57 @@
         }
 
         const apiKey = customKey || '';
-        const model = customKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
         state.scanning = true;
         $('scanOverlay').classList.remove('hidden');
         showToast('AI sedang menganalisis...', 5000);
 
+        const requestBody = JSON.stringify({
+          contents: [{
+            role: 'user',
+            parts: [
+              { text: getPrompt(state.mode) },
+              { inlineData: { mimeType: 'image/jpeg', data: b64 } }
+            ]
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.3
+          }
+        });
+
         try {
-          const res = await fetchWithBackoff(apiUrl, {
+          let model = customKey ? getActiveModel() : 'gemini-3-flash-preview';
+          if (customKey && !model) {
+            model = await detectBestModel(customKey);
+            setActiveModel(model);
+            updateApiUi();
+          }
+
+          let apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          let res = await fetchWithBackoff(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{
-                role: 'user',
-                parts: [
-                  { text: getPrompt(state.mode) },
-                  { inlineData: { mimeType: 'image/jpeg', data: b64 } }
-                ]
-              }],
-              generationConfig: {
-                responseMimeType: 'application/json',
-                temperature: 0.3
-              }
-            })
+            body: requestBody
           }, 2);
 
+          // Jika terjadi HTTP 404 dengan customKey, deteksi ulang model otomatis & coba lagi sekali
+          if (res.status === 404 && customKey) {
+            model = await detectBestModel(customKey);
+            setActiveModel(model);
+            updateApiUi();
+            apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            res = await fetchWithBackoff(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: requestBody
+            }, 1);
+          }
+
           if (!res.ok) {
-            if (res.status === 400 || res.status === 401 || res.status === 403) {
-              throw new Error('AUTH');
-            }
-            throw new Error('HTTP_' + res.status);
+            const errMsg = await extractApiError(res);
+            const err = new Error(errMsg);
+            err.status = res.status;
+            throw err;
           }
 
           const json = await res.json();
@@ -1800,7 +1894,7 @@
             json.candidates[0].content && json.candidates[0].content.parts &&
             json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text;
 
-          if (!rawText) throw new Error('EMPTY');
+          if (!rawText) throw new Error('Respon AI kosong.');
           const data = JSON.parse(rawText);
 
           if (state.mode === 'auto_foto') {
@@ -1821,11 +1915,8 @@
             openSheet(state.mode, data);
           }
         } catch (err) {
-          if (err.message === 'AUTH') {
-            showToast('API Key diperlukan atau tidak valid.', 5500, true);
-          } else {
-            showToast('Gagal menganalisis. Cek koneksi internet atau coba lagi.');
-          }
+          const needKeyBtn = err.status === 400 || err.status === 401 || err.status === 403;
+          showToast(err.message || 'Gagal menganalisis. Cek koneksi internet atau coba lagi.', 6000, needKeyBtn);
         } finally {
           state.scanning = false;
           $('scanOverlay').classList.add('hidden');
@@ -2101,22 +2192,31 @@
           fb.style.color = 'var(--amber)';
           return;
         }
-        $('btnSaveKey').textContent = 'Menguji...';
+        $('btnSaveKey').textContent = 'Mendeteksi model...';
         $('btnSaveKey').disabled = true;
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(k)}`, {
+          const bestModel = await detectBestModel(k);
+          $('btnSaveKey').textContent = 'Menguji ' + bestModel + '...';
+
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(bestModel)}:generateContent?key=${encodeURIComponent(k)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: 'Halo' }] }], generationConfig: { maxOutputTokens: 5 } })
+            body: JSON.stringify({ contents: [{ parts: [{ text: 'Halo' }] }], generationConfig: { maxOutputTokens: 10 } })
           });
-          if (!res.ok) throw new Error('Key ditolak (HTTP ' + res.status + ')');
+
+          if (!res.ok) {
+            const errMsg = await extractApiError(res);
+            throw new Error(errMsg);
+          }
+
           try { localStorage.setItem(KEY_STORAGE, k); } catch (e) {}
+          setActiveModel(bestModel);
           updateApiUi();
-          fb.textContent = 'Berhasil! API Key valid dan tersimpan.';
+          fb.textContent = `Berhasil terhubung! Model aktif: ${bestModel}`;
           fb.style.color = 'var(--green)';
-          showToast('API Key aktif!');
+          showToast(`API Key aktif (${bestModel})!`);
         } catch (err) {
-          fb.textContent = 'Gagal: ' + err.message;
+          fb.textContent = 'Gagal: ' + (err.message || 'Tidak dapat terhubung ke server Gemini.');
           fb.style.color = 'var(--red)';
         } finally {
           $('btnSaveKey').textContent = 'Simpan & Tes Koneksi';
@@ -2169,9 +2269,10 @@
         $('btnSaveKey').addEventListener('click', saveAndTestKey);
         $('btnDelKey').addEventListener('click', () => {
           try { localStorage.removeItem(KEY_STORAGE); } catch (e) {}
+          clearActiveModel();
           $('inputApiKey').value = '';
           $('apiFeedback').classList.remove('hidden');
-          $('apiFeedback').textContent = 'API Key dihapus.';
+          $('apiFeedback').textContent = 'API Key & info model dihapus.';
           $('apiFeedback').style.color = 'var(--muted)';
           updateApiUi();
         });
