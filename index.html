@@ -96,6 +96,44 @@
       background: #050507;
     }
 
+    .frame-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s ease;
+    }
+
+    .frame-box {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.86);
+      border-radius: 0;
+      transition: width 0.25s ease, height 0.25s ease, border-radius 0.25s ease;
+    }
+
+    .frame-box.ratio-4-3 {
+      width: min(100%, calc(72dvh * 0.75));
+      height: min(72dvh, calc(100vw * 1.3333));
+      border-radius: 16px;
+    }
+
+    .frame-box.ratio-16-9 {
+      width: min(100%, calc(68dvh * 0.5625));
+      height: min(68dvh, calc(100vw * 1.7778));
+      border-radius: 18px;
+    }
+
+    .frame-box.ratio-1-1 {
+      width: min(94vw, 60dvh);
+      height: min(94vw, 60dvh);
+      border-radius: 18px;
+    }
+
     .media-stage {
       position: relative;
       width: 100%;
@@ -495,6 +533,32 @@
     .zoom-btn.active {
       background: var(--amber);
       color: #09090b;
+    }
+
+    .ratio-group {
+      display: inline-flex;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .ratio-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #d4d4d8;
+    }
+
+    .ratio-btn.active {
+      background: rgba(245, 158, 11, 0.24);
+      border: 1px solid var(--amber-border);
+      color: #fcd34d;
     }
 
     .quick-result-btn {
@@ -1216,6 +1280,11 @@
         <div id="bboxLayer" class="bbox-layer"></div>
       </div>
 
+      <!-- Aspect Ratio Mask (16:9 / 4:3 / 1:1 / FULL) -->
+      <div id="frameMask" class="frame-mask">
+        <div id="frameBox" class="frame-box"></div>
+      </div>
+
       <!-- Grid 3x3 -->
       <div id="gridOverlay" class="grid-overlay">
         <div class="grid-cell"></div><div class="grid-cell"></div><div class="grid-cell"></div>
@@ -1309,18 +1378,18 @@
           <button id="btnToastKey" type="button" class="toast-action hidden">Atur Key</button>
         </div>
       </div>
-    </header>
-
-    <!-- 3. BOTTOM CONTROLS -->
-    <footer class="bottom-bar">
-      <div class="bottom-inner">
-
-        <!-- Zoom Controls + Quick Hasil Button -->
+        <!-- Zoom Controls + Aspect Ratio + Quick Hasil Button -->
         <div class="zoom-row">
           <div id="zoomGroup" class="zoom-group">
             <button type="button" data-zoom="1" class="zoom-btn active">1x</button>
             <button type="button" data-zoom="2" class="zoom-btn">2x</button>
             <button type="button" data-zoom="3" class="zoom-btn">3x</button>
+          </div>
+          <div id="ratioGroup" class="ratio-group">
+            <button type="button" data-ratio="full" class="ratio-btn active">FULL</button>
+            <button type="button" data-ratio="4:3" class="ratio-btn">4:3</button>
+            <button type="button" data-ratio="16:9" class="ratio-btn">16:9</button>
+            <button type="button" data-ratio="1:1" class="ratio-btn">1:1</button>
           </div>
           <button id="btnQuickResult" type="button" class="quick-result-btn hidden">Lihat Hasil</button>
         </div>
@@ -1654,6 +1723,7 @@
           kelvin: 5200,
           status: 'NORMAL'
         },
+        ratio: 'full',
         cfg: {
           iso: 'AUTO',
           s: '1/125',
@@ -1945,6 +2015,37 @@
       }
 
       /* --- REAL-TIME PIXEL LIGHT METER & MINI HISTOGRAM --- */
+      function computeAutoMeterExposure(avgY, clipPct, shadowPct, kelvin) {
+        var iso = '100';
+        var s = '1/125';
+        var ev = 0;
+
+        if (clipPct > 6) {
+          iso = '50';
+          s = '1/500';
+          ev = -0.7;
+        } else if (avgY >= 175) {
+          iso = '64';
+          s = '1/320';
+          ev = -0.3;
+        } else if (avgY <= 58 || shadowPct > 28) {
+          iso = '800';
+          s = '1/25';
+          ev = 0.3;
+        } else if (avgY <= 95) {
+          iso = '400';
+          s = '1/60';
+          ev = 0.0;
+        }
+
+        return {
+          iso: iso,
+          s: s,
+          wb: kelvin || 5200,
+          ev: ev
+        };
+      }
+
       function drawMiniHistogram(bins, isClipping) {
         var c = $('histCanvas');
         if (!c) return;
@@ -1953,57 +2054,71 @@
         var h = c.height;
         ctx.clearRect(0, 0, w, h);
 
+        if (!Array.isArray(bins) || !bins.length) return;
         var maxVal = 1;
         for (var i = 0; i < bins.length; i++) {
           if (bins[i] > maxVal) maxVal = bins[i];
         }
 
         var barW = w / bins.length;
+        ctx.fillStyle = isClipping ? 'rgba(239, 68, 68, 0.85)' : 'rgba(245, 158, 11, 0.82)';
         for (var j = 0; j < bins.length; j++) {
-          var bh = Math.max(1, Math.round((bins[j] / maxVal) * (h - 2)));
-          if (j >= 30 && isClipping) {
-            ctx.fillStyle = '#ef4444';
-          } else if (j >= 26) {
-            ctx.fillStyle = '#f59e0b';
-          } else {
-            ctx.fillStyle = 'rgba(244, 244, 245, 0.85)';
-          }
+          var bh = Math.max(1, (bins[j] / maxVal) * (h - 2));
           ctx.fillRect(j * barW, h - bh, Math.max(1, barW - 0.5), bh);
         }
       }
 
-      function computeAutoMeterExposure(luma, clipPct, shadowPct, kelvin) {
-        var iso = '100';
-        var s = '1/250';
-        var ev = 0.0;
+      function getRatioValue(ratio) {
+        if (ratio === '16:9') return 9 / 16;
+        if (ratio === '4:3') return 3 / 4;
+        if (ratio === '1:1') return 1;
+        return null;
+      }
 
-        if (clipPct > 6) {
-          iso = '50';
-          s = luma > 180 ? '1/1000' : '1/500';
-          ev = -0.7;
-        } else if (luma >= 185) {
-          iso = '50';
-          s = '1/1000';
-          ev = -0.7;
-        } else if (luma >= 140) {
-          iso = '100';
-          s = '1/500';
-          ev = -0.3;
-        } else if (luma >= 85) {
-          iso = '100';
-          s = '1/125';
-          ev = 0.0;
-        } else if (luma >= 45) {
-          iso = '400';
-          s = '1/60';
-          ev = 0.0;
-        } else {
-          iso = '800';
-          s = '1/25';
-          ev = shadowPct > 35 ? 0.3 : 0.0;
+      function applyRatioUi() {
+        var box = $('frameBox');
+        if (box) {
+          box.className = 'frame-box';
+          if (state.ratio === '4:3') box.classList.add('ratio-4-3');
+          else if (state.ratio === '16:9') box.classList.add('ratio-16-9');
+          else if (state.ratio === '1:1') box.classList.add('ratio-1-1');
         }
 
-        return { iso: iso, s: s, wb: kelvin, ev: ev };
+        var rBtns = $('ratioGroup').querySelectorAll('.ratio-btn');
+        for (var i = 0; i < rBtns.length; i++) {
+          var r = rBtns[i].getAttribute('data-ratio');
+          rBtns[i].classList.toggle('active', r === state.ratio);
+        }
+      }
+
+      function getCroppedSourceRect(sw, sh) {
+        var targetRatio = getRatioValue(state.ratio);
+        var sx = 0;
+        var sy = 0;
+        var cw = sw;
+        var ch = sh;
+
+        if (targetRatio) {
+          var currentRatio = sw / sh;
+          if (currentRatio > targetRatio) {
+            cw = Math.round(sh * targetRatio);
+            sx = Math.round((sw - cw) / 2);
+          } else {
+            ch = Math.round(sw / targetRatio);
+            sy = Math.round((sh - ch) / 2);
+          }
+        }
+
+        var z = Math.max(1, state.cfg.zoom);
+        var zw = cw / z;
+        var zh = ch / z;
+        return {
+          x: sx + (cw - zw) / 2,
+          y: sy + (ch - zh) / 2,
+          w: zw,
+          h: zh,
+          aspect: cw / ch
+        };
       }
 
       function sampleLightMeter() {
@@ -2014,7 +2129,8 @@
         if (!sw || !sh || !meterCtx) return;
 
         try {
-          meterCtx.drawImage(src, 0, 0, 64, 48);
+          var crop = getCroppedSourceRect(sw, sh);
+          meterCtx.drawImage(src, crop.x, crop.y, crop.w, crop.h, 0, 0, 64, 48);
           var imgData = meterCtx.getImageData(0, 0, 64, 48).data;
           var totalPx = 64 * 48;
           var sumY = 0;
@@ -2199,16 +2315,17 @@
         var sh = src.videoHeight || src.naturalHeight;
         if (!sw || !sh) return null;
 
-        var maxW = 1024;
-        var scale = sw > maxW ? (maxW / sw) : 1;
-        var cw = Math.round(sw * scale);
-        var ch = Math.round(sh * scale);
+        var crop = getCroppedSourceRect(sw, sh);
+        var maxSide = 1024;
+        var scale = Math.max(crop.w, crop.h) > maxSide ? (maxSide / Math.max(crop.w, crop.h)) : 1;
+        var cw = Math.round(crop.w * scale);
+        var ch = Math.round(crop.h * scale);
 
         var c = document.createElement('canvas');
         c.width = cw;
         c.height = ch;
         var ctx = c.getContext('2d');
-        ctx.drawImage(src, 0, 0, cw, ch);
+        ctx.drawImage(src, crop.x, crop.y, crop.w, crop.h, 0, 0, cw, ch);
         return c.toDataURL('image/jpeg', 0.8).split(',')[1];
       }
 
@@ -2224,19 +2341,17 @@
           return;
         }
 
+        var crop = getCroppedSourceRect(sw0, sh0);
+        var outW = crop.aspect >= 1 ? Math.min(1280, Math.round(crop.w)) : Math.min(1280, Math.round(1280 * crop.aspect));
+        var outH = Math.round(outW / crop.aspect);
+
         var c = document.createElement('canvas');
-        c.width = Math.min(sw0, 1280);
-        c.height = Math.round(sh0 * (c.width / sw0));
+        c.width = outW;
+        c.height = outH;
         var ctx = c.getContext('2d');
 
-        var z = Math.max(1, state.cfg.zoom);
-        var zw = sw0 / z;
-        var zh = sh0 / z;
-        var sx = (sw0 - zw) / 2;
-        var sy = (sh0 - zh) / 2;
-
         ctx.filter = 'brightness(' + state.cfg.bright + ') contrast(' + state.cfg.cont + ') saturate(' + state.cfg.sat + ')';
-        ctx.drawImage(src, sx, sy, zw, zh, 0, 0, c.width, c.height);
+        ctx.drawImage(src, crop.x, crop.y, crop.w, crop.h, 0, 0, c.width, c.height);
         ctx.filter = 'none';
 
         if (state.cfg.warm !== 0) {
@@ -2250,8 +2365,8 @@
         var url = c.toDataURL('image/jpeg', 0.92);
         $('capPreviewImg').src = url;
         $('btnDownload').href = url;
-        $('btnDownload').download = 'ai-smartcam-' + Date.now() + '.jpg';
-        $('captureMeta').textContent = 'ISO ' + state.cfg.iso + ' • ' + state.cfg.s + ' • ' + Math.round(state.cfg.wb) + 'K • ' + state.cfg.zoom.toFixed(1) + 'x';
+        $('btnDownload').download = 'ai-smartcam-' + state.ratio.replace(':', 'x') + '-' + Date.now() + '.jpg';
+        $('captureMeta').textContent = state.ratio.toUpperCase() + ' • ISO ' + state.cfg.iso + ' • ' + state.cfg.s + ' • ' + Math.round(state.cfg.wb) + 'K • ' + state.cfg.zoom.toFixed(1) + 'x';
         $('captureModal').classList.remove('hidden');
       }
 
@@ -2965,6 +3080,16 @@
           applySettings();
         });
 
+        /* Event delegation for Aspect Ratio buttons */
+        $('ratioGroup').addEventListener('click', function (e) {
+          var btn = e.target.closest('.ratio-btn');
+          if (!btn) return;
+          state.ratio = btn.getAttribute('data-ratio') || 'full';
+          applyRatioUi();
+          sampleLightMeter();
+          showToast('Rasio ' + state.ratio.toUpperCase() + ' aktif.');
+        });
+
         /* Event delegation for 11-Mode bar */
         $('modeBar').addEventListener('click', function (e) {
           var chip = e.target.closest('.mode-chip');
@@ -3041,6 +3166,7 @@
       initPwa();
       bindEvents();
       updateApiUi();
+      applyRatioUi();
       selectMode('auto_foto');
       applySettings();
       startCamera();
