@@ -1,5 +1,197 @@
-<!DOCTYPE html>
+<ul class="list-disc list-inside text-xs text-zinc-200 space-y-1.5 bg-white/5 p-3.5 rounded-2xl">${(d.points||[]).map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+          <div class="space-y-1.5 bg-white/5 p-3.5 rounded-2xl">${(d.todos||[]).map(t=>`<label class="flex gap-2 text-xs text-zinc-200"><input type="checkbox" class="accent-emerald-500"/><span>${esc(t)}</span></label>`).join('')}</div>`;<!DOCTYPE html>
 <html lang="id" class="dark">
+      } else if (mode === 'cek_error') {
+        box.innerHTML = `<div class="rounded-2xl bg-white/5 p-3.5"><div class="flex justify-between"><h3 class="text-sm font-bold">${esc(d.title)}</h3><span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">${esc(d.urgency)}</span></div><p class="text-xs text-zinc-300 mt-1.5">${esc(d.meaning)}</p></div>
+          <ol class="list-decimal list-inside text-xs text-zinc-200 space-y-1.5 bg-black/50 p-3.5 rounded-2xl border border-white/10">${(d.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
+      } else if (mode === 'tutor_soal') {
+        box.innerHTML = `<div class="rounded-2xl bg-white/5 p-3.5 text-xs"><span class="text-amber-400 font-bold">${esc(d.subject)}</span><p class="mt-1 text-zinc-200">${esc(d.formula)}</p></div>
+          <ol class="list-decimal list-inside text-xs text-zinc-200 space-y-1.5 bg-black/50 p-3.5 rounded-2xl border border-white/10">${(d.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>
+          <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-3.5"><span class="text-[10px] text-emerald-300">JAWABAN AKHIR</span><p class="text-sm font-bold text-white mt-0.5">${esc(d.answer)}</p></div>`;
+      } else if (mode === 'dokter_tanaman') {
+        box.innerHTML = `<div class="rounded-2xl bg-white/5 p-3.5"><div class="flex justify-between"><h3 class="text-sm font-bold">${esc(d.name)}</h3><span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">${esc(d.severity)}</span></div><p class="text-xs text-zinc-300 mt-1">${esc(d.diagnosis)}</p></div>
+          <ol class="list-decimal list-inside text-xs text-zinc-200 space-y-1.5 bg-black/50 p-3.5 rounded-2xl border border-white/10">${(d.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
+      } else if (mode === 'palet_warna') {
+        box.innerHTML = `<h3 class="text-sm font-bold">${esc(d.title)}</h3><div id="swGrid" class="grid grid-cols-1 gap-2"></div><p class="text-xs text-zinc-300 bg-white/5 p-3 rounded-2xl">${esc(d.tip)}</p>`;
+        (d.colors || []).forEach((c) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'flex items-center gap-3 p-2.5 rounded-2xl bg-black/50 border border-white/10 text-left active:scale-95';
+          b.innerHTML = `<span class="w-10 h-10 rounded-xl border border-white/20 shrink-0" style="background:${esc(c.hex)}"></span><div class="flex-1"><span class="block text-xs font-bold">${esc(c.name)}</span><span class="text-[11px] font-mono text-amber-400">${esc(c.hex)} • ${esc(c.role)}</span></div><span class="text-[10px] px-2 py-1 rounded bg-white/10">Copy</span>`;
+          b.onclick = () => copyTxt(c.hex, c.hex);
+          $('swGrid').appendChild(b);
+        });
+      } else if (mode === 'caption_ig') {
+        (d.captions || []).forEach((c) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-1.5';
+          card.innerHTML = `<div class="flex justify-between"><span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">${esc(c.style)}</span><button type="button" class="cpCap px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-[11px]">Copy</button></div><p class="text-xs text-white">${esc(c.text)}</p><p class="text-[11px] text-sky-400">${esc(c.tags)}</p>`;
+          card.querySelector('.cpCap').onclick = () => copyTxt(`${c.text}\n\n${c.tags}`, `Caption ${c.style}`);
+          box.appendChild(card);
+        });
+      } else if (mode === 'rate_outfit') {
+        box.innerHTML = `<div class="flex items-center gap-3 rounded-2xl bg-white/5 p-3.5"><div class="w-14 h-14 rounded-2xl bg-amber-500/20 border-2 border-amber-400 flex items-center justify-center font-mono text-lg font-bold text-amber-400 shrink-0">${Math.round(d.score||80)}</div><div><span class="text-xs font-bold text-amber-300">${esc(d.vibe)}</span><p class="text-xs text-zinc-300 mt-0.5">${esc(d.analysis)}</p></div></div>
+          <ol class="list-decimal list-inside text-xs text-zinc-200 space-y-1.5 bg-black/50 p-3.5 rounded-2xl border border-white/10">${(d.tips||[]).map(t=>`<li>${esc(t)}</li>`).join('')}</ol>`;
+      }
+
+      $('sheetBackdrop').classList.remove('hidden');
+      $('resultSheet').classList.remove('translate-y-full', 'pointer-events-none');
+    }
+
+    function closeSheet() {
+      $('sheetBackdrop').classList.add('hidden');
+      $('resultSheet').classList.add('translate-y-full', 'pointer-events-none');
+    }
+
+    // --- API KEY TEST & SAVE ---
+    async function saveAndTestKey() {
+      const k = $('inputApiKey').value.trim();
+      if (!k) {
+        $('apiFeedback').textContent = 'Masukkan Gemini API Key dulu.';
+        $('apiFeedback').className = 'text-[11px] px-1 text-amber-400';
+        return;
+      }
+      $('btnSaveKey').textContent = 'Menguji...';
+      $('btnSaveKey').disabled = true;
+      try {
+        const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(k)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: 'Hi' }] }], generationConfig: { maxOutputTokens: 5 } })
+        });
+        if (!r.ok) throw new Error('Key ditolak (HTTP ' + r.status + ')');
+        try { localStorage.setItem(KEY_STORAGE, k); } catch (e) {}
+        updateApiUi();
+        $('apiFeedback').textContent = 'Berhasil! API Key valid & tersimpan.';
+        $('apiFeedback').className = 'text-[11px] px-1 text-emerald-400';
+        showToast('API Key aktif!');
+      } catch (e) {
+        $('apiFeedback').textContent = 'Gagal: ' + e.message;
+        $('apiFeedback').className = 'text-[11px] px-1 text-red-400';
+      } finally {
+        $('btnSaveKey').textContent = 'Simpan & Tes Koneksi';
+        $('btnSaveKey').disabled = false;
+      }
+    }
+
+    // --- HELPERS ---
+    let toastT = null;
+    function showToast(msg, ms = 3000, showKeyBtn = false) {
+      $('toastText').textContent = msg;
+      $('btnToastKey').classList.toggle('hidden', !showKeyBtn);
+      $('toastWrap').classList.remove('hidden');
+      clearTimeout(toastT);
+      toastT = setTimeout(() => $('toastWrap').classList.add('hidden'), ms);
+    }
+    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+    const rp = (n) => 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    const esc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    function copyTxt(t, label) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = t; ta.style.cssText = 'position:fixed;opacity:0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+        document.body.removeChild(ta); showToast(`${label} disalin!`);
+      } catch (e) { showToast('Gagal menyalin.'); }
+    }
+
+    // --- EVENT BINDINGS ---
+    function bindEvents() {
+      $('btnStartCam').onclick = startCamera;
+      $('btnBackLive').onclick = startCamera;
+      $('btnOverlayUpload').onclick = () => $('fileInput').click();
+      $('btnUpload').onclick = () => $('fileInput').click();
+      $('fileInput').onchange = (e) => { if (e.target.files[0]) handleUpload(e.target.files[0]); e.target.value = ''; };
+
+      $('btnGrid').onclick = () => {
+        state.grid = !state.grid;
+        $('gridOverlay').classList.toggle('opacity-0', !state.grid);
+        $('gridOverlay').classList.toggle('opacity-30', state.grid);
+        $('btnGrid').classList.toggle('text-amber-400', state.grid);
+        $('btnGrid').classList.toggle('text-zinc-400', !state.grid);
+      };
+
+      $('btnSwitchCam').onclick = () => {
+        state.facing = state.facing === 'environment' ? 'user' : 'environment';
+        startCamera();
+      };
+
+      $('btnInstall').onclick = () => $('installModal').classList.remove('hidden');
+      $('btnCloseInstall').onclick = () => $('installModal').classList.add('hidden');
+      $('btnOkInstall').onclick = () => $('installModal').classList.add('hidden');
+
+      $('btnApiSettings').onclick = () => {
+        $('inputApiKey').value = getApiKey();
+        $('apiFeedback').classList.add('hidden');
+        updateApiUi();
+        $('apiModal').classList.remove('hidden');
+      };
+      $('btnToastKey').onclick = () => { $('toastWrap').classList.add('hidden'); $('btnApiSettings').click(); };
+      $('btnCloseApi').onclick = () => $('apiModal').classList.add('hidden');
+      $('btnToggleKey').onclick = () => {
+        const p = $('inputApiKey').type === 'password';
+        $('inputApiKey').type = p ? 'text' : 'password';
+        $('btnToggleKey').textContent = p ? 'Sembunyi' : 'Lihat';
+      };
+      $('btnSaveKey').onclick = saveAndTestKey;
+      $('btnDelKey').onclick = () => {
+        try { localStorage.removeItem(KEY_STORAGE); } catch (e) {}
+        $('inputApiKey').value = '';
+        $('apiFeedback').textContent = 'API Key dihapus.';
+        $('apiFeedback').className = 'text-[11px] px-1 text-zinc-400';
+        updateApiUi();
+      };
+
+      document.querySelectorAll('.zoom-btn').forEach((b) => {
+        b.onclick = () => { state.cfg.zoom = parseFloat(b.dataset.zoom); applySettings(); };
+      });
+
+      $('viewfinder').onclick = (e) => {
+        if (e.target.closest('button') || !$('cameraStartOverlay').classList.contains('hidden')) return;
+        const r = $('viewfinder').getBoundingClientRect();
+        $('focusIndicator').style.left = `${e.clientX - r.left}px`;
+        $('focusIndicator').style.top = `${e.clientY - r.top}px`;
+        $('focusIndicator').classList.remove('hidden', 'focus-anim');
+        void $('focusIndicator').offsetWidth;
+        $('focusIndicator').classList.add('focus-anim');
+      };
+
+      $('btnShutter').onclick = runAi;
+      $('btnSavePhoto').onclick = saveFinalPhoto;
+
+      $('btnRight').onclick = () => {
+        if (state.mode === 'auto_foto') $('manualDrawer').classList.remove('hidden');
+        else if (state.lastData) openSheet(state.lastMode, state.lastData);
+        else showToast('Belum ada hasil. Tekan tombol tengah dulu.');
+      };
+
+      $('btnCloseSheet').onclick = closeSheet;
+      $('sheetBackdrop').onclick = closeSheet;
+      $('btnCloseManual').onclick = () => $('manualDrawer').classList.add('hidden');
+      $('btnResetManual').onclick = () => {
+        state.cfg = { iso: 'AUTO', s: '1/125', wb: 5200, ev: 0, zoom: 1, bright: 1, cont: 1, sat: 1, warm: 0 };
+        applySettings();
+      };
+      ['slBright', 'slCont', 'slSat', 'slWarm'].forEach((id) => {
+        $(id).oninput = () => {
+          state.cfg.bright = parseFloat($('slBright').value);
+          state.cfg.cont = parseFloat($('slCont').value);
+          state.cfg.sat = parseFloat($('slSat').value);
+          state.cfg.warm = parseInt($('slWarm').value, 10);
+          applySettings();
+        };
+      });
+
+      $('btnRetake').onclick = () => $('captureModal').classList.add('hidden');
+      $('btnCloseCap').onclick = () => $('captureModal').classList.add('hidden');
+    }
+
+    // --- INIT ---
+    window.addEventListener('DOMContentLoaded', () => {
+      initPwa();
+      bindEvents();
+      updateApiUi();
+      renderModes();
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -10,139 +202,63 @@
   <meta name="theme-color" content="#000000" />
   <title>AI Smart Camera & Super Lens</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
+      theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] } } }
     };
   </script>
   <style>
     html, body {
-      height: 100%;
-      width: 100%;
-      margin: 0;
-      padding: 0;
-      overflow: hidden;
-      background-color: #030305;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
+      height: 100dvh; width: 100%; margin: 0; padding: 0;
+      overflow: hidden; background: #000;
+      touch-action: manipulation; -webkit-tap-highlight-color: transparent;
     }
-
-    /* Hide scrollbar for horizontal mode bar */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* AI Laser Scan Animation */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
     @keyframes scanLaser {
-      0% { transform: translateY(0%); opacity: 0; }
-      15% { opacity: 1; }
-      85% { opacity: 1; }
-      100% { transform: translateY(100vh); opacity: 0; }
+      0% { transform: translateY(0); opacity: 0; }
+      15%, 85% { opacity: 1; }
+      100% { transform: translateY(100dvh); opacity: 0; }
     }
-    .ai-scanner-line {
-      animation: scanLaser 1.7s ease-in-out infinite;
-    }
-
-    /* Bounding Box Pop Animation */
-    @keyframes boxPop {
-      0% { transform: scale(1.06); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .bbox-animate {
-      animation: boxPop 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Shutter Flash */
-    @keyframes flashAnim {
-      0% { opacity: 0.85; }
-      100% { opacity: 0; }
-    }
-    .shutter-flash {
-      animation: flashAnim 0.25s ease-out forwards;
-    }
-
-    /* Tap-to-Focus Ring Animation */
-    @keyframes focusPulse {
-      0% { transform: translate(-50%, -50%) scale(1.45); opacity: 0.95; border-color: #facc15; }
-      45% { transform: translate(-50%, -50%) scale(1); opacity: 1; border-color: #facc15; }
-      70% { transform: translate(-50%, -50%) scale(1); opacity: 1; border-color: #22c55e; }
+    .ai-laser { animation: scanLaser 1.6s ease-in-out infinite; }
+    @keyframes focusRing {
+      0% { transform: translate(-50%, -50%) scale(1.4); opacity: 1; border-color: #facc15; }
+      60% { transform: translate(-50%, -50%) scale(1); opacity: 1; border-color: #22c55e; }
       100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0; border-color: #22c55e; }
     }
-    .focus-ring-anim {
-      animation: focusPulse 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    /* Safe Area Padding for Standalone PWA */
-    .safe-top {
-      padding-top: max(0.75rem, env(safe-area-inset-top));
-    }
-    .safe-bottom {
-      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
-    }
-
-    /* Bottom Sheet Slide Up */
-    .sheet-transition {
-      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
-    }
-
-    /* Custom Range Slider */
+    .focus-anim { animation: focusRing 1s ease-out forwards; }
+    @keyframes flashPop { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+    .flash-anim { animation: flashPop 0.25s ease-out forwards; }
     input[type="range"].cam-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.2);
-      outline: none;
+      -webkit-appearance: none; appearance: none; height: 4px;
+      border-radius: 999px; background: rgba(255,255,255,0.2); outline: none;
     }
     input[type="range"].cam-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #f59e0b;
-      border: 2px solid #ffffff;
-      cursor: pointer;
+      -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
+      background: #f59e0b; border: 2px solid #fff; cursor: pointer;
     }
   </style>
 </head>
 <body class="text-zinc-100 font-sans select-none">
 
-  <!-- ========================================================= -->
-  <!-- MAIN FULL-SCREEN OLED VIEWFINDER APP                      -->
-  <!-- ========================================================= -->
-  <div id="appRoot" class="relative w-full h-[100dvh] bg-black overflow-hidden flex flex-col justify-between">
+  <!-- MAIN FULL-SCREEN OLED APP -->
+  <div class="relative w-full h-[100dvh] bg-black overflow-hidden flex flex-col justify-between">
 
-    <!-- 1. VIEWFINDER STAGE -->
-    <div id="viewfinderViewport" class="absolute inset-0 overflow-hidden bg-black">
-      <div id="mediaStage" class="relative w-full h-full transition-transform duration-500 ease-out origin-center">
-        <!-- Live Camera Video -->
-        <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover transition-[filter] duration-300"></video>
-        <!-- Fallback Uploaded Image -->
-        <img id="uploadedImage" src="" alt="Foto Terunggah" class="hidden w-full h-full object-cover transition-[filter] duration-300" />
-        <!-- Real-Time Warmth Tint Overlay -->
-        <div id="warmthOverlay" class="pointer-events-none absolute inset-0 transition-colors duration-300 mix-blend-soft-light"></div>
-        <!-- Bounding Box Overlay (Auto Foto Mode) -->
-        <div id="bboxLayer" class="absolute inset-0 z-10 pointer-events-none"></div>
+    <!-- 1. VIEWFINDER LAYER (z-0) -->
+    <div id="viewfinder" class="absolute inset-0 z-0 overflow-hidden bg-black">
+      <div id="mediaStage" class="relative w-full h-full transition-transform duration-300 origin-center">
+        <video id="cameraVideo" autoplay playsinline muted class="w-full h-full object-cover"></video>
+        <img id="uploadedImg" src="" alt="Foto" class="hidden w-full h-full object-cover" />
+        <div id="warmthLayer" class="pointer-events-none absolute inset-0 mix-blend-soft-light"></div>
+        <div id="bboxLayer" class="pointer-events-none absolute inset-0 z-10"></div>
       </div>
 
-      <!-- Grid 3x3 Overlay -->
-      <div id="gridOverlay" class="pointer-events-none absolute inset-0 z-10 grid grid-cols-3 grid-rows-3 opacity-30 transition-opacity duration-200">
+      <!-- Grid 3x3 Overlay (pointer-events-none) -->
+      <div id="gridOverlay" class="pointer-events-none absolute inset-0 z-10 grid grid-cols-3 grid-rows-3 opacity-30">
         <div class="border-r border-b border-white/60"></div>
         <div class="border-r border-b border-white/60"></div>
         <div class="border-b border-white/60"></div>
@@ -154,438 +270,241 @@
         <div></div>
       </div>
 
-      <!-- AI Laser Scanner Overlay -->
-      <div id="aiScannerOverlay" class="hidden pointer-events-none absolute inset-0 z-20 overflow-hidden">
-        <div class="ai-scanner-line w-full h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_18px_4px_rgba(245,158,11,0.8)]"></div>
+      <!-- AI Laser Scan (pointer-events-none) -->
+      <div id="scanOverlay" class="hidden pointer-events-none absolute inset-0 z-20 overflow-hidden">
+        <div class="ai-laser w-full h-[2px] bg-gradient-to-r from-transparent via-amber-400 to-transparent shadow-[0_0_16px_4px_rgba(245,158,11,0.85)]"></div>
         <div class="absolute inset-0 bg-amber-500/5"></div>
       </div>
 
-      <!-- Shutter Flash Overlay -->
-      <div id="flashOverlay" class="hidden pointer-events-none absolute inset-0 z-40 bg-white"></div>
-
-      <!-- Tap-to-Focus Visual Indicator -->
-      <div id="tapFocusIndicator" class="hidden pointer-events-none absolute z-20 w-16 h-16 rounded-xl border-2 border-yellow-400 shadow-[0_0_15px_rgba(250,204,21,0.45)] flex items-center justify-center">
-        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+      <!-- Tap-to-Focus Ring (pointer-events-none) -->
+      <div id="focusIndicator" class="hidden pointer-events-none absolute z-20 w-16 h-16 rounded-xl border-2 border-yellow-400 flex items-center justify-center">
+        <span class="w-1.5 h-1.5 rounded-full bg-yellow-400"></span>
       </div>
 
-      <!-- Camera Fallback / Permission Empty State -->
-      <div id="cameraFallbackOverlay" class="hidden absolute inset-0 z-20 bg-zinc-950/92 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
-        <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 mb-4">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
-            <circle cx="12" cy="13" r="3"/>
+      <!-- Shutter Flash (pointer-events-none) -->
+      <div id="flashOverlay" class="hidden pointer-events-none absolute inset-0 z-40 bg-white"></div>
+
+      <!-- Camera Start / Fallback Overlay (Center) -->
+      <div id="cameraStartOverlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80 backdrop-blur-sm p-6 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400 mb-3">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
           </svg>
         </div>
-        <h2 class="text-lg font-bold text-white">Kamera Belum Aktif</h2>
-        <p id="cameraFallbackMsg" class="text-xs sm:text-sm text-zinc-400 max-w-xs mt-1.5 leading-relaxed">
-          Izinkan akses kamera untuk viewfinder langsung, atau unggah foto dari galeri untuk mencoba semua fitur AI Super Lens.
-        </p>
-        <p class="text-[11px] text-amber-300/80 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2 max-w-xs mt-3 leading-snug">
-          Tips: Kamera langsung membutuhkan koneksi <strong>HTTPS</strong> dan izin kamera browser. Jika dibuka di preview iframe, klik tombol di bawah atau pakai Upload Foto.
-        </p>
-        <div class="flex flex-wrap items-center justify-center gap-3 mt-5">
-          <button id="btnRetryCamera" type="button" class="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm shadow-[0_0_20px_rgba(245,158,11,0.4)] transition active:scale-95">
-            Buka Kamera Sekarang
-          </button>
-          <button id="btnFallbackUpload" type="button" class="px-4 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-semibold text-xs sm:text-sm transition active:scale-95">
-            Upload Foto
-          </button>
+        <h2 class="text-base font-bold text-white">Aktifkan Kamera</h2>
+        <p id="cameraOverlayMsg" class="text-xs text-zinc-400 max-w-xs mt-1">Ketuk tombol di bawah untuk menyalakan kamera di Safari, atau pilih foto dari galeri.</p>
+        <div class="flex flex-wrap justify-center gap-2.5 mt-4">
+          <button id="btnStartCam" type="button" class="px-5 py-2.5 rounded-2xl bg-amber-500 active:scale-95 text-zinc-950 font-bold text-sm shadow-lg">Nyalakan Kamera</button>
+          <button id="btnOverlayUpload" type="button" class="px-4 py-2.5 rounded-2xl bg-zinc-800 border border-zinc-700 active:scale-95 text-white font-semibold text-sm">Upload Foto</button>
         </div>
       </div>
     </div>
 
-    <!-- Hidden File Input -->
-    <input id="fileUploadInput" type="file" accept="image/*" class="hidden" />
+    <input id="fileInput" type="file" accept="image/*" class="hidden" />
 
-    <!-- ========================================================= -->
-    <!-- 2. TOP BAR (Brand Badge, Install, Flash, Grid, Switch)    -->
-    <!-- ========================================================= -->
-    <header class="relative z-30 w-full px-3 safe-top pb-2 bg-gradient-to-b from-black/85 via-black/45 to-transparent">
-      <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-        <!-- Active Mode Pill -->
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/60 border border-white/15 backdrop-blur-md">
-          <span id="topModeDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="topModeTitle" class="text-xs font-bold tracking-tight text-white">Auto Foto</span>
+    <!-- 2. TOP BAR (z-30) -->
+    <header class="relative z-30 w-full px-3 safe-top pb-2 bg-gradient-to-b from-black/85 via-black/40 to-transparent">
+      <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-black/65 border border-white/15 backdrop-blur-md">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="topModeLabel" class="text-xs font-bold text-white">Auto Foto</span>
         </div>
 
-        <!-- Right Controls -->
         <div class="flex items-center gap-1.5">
-          <!-- Back to Live Camera (Shown when viewing uploaded image) -->
-          <button id="btnBackToLive" type="button" class="hidden px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-semibold backdrop-blur-md transition active:scale-95">
-            Live Cam
+          <button id="btnBackLive" type="button" class="hidden px-2.5 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[11px] font-bold">Live</button>
+
+          <button id="btnInstall" type="button" class="flex items-center gap-1 px-2.5 py-2 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-bold backdrop-blur-md active:scale-95">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Pasang</span>
           </button>
 
-          <!-- Pasang di HP (PWA Shortcut) -->
-          <button id="btnInstallPwa" type="button" title="Pasang di Menu HP" class="flex items-center gap-1 px-2.5 py-2 rounded-full bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-[11px] font-bold backdrop-blur-md transition active:scale-95">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
-            </svg>
-            <span class="hidden sm:inline">Pasang di HP</span>
-            <span class="sm:hidden">Pasang</span>
+          <button id="btnGrid" type="button" aria-label="Grid 3x3" class="p-2.5 rounded-full bg-black/65 border border-white/15 text-amber-400 backdrop-blur-md active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
           </button>
 
-          <!-- Flash / Torch Button -->
-          <button id="btnToggleFlash" type="button" title="Flash / Senter" aria-label="Toggle Flash" class="hidden p-2.5 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-zinc-300 backdrop-blur-md transition active:scale-95">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
-            </svg>
+          <button id="btnSwitchCam" type="button" aria-label="Ganti Kamera" class="p-2.5 rounded-full bg-black/65 border border-white/15 text-white backdrop-blur-md active:scale-95">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5m4 0h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3M6 2l3 3-3 3"/></svg>
           </button>
 
-          <!-- Toggle Grid 3x3 -->
-          <button id="btnToggleGrid" type="button" title="Grid 3x3" aria-label="Toggle Grid 3x3" class="p-2.5 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-amber-400 backdrop-blur-md transition active:scale-95">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/>
-            </svg>
-          </button>
-
-          <!-- Switch Camera -->
-          <button id="btnSwitchCamera" type="button" title="Ganti Kamera" aria-label="Ganti Kamera" class="p-2.5 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-white backdrop-blur-md transition active:scale-95">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/><path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5"/><circle cx="12" cy="12" r="3"/><path d="m18 22-3-3 3-3"/><path d="m6 2 3 3-3 3"/>
-            </svg>
-          </button>
-
-          <!-- Pengaturan API Key -->
-          <button id="btnOpenApiSettings" type="button" title="Pengaturan AI & API Key" aria-label="Pengaturan AI" class="relative p-2.5 rounded-full bg-black/60 hover:bg-black/80 border border-white/15 text-zinc-200 backdrop-blur-md transition active:scale-95">
-            <span id="apiStatusDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 border border-black"></span>
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>
-            </svg>
+          <button id="btnApiSettings" type="button" aria-label="Pengaturan API Key" class="relative p-2.5 rounded-full bg-black/65 border border-white/15 text-zinc-200 backdrop-blur-md active:scale-95">
+            <span id="apiDot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 border border-black"></span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
         </div>
       </div>
 
-      <!-- Toast Notification -->
-      <div id="statusToast" class="hidden max-w-md mx-auto mt-2.5 px-3.5 py-1.5 rounded-full bg-zinc-900/90 border border-amber-500/35 backdrop-blur-md text-[11px] text-center text-zinc-100 shadow-lg flex items-center justify-center gap-2">
-        <span id="statusToastText"></span>
-        <button id="btnToastAction" type="button" class="hidden px-2.5 py-0.5 rounded-full bg-amber-500 text-zinc-950 font-bold text-[10px] shrink-0">Atur Key</button>
+      <!-- Toast (pointer-events-none wrapper, button clickable) -->
+      <div id="toastWrap" class="hidden pointer-events-none max-w-md mx-auto mt-2 flex justify-center">
+        <div class="pointer-events-auto inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900/95 border border-amber-500/40 text-[11px] text-zinc-100 shadow-lg">
+          <span id="toastText"></span>
+          <button id="btnToastKey" type="button" class="hidden px-2 py-0.5 rounded-full bg-amber-500 text-zinc-950 font-bold text-[10px]">Atur Key</button>
+        </div>
       </div>
     </header>
 
-    <!-- ========================================================= -->
-    <!-- 3. BOTTOM AREA (Zoom + Auto Foto HUD + Mode Bar + Shutter)-->
-    <!-- ========================================================= -->
-    <footer class="relative z-30 w-full px-3 safe-bottom pt-4 bg-gradient-to-t from-black/95 via-black/75 to-transparent">
-      <div class="max-w-2xl mx-auto space-y-2.5">
+    <!-- 3. BOTTOM CONTROLS (z-30) -->
+    <footer class="relative z-30 w-full px-3 safe-bottom pt-3 bg-gradient-to-t from-black/95 via-black/75 to-transparent">
+      <div class="max-w-xl mx-auto space-y-2">
 
-        <!-- Quick Zoom Pills (1x, 2x, 3x) -->
-        <div class="flex items-center justify-center gap-2">
-          <div id="zoomPillBar" class="inline-flex items-center gap-1 p-1 rounded-full bg-black/60 border border-white/15 backdrop-blur-md">
-            <button type="button" data-zoom="1" class="zoom-pill px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500 text-zinc-950 transition">1x</button>
-            <button type="button" data-zoom="2" class="zoom-pill px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-zinc-300 hover:text-white transition">2x</button>
-            <button type="button" data-zoom="3" class="zoom-pill px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-zinc-300 hover:text-white transition">3x</button>
+        <!-- Quick Zoom 1x / 2x / 3x -->
+        <div class="flex justify-center">
+          <div class="inline-flex items-center gap-1 p-1 rounded-full bg-black/65 border border-white/15 backdrop-blur-md">
+            <button type="button" data-zoom="1" class="zoom-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-amber-500 text-zinc-950">1x</button>
+            <button type="button" data-zoom="2" class="zoom-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-zinc-300">2x</button>
+            <button type="button" data-zoom="3" class="zoom-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-bold text-zinc-300">3x</button>
           </div>
         </div>
 
-        <!-- Auto Foto Specific HUD (Hidden in Lens Modes) -->
-        <div id="autoFotoHudWrapper" class="space-y-2">
-          <!-- Locked Object Info Pill -->
-          <div id="lockedObjectBanner" class="hidden rounded-2xl bg-black/65 border border-amber-500/35 backdrop-blur-md px-3.5 py-2 shadow-lg">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <span id="lockedScoreBadge" class="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 font-mono text-[10px] font-bold shrink-0">95</span>
-                <p id="lockedObjName" class="text-xs font-bold text-white truncate"></p>
-              </div>
-              <button id="btnCaptureAutoFoto" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-[10px] shrink-0 transition active:scale-95">
-                Jepret & Simpan
-              </button>
+        <!-- Locked Object Banner (Auto Foto) -->
+        <div id="objBanner" class="hidden rounded-2xl bg-black/70 border border-amber-500/40 backdrop-blur-md px-3 py-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="objScore" class="px-1.5 py-0.5 rounded bg-amber-500 text-zinc-950 font-mono text-[10px] font-bold">95</span>
+              <p id="objName" class="text-xs font-bold text-white truncate"></p>
             </div>
-            <p id="lockedObjTip" class="text-[11px] text-amber-300/90 mt-1 leading-snug"></p>
+            <button id="btnSavePhoto" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-[10px] shrink-0 active:scale-95">Simpan Foto</button>
           </div>
+          <p id="objTip" class="text-[11px] text-amber-300/90 mt-1 leading-snug"></p>
+        </div>
 
-          <!-- Pro Camera Values Bar -->
-          <div class="rounded-2xl bg-black/60 border border-white/15 backdrop-blur-md px-3 py-1.5">
-            <div class="grid grid-cols-5 gap-1 text-center font-mono">
-              <div class="rounded-lg bg-white/5 py-1">
-                <span class="block text-[9px] text-zinc-400">ISO</span>
-                <span id="hudIso" class="block text-[11px] font-bold text-amber-400">AUTO</span>
-              </div>
-              <div class="rounded-lg bg-white/5 py-1">
-                <span class="block text-[9px] text-zinc-400">S</span>
-                <span id="hudShutter" class="block text-[11px] font-bold text-white">1/125</span>
-              </div>
-              <div class="rounded-lg bg-white/5 py-1">
-                <span class="block text-[9px] text-zinc-400">WB</span>
-                <span id="hudWb" class="block text-[11px] font-bold text-white">5200K</span>
-              </div>
-              <div class="rounded-lg bg-white/5 py-1">
-                <span class="block text-[9px] text-zinc-400">EV</span>
-                <span id="hudEv" class="block text-[11px] font-bold text-amber-400">0.0</span>
-              </div>
-              <div class="rounded-lg bg-white/5 py-1">
-                <span class="block text-[9px] text-zinc-400">ZOOM</span>
-                <span id="hudZoom" class="block text-[11px] font-bold text-white">1.0x</span>
-              </div>
-            </div>
+        <!-- Pro HUD Bar -->
+        <div id="proHud" class="rounded-2xl bg-black/65 border border-white/15 backdrop-blur-md px-2.5 py-1.5">
+          <div class="grid grid-cols-5 gap-1 text-center font-mono">
+            <div class="rounded-lg bg-white/5 py-1"><span class="block text-[9px] text-zinc-400">ISO</span><span id="hudIso" class="block text-[11px] font-bold text-amber-400">AUTO</span></div>
+            <div class="rounded-lg bg-white/5 py-1"><span class="block text-[9px] text-zinc-400">S</span><span id="hudS" class="block text-[11px] font-bold text-white">1/125</span></div>
+            <div class="rounded-lg bg-white/5 py-1"><span class="block text-[9px] text-zinc-400">WB</span><span id="hudWb" class="block text-[11px] font-bold text-white">5200K</span></div>
+            <div class="rounded-lg bg-white/5 py-1"><span class="block text-[9px] text-zinc-400">EV</span><span id="hudEv" class="block text-[11px] font-bold text-amber-400">0.0</span></div>
+            <div class="rounded-lg bg-white/5 py-1"><span class="block text-[9px] text-zinc-400">ZOOM</span><span id="hudZoom" class="block text-[11px] font-bold text-white">1.0x</span></div>
           </div>
         </div>
 
-        <!-- Mode Hint Pill (Shown in Super Lens Modes) -->
-        <div id="lensHintPill" class="hidden text-center">
-          <span id="lensHintText" class="inline-block px-3.5 py-1 rounded-full bg-black/65 border border-white/15 backdrop-blur-md text-[11px] text-zinc-200">
-            Arahkan kamera lalu tekan tombol tengah untuk analisis AI
-          </span>
-        </div>
+        <!-- Scrollable 11-Mode Bar -->
+        <div id="modeBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-0.5" style="-webkit-overflow-scrolling: touch;"></div>
 
-        <!-- Scrollable Horizontal Mode Bar -->
-        <div id="modeBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 px-1">
-          <!-- Mode buttons injected by JS -->
-        </div>
-
-        <!-- Main Controls Row: Upload (Left) | Shutter/Scan (Center) | Hasil / Manual (Right) -->
-        <div class="flex items-center justify-between px-4 pt-1">
-          <!-- Left: Upload Foto -->
-          <button id="btnBottomUpload" type="button" class="flex flex-col items-center justify-center gap-1 w-16 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-white transition active:scale-95">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
-            </svg>
+        <!-- Main Action Row -->
+        <div class="flex items-center justify-between px-4 pt-0.5">
+          <button id="btnUpload" type="button" class="flex flex-col items-center justify-center gap-1 w-16 py-2 rounded-2xl bg-white/10 border border-white/15 text-white active:scale-95">
+            <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>
             <span class="text-[10px] font-semibold">Upload</span>
           </button>
 
-          <!-- Center: Big Shutter / AI Scan Button -->
-          <button id="btnMainAction" type="button" aria-label="Scan atau Jepret" class="relative w-[74px] h-[74px] rounded-full border-4 border-white flex items-center justify-center p-1 transition active:scale-90 shadow-[0_0_25px_rgba(0,0,0,0.7)]">
-            <span id="mainActionInner" class="w-full h-full rounded-full bg-white flex items-center justify-center text-zinc-950 transition">
-              <svg id="mainActionIcon" xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
-              </svg>
+          <button id="btnShutter" type="button" aria-label="Scan AI" class="w-[72px] h-[72px] rounded-full border-4 border-white p-1 flex items-center justify-center active:scale-90 transition shadow-xl">
+            <span class="w-full h-full rounded-full bg-white flex items-center justify-center text-zinc-950">
+              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/></svg>
             </span>
           </button>
 
-          <!-- Right: Manual Settings (Auto Foto) OR Last Result (Lens Modes) -->
-          <button id="btnRightAction" type="button" class="relative flex flex-col items-center justify-center gap-1 w-16 py-2 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/15 backdrop-blur-md text-white transition active:scale-95">
-            <span id="rightActionBadge" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400 border-2 border-black"></span>
-            <svg id="rightActionIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-zinc-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="4" x2="4" y1="21" y2="14"/><line x1="4" x2="4" y1="10" y2="3"/><line x1="12" x2="12" y1="21" y2="12"/><line x1="12" x2="12" y1="8" y2="3"/><line x1="20" x2="20" y1="21" y2="16"/><line x1="20" x2="20" y1="12" y2="3"/><line x1="2" x2="6" y1="14" y2="14"/><line x1="10" x2="14" y1="8" y2="8"/><line x1="18" x2="22" y1="16" y2="16"/>
-            </svg>
-            <span id="rightActionLabel" class="text-[10px] font-semibold">Manual</span>
+          <button id="btnRight" type="button" class="relative flex flex-col items-center justify-center gap-1 w-16 py-2 rounded-2xl bg-white/10 border border-white/15 text-white active:scale-95">
+            <span id="rightDot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-amber-400 border-2 border-black"></span>
+            <svg class="w-5 h-5 text-zinc-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7m0-4V3m8 18v-9m0-4V3m8 18v-5m0-4V3M2 14h4m4-6h4m4 8h4"/></svg>
+            <span id="rightLabel" class="text-[10px] font-semibold">Manual</span>
           </button>
         </div>
 
       </div>
     </footer>
 
-    <!-- ========================================================= -->
-    <!-- 4. SLIDE-UP BOTTOM SHEET (SUPER LENS RESULTS)             -->
-    <!-- ========================================================= -->
-    <div id="resultSheetBackdrop" class="hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs"></div>
-    <section
-      id="resultSheet"
-      class="sheet-transition translate-y-full opacity-0 pointer-events-none fixed inset-x-0 bottom-0 z-50 max-h-[84dvh] flex flex-col bg-zinc-950/92 border-t border-white/15 backdrop-blur-2xl rounded-t-3xl shadow-[0_-15px_50px_rgba(0,0,0,0.85)]"
-    >
-      <!-- Drag Handle & Header -->
+    <!-- 4. SLIDE-UP BOTTOM SHEET (AI RESULTS, z-50) -->
+    <div id="sheetBackdrop" class="hidden fixed inset-0 z-40 bg-black/65"></div>
+    <section id="resultSheet" class="fixed inset-x-0 bottom-0 z-50 max-h-[82dvh] flex flex-col bg-zinc-950/95 border-t border-white/15 backdrop-blur-xl rounded-t-3xl transition-transform duration-300 translate-y-full pointer-events-none">
       <div class="shrink-0 px-5 pt-3 pb-3 border-b border-white/10">
-        <div class="w-10 h-1 rounded-full bg-zinc-600 mx-auto mb-3"></div>
-        <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span id="sheetModeIcon" class="text-lg"></span>
-            <div class="min-w-0">
-              <h2 id="sheetTitle" class="text-sm sm:text-base font-bold text-white truncate">Hasil Analisis AI</h2>
-              <p id="sheetSubtitle" class="text-[11px] text-zinc-400 truncate">Super Lens</p>
-            </div>
+        <div class="w-10 h-1 rounded-full bg-zinc-600 mx-auto mb-2.5"></div>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="sheetIcon" class="text-lg"></span>
+            <h2 id="sheetTitle" class="text-sm font-bold text-white truncate">Hasil AI</h2>
           </div>
-          <button id="btnCloseSheet" type="button" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white transition">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/>
-            </svg>
-          </button>
+          <button id="btnCloseSheet" type="button" class="p-2 rounded-full bg-white/10 text-zinc-300">✕</button>
         </div>
       </div>
-
-      <!-- Dynamic Scrollable Content -->
-      <div id="sheetBody" class="flex-1 overflow-y-auto px-5 py-4">
-        <div id="sheetContent" class="max-w-2xl mx-auto space-y-4 pb-6">
-          <!-- Rendered dynamically per mode -->
-        </div>
-      </div>
+      <div id="sheetContent" class="flex-1 overflow-y-auto px-5 py-4 space-y-3 pb-8"></div>
     </section>
 
-    <!-- ========================================================= -->
-    <!-- 5. MANUAL OVERRIDE DRAWER (AUTO FOTO MODE)                -->
-    <!-- ========================================================= -->
-    <div id="overrideDrawer" class="hidden fixed inset-x-0 bottom-0 z-50 p-4 bg-zinc-950/95 border-t border-zinc-800 backdrop-blur-xl rounded-t-3xl shadow-2xl">
-      <div class="max-w-xl mx-auto space-y-3.5">
+    <!-- 5. MANUAL SLIDER DRAWER (z-50) -->
+    <div id="manualDrawer" class="hidden fixed inset-x-0 bottom-0 z-50 p-4 bg-zinc-950/95 border-t border-zinc-800 rounded-t-3xl">
+      <div class="max-w-xl mx-auto space-y-3">
         <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-bold text-white">Pengaturan Manual Kamera</h3>
-            <p class="text-[11px] text-zinc-400">Sesuaikan filter warna, cahaya, dan zoom secara langsung.</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <button id="btnResetSliders" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300">Reset</button>
-            <button id="btnCloseOverride" type="button" class="px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-xs">Selesai</button>
+          <h3 class="text-sm font-bold text-white">Pengaturan Manual</h3>
+          <div class="flex gap-2">
+            <button id="btnResetManual" type="button" class="px-2.5 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-300">Reset</button>
+            <button id="btnCloseManual" type="button" class="px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-xs">Selesai</button>
           </div>
         </div>
-        <div class="space-y-3 pt-1">
-          <div class="flex items-center gap-3">
-            <span class="w-20 text-xs font-mono text-zinc-300">Cahaya</span>
-            <input id="sliderBrightness" type="range" min="0.6" max="1.4" step="0.05" value="1.0" class="cam-slider flex-1" />
-            <span id="valBrightness" class="w-12 text-right text-xs font-mono text-amber-400">1.00</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="w-20 text-xs font-mono text-zinc-300">Kontras</span>
-            <input id="sliderContrast" type="range" min="0.7" max="1.4" step="0.05" value="1.0" class="cam-slider flex-1" />
-            <span id="valContrast" class="w-12 text-right text-xs font-mono text-amber-400">1.00</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="w-20 text-xs font-mono text-zinc-300">Saturasi</span>
-            <input id="sliderSaturate" type="range" min="0.5" max="1.6" step="0.05" value="1.0" class="cam-slider flex-1" />
-            <span id="valSaturate" class="w-12 text-right text-xs font-mono text-amber-400">1.00</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="w-20 text-xs font-mono text-zinc-300">Hangat</span>
-            <input id="sliderWarmth" type="range" min="-30" max="30" step="2" value="0" class="cam-slider flex-1" />
-            <span id="valWarmth" class="w-12 text-right text-xs font-mono text-amber-400">0</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="w-20 text-xs font-mono text-zinc-300">Zoom</span>
-            <input id="sliderZoom" type="range" min="1.0" max="2.5" step="0.1" value="1.0" class="cam-slider flex-1" />
-            <span id="valZoom" class="w-12 text-right text-xs font-mono text-amber-400">1.0x</span>
-          </div>
+        <div class="space-y-2.5 text-xs font-mono">
+          <div class="flex items-center gap-3"><span class="w-16 text-zinc-300">Cahaya</span><input id="slBright" type="range" min="0.6" max="1.4" step="0.05" value="1" class="cam-slider flex-1" /><span id="vBright" class="w-10 text-right text-amber-400">1.00</span></div>
+          <div class="flex items-center gap-3"><span class="w-16 text-zinc-300">Kontras</span><input id="slCont" type="range" min="0.7" max="1.4" step="0.05" value="1" class="cam-slider flex-1" /><span id="vCont" class="w-10 text-right text-amber-400">1.00</span></div>
+          <div class="flex items-center gap-3"><span class="w-16 text-zinc-300">Saturasi</span><input id="slSat" type="range" min="0.5" max="1.6" step="0.05" value="1" class="cam-slider flex-1" /><span id="vSat" class="w-10 text-right text-amber-400">1.00</span></div>
+          <div class="flex items-center gap-3"><span class="w-16 text-zinc-300">Hangat</span><input id="slWarm" type="range" min="-30" max="30" step="2" value="0" class="cam-slider flex-1" /><span id="vWarm" class="w-10 text-right text-amber-400">0</span></div>
         </div>
       </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- 6. CAPTURE PREVIEW MODAL (AUTO FOTO DOWNLOAD)             -->
-    <!-- ========================================================= -->
-    <div id="captureModal" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-4">
+    <!-- 6. CAPTURE PREVIEW MODAL (z-50) -->
+    <div id="captureModal" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-between p-4">
       <div class="w-full max-w-xl flex items-center justify-between">
         <div>
-          <h2 class="text-sm font-bold text-white">Hasil Foto AI Auto-Set</h2>
-          <p id="captureMetaText" class="text-[11px] font-mono text-amber-400"></p>
+          <h2 class="text-sm font-bold text-white">Foto Siap Disimpan</h2>
+          <p id="captureMeta" class="text-[11px] font-mono text-amber-400"></p>
         </div>
-        <button id="btnCloseCaptureTop" type="button" class="p-2 rounded-full bg-zinc-800 text-zinc-300 hover:text-white">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/>
-          </svg>
-        </button>
+        <button id="btnCloseCap" type="button" class="p-2 rounded-full bg-zinc-800 text-white">✕</button>
       </div>
       <div class="flex-1 w-full max-w-xl flex items-center justify-center my-3 overflow-hidden">
-        <img id="capturedPreviewImg" src="" alt="Hasil Foto" class="max-h-full max-w-full rounded-2xl border border-zinc-800 object-contain shadow-2xl" />
+        <img id="capPreviewImg" src="" alt="Hasil" class="max-h-full max-w-full rounded-2xl border border-zinc-800 object-contain" />
       </div>
       <div class="w-full max-w-xl grid grid-cols-2 gap-3 pb-2">
-        <button id="btnRetake" type="button" class="py-3.5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-semibold text-sm transition active:scale-95">
-          Ambil Lagi
-        </button>
-        <a id="btnDownloadPhoto" href="#" download="ai-smart-camera.jpg" class="py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm text-center flex items-center justify-center gap-2 transition active:scale-95">
-          Download Foto
-        </a>
+        <button id="btnRetake" type="button" class="py-3 rounded-2xl bg-zinc-800 text-white font-semibold text-sm">Ambil Lagi</button>
+        <a id="btnDownload" href="#" download="ai-cam.jpg" class="py-3 rounded-2xl bg-amber-500 text-zinc-950 font-bold text-sm text-center">Download Foto</a>
       </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- 7. MODAL PANDUAN PASANG SHORTCUT DI MENU HP (PWA GUIDE)   -->
-    <!-- ========================================================= -->
-    <div id="installGuideModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-4">
-      <div class="w-full max-w-md rounded-3xl bg-zinc-950 border border-white/15 p-5 shadow-2xl space-y-4">
-        <div class="flex items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <img id="pwaPreviewIcon" src="" alt="Ikon AI Cam" class="w-11 h-11 rounded-2xl border border-amber-400/40 shadow-lg" />
-            <div>
-              <h3 class="text-sm font-bold text-white">Pasang Shortcut di Menu HP</h3>
-              <p class="text-[11px] text-zinc-400">Buka langsung full-screen seperti aplikasi asli</p>
-            </div>
-          </div>
-          <button id="btnCloseInstallGuide" type="button" class="p-2 rounded-full bg-white/10 text-zinc-300 hover:text-white">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/>
-            </svg>
-          </button>
+    <!-- 7. MODAL PASANG DI HP (SAFARI iOS, z-50) -->
+    <div id="installModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-end sm:items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-3xl bg-zinc-950 border border-white/15 p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Pasang Shortcut di Safari iPhone</h3>
+          <button id="btnCloseInstall" type="button" class="p-1.5 rounded-full bg-white/10 text-zinc-300">✕</button>
         </div>
-
-        <!-- Android Guide -->
-        <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-1.5">
-          <div class="flex items-center gap-2 text-xs font-bold text-emerald-400">
-            <span>Android (Google Chrome)</span>
-          </div>
-          <ol class="list-decimal list-inside text-xs text-zinc-300 space-y-1 leading-relaxed">
-            <li>Ketuk ikon <strong>Titik Tiga (⋮)</strong> di pojok kanan atas Chrome.</li>
-            <li>Pilih <strong>Tambahkan ke layar utama</strong> atau <strong>Install app</strong>.</li>
-            <li>Ketuk <strong>Tambahkan</strong> — ikon <strong>AI Cam</strong> langsung muncul di menu HP.</li>
-          </ol>
-        </div>
-
-        <!-- iPhone Guide -->
-        <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-1.5">
-          <div class="flex items-center gap-2 text-xs font-bold text-sky-400">
-            <span>iPhone (Safari)</span>
-          </div>
-          <ol class="list-decimal list-inside text-xs text-zinc-300 space-y-1 leading-relaxed">
-            <li>Ketuk tombol <strong>Share (kotak panah ke atas)</strong> di bagian bawah Safari.</li>
-            <li>Geser ke bawah lalu pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong>.</li>
-            <li>Ketuk <strong>Tambah</strong> di pojok kanan atas.</li>
-          </ol>
-        </div>
-
-        <button id="btnOkInstallGuide" type="button" class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-sm transition active:scale-95">
-          Mengerti
-        </button>
+        <ol class="list-decimal list-inside text-xs text-zinc-300 space-y-2 leading-relaxed">
+          <li>Ketuk ikon <strong>Share (kotak panah ke atas)</strong> di bar bawah Safari.</li>
+          <li>Geser ke bawah lalu pilih <strong>Add to Home Screen (Tambah ke Layar Utama)</strong>.</li>
+          <li>Ketuk <strong>Add (Tambah)</strong> di pojok kanan atas. Ikon <strong>AI Cam</strong> langsung muncul di menu HP.</li>
+        </ol>
+        <button id="btnOkInstall" type="button" class="w-full py-3 rounded-2xl bg-amber-500 text-zinc-950 font-bold text-sm">Mengerti</button>
       </div>
     </div>
 
-    <!-- ========================================================= -->
-    <!-- 8. MODAL PENGATURAN AI & HOSTING SAFARI (API KEY)         -->
-    <!-- ========================================================= -->
-    <div id="apiSettingsModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-end sm:items-center justify-center p-4">
-      <div class="w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl bg-zinc-950 border border-white/15 p-5 shadow-2xl space-y-4">
-        <div class="flex items-center justify-between gap-3">
+    <!-- 8. MODAL PENGATURAN API KEY (z-50) -->
+    <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-end sm:items-center justify-center p-4">
+      <div class="w-full max-w-md rounded-3xl bg-zinc-950 border border-white/15 p-5 space-y-4">
+        <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">Pengaturan AI & Hosting Safari</h3>
-            <p class="text-[11px] text-zinc-400">Masukkan Gemini API Key agar AI aktif saat di-hosting sendiri.</p>
+            <h3 class="text-sm font-bold text-white">Pengaturan Gemini API Key</h3>
+            <p class="text-[11px] text-zinc-400">Wajib diisi jika dibuka dari GitHub Pages / Safari.</p>
           </div>
-          <button id="btnCloseApiSettings" type="button" class="p-2 rounded-full bg-white/10 text-zinc-300 hover:text-white">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/>
-            </svg>
-          </button>
+          <button id="btnCloseApi" type="button" class="p-1.5 rounded-full bg-white/10 text-zinc-300">✕</button>
         </div>
 
-        <!-- Status Koneksi Saat Ini -->
-        <div id="apiCurrentStatusBox" class="rounded-2xl bg-white/5 border border-white/10 px-3.5 py-2.5 flex items-center gap-2.5 text-xs">
+        <div class="rounded-2xl bg-white/5 border border-white/10 px-3 py-2 flex items-center gap-2 text-xs">
           <span id="apiModalDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
-          <span id="apiModalStatusText" class="text-zinc-200 leading-snug">Mode Preview aktif (otomatis terhubung).</span>
+          <span id="apiModalStatus" class="text-zinc-200"></span>
         </div>
 
-        <!-- Input API Key -->
         <div class="space-y-2">
-          <label for="inputCustomApiKey" class="block text-xs font-semibold text-zinc-300">Gemini API Key Pribadi</label>
           <div class="relative flex items-center">
-            <input
-              id="inputCustomApiKey"
-              type="password"
-              placeholder="AIzaSy..."
-              autocomplete="off"
-              class="w-full pl-3.5 pr-12 py-3 rounded-2xl bg-black/70 border border-white/15 focus:border-amber-400 focus:outline-none text-xs font-mono text-white placeholder-zinc-600"
-            />
-            <button id="btnToggleKeyVisibility" type="button" class="absolute right-2 px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-semibold text-zinc-300">
-              Lihat
-            </button>
+            <input id="inputApiKey" type="password" placeholder="Tempel key AIzaSy..." autocomplete="off" class="w-full pl-3 pr-14 py-3 rounded-2xl bg-black border border-white/15 focus:border-amber-400 focus:outline-none text-xs font-mono text-white" />
+            <button id="btnToggleKey" type="button" class="absolute right-2 px-2 py-1 rounded-lg bg-white/10 text-[10px] text-zinc-300">Lihat</button>
           </div>
-          <p id="apiTestFeedback" class="hidden text-[11px] leading-snug px-1"></p>
+          <p id="apiFeedback" class="hidden text-[11px] px-1"></p>
         </div>
 
-        <!-- Action Buttons -->
-        <div class="grid grid-cols-3 gap-2.5">
-          <button id="btnDeleteApiKey" type="button" class="col-span-1 py-3 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-semibold text-xs transition active:scale-95">
-            Hapus Key
-          </button>
-          <button id="btnSaveTestApiKey" type="button" class="col-span-2 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 font-bold text-xs transition active:scale-95">
-            Simpan & Tes Koneksi
-          </button>
+        <div class="grid grid-cols-3 gap-2">
+          <button id="btnDelKey" type="button" class="py-3 rounded-2xl bg-zinc-800 text-zinc-200 font-semibold text-xs">Hapus Key</button>
+          <button id="btnSaveKey" type="button" class="col-span-2 py-3 rounded-2xl bg-amber-500 text-zinc-950 font-bold text-xs">Simpan & Tes Koneksi</button>
         </div>
 
-        <!-- Panduan 3 Langkah Ambil API Key Gratis -->
-        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-3.5 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-amber-300">Cara Ambil API Key Gratis (1 Menit)</span>
-            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-[10px] hover:bg-amber-400 transition">
-              Buka AI Studio ↗
-            </a>
-          </div>
-          <ol class="list-decimal list-inside text-[11px] text-zinc-300 space-y-1 leading-relaxed">
-            <li>Buka <strong>Google AI Studio</strong> lewat tombol di atas dan login akun Google.</li>
-            <li>Ketuk tombol <strong>Create API key</strong> lalu salin kode yang diawali <code>AIza...</code>.</li>
-            <li>Tempelkan di kolom atas lalu tekan <strong>Simpan & Tes Koneksi</strong>. Key tersimpan aman hanya di browser HP kamu.</li>
-          </ol>
+        <div class="rounded-2xl bg-amber-500/10 border border-amber-500/25 p-3 flex items-center justify-between gap-2">
+          <span class="text-[11px] text-amber-200">Belum punya API Key gratis?</span>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-xl bg-amber-500 text-zinc-950 font-bold text-[10px] shrink-0">Ambil di AI Studio ↗</a>
         </div>
       </div>
     </div>
@@ -593,1578 +512,420 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- APPLICATION JAVASCRIPT                                    -->
+  <!-- CLEAN, COMPACT JAVASCRIPT (100% iOS SAFARI SAFE)          -->
   <!-- ========================================================= -->
   <script>
-    // ---------------------------------------------------------
-    // MODE DEFINITIONS (Utama + Paket 2, 3, 4)
-    // ---------------------------------------------------------
     const MODES = [
-      { id: 'auto_foto', name: 'Auto Foto', icon: '📸', cat: 'Kamera Pro', hint: 'Tekan tombol tengah untuk deteksi objek & auto-setting kamera' },
-      { id: 'translate', name: 'Translate', icon: '🌐', cat: 'AI Lens', hint: 'Arahkan ke teks bahasa asing untuk terjemahan instan' },
-      { id: 'struk_split', name: 'Struk & Split', icon: '🧾', cat: 'Utilitas', hint: 'Foto struk belanja/makan untuk kalkulator patungan otomatis' },
-      { id: 'cek_produk', name: 'Cek Produk', icon: '🧪', cat: 'Utilitas', hint: 'Arahkan ke daftar komposisi makanan atau skincare' },
-      { id: 'catatan_rapi', name: 'Catatan Rapi', icon: '📝', cat: 'Utilitas', hint: 'Foto papan tulis atau catatan untuk ringkasan & checklist' },
-      { id: 'cek_error', name: 'Cek Error', icon: '⚠️', cat: 'Troubleshooting', hint: 'Arahkan ke indikator dashboard, AC, mesin cuci, atau layar error' },
-      { id: 'tutor_soal', name: 'Tutor Soal', icon: '🎓', cat: 'Edukasi', hint: 'Arahkan ke soal matematika, fisika, kimia, atau coding' },
-      { id: 'dokter_tanaman', name: 'Dokter Tanaman', icon: '🌿', cat: 'Troubleshooting', hint: 'Foto daun tanaman atau barang rusak untuk diagnosis' },
-      { id: 'palet_warna', name: 'Palet Warna', icon: '🎨', cat: 'Kreatif', hint: 'Ekstrak 5 kode warna HEX paling estetik dari objek sekitar' },
-      { id: 'caption_ig', name: 'Caption IG', icon: '✨', cat: 'Media Sosial', hint: 'Buat 3 pilihan caption & hashtag otomatis dari foto ini' },
-      { id: 'rate_outfit', name: 'Rate Outfit/Kamar', icon: '⭐', cat: 'Kreatif', hint: 'Dapatkan skor estetika & saran peningkatan outfit atau ruangan' }
+      { id: 'auto_foto', name: 'Auto Foto', icon: '📸' },
+      { id: 'translate', name: 'Translate', icon: '🌐' },
+      { id: 'struk_split', name: 'Struk & Split', icon: '🧾' },
+      { id: 'cek_produk', name: 'Cek Produk', icon: '🧪' },
+      { id: 'catatan_rapi', name: 'Catatan Rapi', icon: '📝' },
+      { id: 'cek_error', name: 'Cek Error', icon: '⚠️' },
+      { id: 'tutor_soal', name: 'Tutor Soal', icon: '🎓' },
+      { id: 'dokter_tanaman', name: 'Dokter Tanaman', icon: '🌿' },
+      { id: 'palet_warna', name: 'Palet Warna', icon: '🎨' },
+      { id: 'caption_ig', name: 'Caption IG', icon: '✨' },
+      { id: 'rate_outfit', name: 'Rate Outfit', icon: '⭐' }
     ];
 
-    // ---------------------------------------------------------
-    // APPLICATION STATE
-    // ---------------------------------------------------------
+    const KEY_STORAGE = 'gemini_custom_api_key';
+    const $ = (id) => document.getElementById(id);
+
     const state = {
-      sourceMode: 'camera', // 'camera' | 'upload'
-      facingMode: 'environment',
-      activeModeId: 'auto_foto',
+      source: 'camera',
+      facing: 'environment',
+      mode: 'auto_foto',
       stream: null,
-      videoTrack: null,
-      torchSupported: false,
-      torchOn: false,
-      deferredInstallPrompt: null,
-      gridEnabled: true,
-      isScanning: false,
-      detectedObjects: [],
-      selectedObjIndex: -1,
-      lastResultMode: null,
-      lastResultData: null,
-      // Split bill interactive state
-      splitBillState: {
-        peopleCount: 2,
-        selectedItemIndices: new Set()
-      },
-      // Camera auto/manual settings
-      settings: {
-        iso: 'AUTO',
-        shutter: '1/125',
-        wbKelvin: 5200,
-        ev: 0.0,
-        zoom: 1.0,
-        brightness: 1.0,
-        contrast: 1.0,
-        saturate: 1.0,
-        warmth: 0
-      }
+      grid: true,
+      scanning: false,
+      objects: [],
+      selObj: -1,
+      lastMode: null,
+      lastData: null,
+      splitPeople: 2,
+      splitSelected: new Set(),
+      cfg: { iso: 'AUTO', s: '1/125', wb: 5200, ev: 0, zoom: 1, bright: 1, cont: 1, sat: 1, warm: 0 }
     };
 
-    // DOM References
-    const cameraVideo = document.getElementById('cameraVideo');
-    const uploadedImage = document.getElementById('uploadedImage');
-    const mediaStage = document.getElementById('mediaStage');
-    const warmthOverlay = document.getElementById('warmthOverlay');
-    const bboxLayer = document.getElementById('bboxLayer');
-    const gridOverlay = document.getElementById('gridOverlay');
-    const aiScannerOverlay = document.getElementById('aiScannerOverlay');
-    const flashOverlay = document.getElementById('flashOverlay');
-    const cameraFallbackOverlay = document.getElementById('cameraFallbackOverlay');
-    const cameraFallbackMsg = document.getElementById('cameraFallbackMsg');
-    const fileUploadInput = document.getElementById('fileUploadInput');
-
-    const topModeTitle = document.getElementById('topModeTitle');
-    const btnBackToLive = document.getElementById('btnBackToLive');
-    const btnInstallPwa = document.getElementById('btnInstallPwa');
-    const btnToggleFlash = document.getElementById('btnToggleFlash');
-    const btnToggleGrid = document.getElementById('btnToggleGrid');
-    const btnSwitchCamera = document.getElementById('btnSwitchCamera');
-    const tapFocusIndicator = document.getElementById('tapFocusIndicator');
-    const viewfinderViewport = document.getElementById('viewfinderViewport');
-    const installGuideModal = document.getElementById('installGuideModal');
-    const pwaPreviewIcon = document.getElementById('pwaPreviewIcon');
-    const btnCloseInstallGuide = document.getElementById('btnCloseInstallGuide');
-    const btnOkInstallGuide = document.getElementById('btnOkInstallGuide');
-    const btnOpenApiSettings = document.getElementById('btnOpenApiSettings');
-    const apiStatusDot = document.getElementById('apiStatusDot');
-    const apiSettingsModal = document.getElementById('apiSettingsModal');
-    const btnCloseApiSettings = document.getElementById('btnCloseApiSettings');
-    const apiModalDot = document.getElementById('apiModalDot');
-    const apiModalStatusText = document.getElementById('apiModalStatusText');
-    const inputCustomApiKey = document.getElementById('inputCustomApiKey');
-    const btnToggleKeyVisibility = document.getElementById('btnToggleKeyVisibility');
-    const apiTestFeedback = document.getElementById('apiTestFeedback');
-    const btnSaveTestApiKey = document.getElementById('btnSaveTestApiKey');
-    const btnDeleteApiKey = document.getElementById('btnDeleteApiKey');
-    const btnToastAction = document.getElementById('btnToastAction');
-    const btnRetryCamera = document.getElementById('btnRetryCamera');
-    const btnFallbackUpload = document.getElementById('btnFallbackUpload');
-    const statusToast = document.getElementById('statusToast');
-    const statusToastText = document.getElementById('statusToastText');
-
-    const autoFotoHudWrapper = document.getElementById('autoFotoHudWrapper');
-    const lockedObjectBanner = document.getElementById('lockedObjectBanner');
-    const lockedScoreBadge = document.getElementById('lockedScoreBadge');
-    const lockedObjName = document.getElementById('lockedObjName');
-    const lockedObjTip = document.getElementById('lockedObjTip');
-    const btnCaptureAutoFoto = document.getElementById('btnCaptureAutoFoto');
-    const hudIso = document.getElementById('hudIso');
-    const hudShutter = document.getElementById('hudShutter');
-    const hudWb = document.getElementById('hudWb');
-    const hudEv = document.getElementById('hudEv');
-    const hudZoom = document.getElementById('hudZoom');
-
-    const lensHintPill = document.getElementById('lensHintPill');
-    const lensHintText = document.getElementById('lensHintText');
-    const modeBar = document.getElementById('modeBar');
-
-    const btnBottomUpload = document.getElementById('btnBottomUpload');
-    const btnMainAction = document.getElementById('btnMainAction');
-    const btnRightAction = document.getElementById('btnRightAction');
-    const rightActionLabel = document.getElementById('rightActionLabel');
-    const rightActionBadge = document.getElementById('rightActionBadge');
-
-    // Bottom Sheet
-    const resultSheetBackdrop = document.getElementById('resultSheetBackdrop');
-    const resultSheet = document.getElementById('resultSheet');
-    const sheetModeIcon = document.getElementById('sheetModeIcon');
-    const sheetTitle = document.getElementById('sheetTitle');
-    const sheetSubtitle = document.getElementById('sheetSubtitle');
-    const sheetContent = document.getElementById('sheetContent');
-    const btnCloseSheet = document.getElementById('btnCloseSheet');
-
-    // Manual Override Drawer
-    const overrideDrawer = document.getElementById('overrideDrawer');
-    const btnCloseOverride = document.getElementById('btnCloseOverride');
-    const btnResetSliders = document.getElementById('btnResetSliders');
-    const sliderBrightness = document.getElementById('sliderBrightness');
-    const sliderContrast = document.getElementById('sliderContrast');
-    const sliderSaturate = document.getElementById('sliderSaturate');
-    const sliderWarmth = document.getElementById('sliderWarmth');
-    const sliderZoom = document.getElementById('sliderZoom');
-    const valBrightness = document.getElementById('valBrightness');
-    const valContrast = document.getElementById('valContrast');
-    const valSaturate = document.getElementById('valSaturate');
-    const valWarmth = document.getElementById('valWarmth');
-    const valZoom = document.getElementById('valZoom');
-
-    // Capture Modal
-    const captureModal = document.getElementById('captureModal');
-    const capturedPreviewImg = document.getElementById('capturedPreviewImg');
-    const captureMetaText = document.getElementById('captureMetaText');
-    const btnDownloadPhoto = document.getElementById('btnDownloadPhoto');
-    const btnRetake = document.getElementById('btnRetake');
-    const btnCloseCaptureTop = document.getElementById('btnCloseCaptureTop');
-
-    // ---------------------------------------------------------
-    // 0. PWA DYNAMIC ICON & MANIFEST GENERATOR
-    // ---------------------------------------------------------
-    function setupPwaAssets() {
-      try {
-        const c = document.createElement('canvas');
-        c.width = 512;
-        c.height = 512;
-        const ctx = c.getContext('2d');
-
-        // Dark rounded background
-        const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
-        bgGrad.addColorStop(0, '#09090b');
-        bgGrad.addColorStop(1, '#18181b');
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, 512, 512);
-
-        // Neon amber outer glow ring
-        ctx.beginPath();
-        ctx.arc(256, 256, 165, 0, Math.PI * 2);
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 20;
-        ctx.shadowColor = '#f59e0b';
-        ctx.shadowBlur = 35;
-        ctx.stroke();
-
-        // Inner glass lens
-        ctx.shadowBlur = 0;
-        const lensGrad = ctx.createRadialGradient(220, 220, 20, 256, 256, 125);
-        lensGrad.addColorStop(0, '#38bdf8');
-        lensGrad.addColorStop(0.45, '#1e1b4b');
-        lensGrad.addColorStop(1, '#020617');
-        ctx.beginPath();
-        ctx.arc(256, 256, 122, 0, Math.PI * 2);
-        ctx.fillStyle = lensGrad;
-        ctx.fill();
-
-        // Specular highlight
-        ctx.beginPath();
-        ctx.arc(215, 210, 26, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
-        ctx.fill();
-
-        // Small AI sparkle badge
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath();
-        ctx.arc(380, 132, 22, 0, Math.PI * 2);
-        ctx.fill();
-
-        const iconDataUrl = c.toDataURL('image/png');
-        if (pwaPreviewIcon) pwaPreviewIcon.src = iconDataUrl;
-
-        // Inject apple-touch-icon
-        const touchLink = document.createElement('link');
-        touchLink.rel = 'apple-touch-icon';
-        touchLink.href = iconDataUrl;
-        document.head.appendChild(touchLink);
-
-        // Inject dynamic Web App Manifest
-        const manifestObj = {
-          name: 'AI Smart Camera',
-          short_name: 'AI Cam',
-          description: 'AI Smart Camera & Super Lens untuk HP',
-          start_url: '.',
-          display: 'standalone',
-          background_color: '#000000',
-          theme_color: '#000000',
-          icons: [
-            { src: iconDataUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        const manifestUrl = URL.createObjectURL(manifestBlob);
-        const manifestLink = document.createElement('link');
-        manifestLink.rel = 'manifest';
-        manifestLink.href = manifestUrl;
-        document.head.appendChild(manifestLink);
-      } catch (e) {
-        // Ignore if blocked by sandbox
+    // --- SAFE STORAGE & ENVIRONMENT ---
+    function getApiKey() {
+      try { return (localStorage.getItem(KEY_STORAGE) || '').trim(); } catch (e) { return ''; }
+    }
+    function isPreview() {
+      try { return window.self !== window.top; } catch (e) { return true; }
+    }
+    function updateApiUi() {
+      const k = getApiKey();
+      const prev = isPreview();
+      if (k) {
+        $('apiDot').className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 border border-black';
+        $('apiModalDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        $('apiModalStatus').textContent = 'API Key pribadi tersimpan & aktif (gemini-2.5-flash).';
+      } else if (prev) {
+        $('apiDot').className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 border border-black';
+        $('apiModalDot').className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        $('apiModalStatus').textContent = 'Mode Preview aktif (otomatis terhubung).';
+      } else {
+        $('apiDot').className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 border border-black animate-pulse';
+        $('apiModalDot').className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+        $('apiModalStatus').textContent = 'Belum ada API Key. Masukkan key gratis agar AI aktif di Safari.';
       }
     }
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      state.deferredInstallPrompt = e;
-    });
+    // --- SAFE PWA ICON SETUP ---
+    function initPwa() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 192; c.height = 192;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, 192, 192);
+        ctx.beginPath(); ctx.arc(96, 96, 62, 0, Math.PI * 2);
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 10; ctx.stroke();
+        ctx.beginPath(); ctx.arc(96, 96, 36, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8'; ctx.fill();
+        const link = document.createElement('link');
+        link.rel = 'apple-touch-icon'; link.href = c.toDataURL('image/png');
+        document.head.appendChild(link);
+      } catch (e) {}
+    }
 
-    // ---------------------------------------------------------
-    // 1. CAMERA & FALLBACK UPLOAD
-    // ---------------------------------------------------------
+    // --- CAMERA ENGINE (iOS SAFARI OPTIMIZED) ---
     async function startCamera() {
-      stopCameraStream();
-      state.sourceMode = 'camera';
-      state.torchOn = false;
-      state.torchSupported = false;
-      btnToggleFlash.classList.add('hidden');
-      btnToggleFlash.classList.remove('text-amber-400', 'border-amber-400/60');
-      btnBackToLive.classList.add('hidden');
-      uploadedImage.classList.add('hidden');
-      cameraVideo.classList.remove('hidden');
-      cameraFallbackOverlay.classList.add('hidden');
+      try {
+        if (state.stream) state.stream.getTracks().forEach((t) => t.stop());
+      } catch (e) {}
+      state.source = 'camera';
+      $('btnBackLive').classList.add('hidden');
+      $('uploadedImg').classList.add('hidden');
+      $('cameraVideo').classList.remove('hidden');
+      $('cameraStartOverlay').classList.add('hidden');
 
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showCameraFallback('Browser ini tidak mendukung akses kamera langsung. Gunakan tombol Upload Foto.');
+        $('cameraOverlayMsg').textContent = 'Browser tidak mendukung kamera langsung. Gunakan tombol Upload Foto.';
+        $('cameraStartOverlay').classList.remove('hidden');
         return;
       }
 
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: state.facingMode },
-            width: { ideal: 1920 },
-            height: { ideal: 1080 }
-          },
+          video: { facingMode: { ideal: state.facing }, width: { ideal: 1280 }, height: { ideal: 720 } },
           audio: false
         });
         state.stream = stream;
-        cameraVideo.srcObject = stream;
-        state.videoTrack = stream.getVideoTracks()[0] || null;
-
-        // Check Flash/Torch Hardware Capability
-        if (state.videoTrack && typeof state.videoTrack.getCapabilities === 'function') {
-          const caps = state.videoTrack.getCapabilities();
-          if (caps && caps.torch) {
-            state.torchSupported = true;
-            btnToggleFlash.classList.remove('hidden');
-          }
-        }
-
-        await cameraVideo.play();
-        showToast('Kamera aktif! Ketuk layar untuk fokus atau tekan tombol tengah.');
+        $('cameraVideo').srcObject = stream;
+        await $('cameraVideo').play();
       } catch (err) {
-        showCameraFallback('Akses kamera tertunda atau diblokir browser. Ketuk "Buka Kamera Sekarang" untuk mengaktifkan.');
+        $('cameraOverlayMsg').textContent = 'Ketuk "Nyalakan Kamera" dan pilih Allow (Izinkan) di Safari.';
+        $('cameraStartOverlay').classList.remove('hidden');
       }
     }
 
-    async function toggleFlash() {
-      if (!state.videoTrack || !state.torchSupported) return;
-      try {
-        state.torchOn = !state.torchOn;
-        await state.videoTrack.applyConstraints({
-          advanced: [{ torch: state.torchOn }]
-        });
-        btnToggleFlash.classList.toggle('text-amber-400', state.torchOn);
-        btnToggleFlash.classList.toggle('border-amber-400/60', state.torchOn);
-        btnToggleFlash.classList.toggle('text-zinc-300', !state.torchOn);
-        showToast(state.torchOn ? 'Flash aktif' : 'Flash mati');
-      } catch (err) {
-        showToast('Flash tidak didukung pada lensa ini.');
-      }
-    }
-
-    function setQuickZoom(zoomLevel) {
-      state.settings.zoom = clamp(Number(zoomLevel) || 1.0, 1.0, 3.0);
-      // Try hardware zoom if supported
-      if (state.videoTrack && typeof state.videoTrack.getCapabilities === 'function') {
-        try {
-          const caps = state.videoTrack.getCapabilities();
-          if (caps && caps.zoom) {
-            const hwZoom = clamp(state.settings.zoom, caps.zoom.min, caps.zoom.max);
-            state.videoTrack.applyConstraints({ advanced: [{ zoom: hwZoom }] }).catch(() => {});
-          }
-        } catch (e) {}
-      }
-      applyCameraSettings();
-      updateZoomPills();
-    }
-
-    function updateZoomPills() {
-      document.querySelectorAll('.zoom-pill').forEach((btn) => {
-        const z = parseFloat(btn.dataset.zoom);
-        const active = Math.abs(state.settings.zoom - z) < 0.25;
-        btn.className = `zoom-pill px-2.5 py-1 rounded-full text-[11px] font-mono font-bold transition ${
-          active ? 'bg-amber-500 text-zinc-950' : 'text-zinc-300 hover:text-white'
-        }`;
-      });
-    }
-
-    function triggerTapFocus(clientX, clientY) {
-      const rect = viewfinderViewport.getBoundingClientRect();
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-
-      tapFocusIndicator.style.left = `${x}px`;
-      tapFocusIndicator.style.top = `${y}px`;
-      tapFocusIndicator.classList.remove('hidden', 'focus-ring-anim');
-      void tapFocusIndicator.offsetWidth;
-      tapFocusIndicator.classList.add('focus-ring-anim');
-    }
-
-    function stopCameraStream() {
-      if (state.stream) {
-        state.stream.getTracks().forEach((t) => t.stop());
-        state.stream = null;
-        state.videoTrack = null;
-      }
-    }
-
-    function showCameraFallback(msg) {
-      cameraFallbackMsg.textContent = msg;
-      cameraFallbackOverlay.classList.remove('hidden');
-    }
-
-    function handleImageUpload(file) {
-      if (!file || !file.type.startsWith('image/')) {
-        showToast('Pilih file gambar yang valid (JPG/PNG).');
-        return;
-      }
-      stopCameraStream();
-      state.sourceMode = 'upload';
-      btnBackToLive.classList.remove('hidden');
-      cameraFallbackOverlay.classList.add('hidden');
-      cameraVideo.classList.add('hidden');
-      uploadedImage.classList.remove('hidden');
-
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        uploadedImage.onload = () => {
-          clearBoundingBoxes();
-          showToast('Foto dimuat! Tekan tombol tengah untuk analisis AI.');
-        };
-        uploadedImage.src = e.target.result;
+    function handleUpload(file) {
+      if (!file || !file.type.startsWith('image/')) return showToast('Pilih file gambar (JPG/PNG).');
+      try { if (state.stream) state.stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+      state.source = 'upload';
+      $('btnBackLive').classList.remove('hidden');
+      $('cameraStartOverlay').classList.add('hidden');
+      $('cameraVideo').classList.add('hidden');
+      $('uploadedImg').classList.remove('hidden');
+      const r = new FileReader();
+      r.onload = (e) => {
+        $('uploadedImg').src = e.target.result;
+        clearBoxes();
+        showToast('Foto dimuat! Tekan tombol tengah untuk analisis AI.');
       };
-      reader.readAsDataURL(file);
+      r.readAsDataURL(file);
     }
 
-    // ---------------------------------------------------------
-    // 2. MODE BAR RENDERING & SWITCHING
-    // ---------------------------------------------------------
-    function renderModeBar() {
-      modeBar.innerHTML = '';
+    // --- MODE BAR ---
+    function renderModes() {
+      const bar = $('modeBar');
+      bar.innerHTML = '';
       MODES.forEach((m) => {
-        const isActive = m.id === state.activeModeId;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.dataset.modeId = m.id;
-        btn.className = `shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition active:scale-95 ${
-          isActive
-            ? 'bg-amber-500 text-zinc-950 shadow-[0_0_16px_rgba(245,158,11,0.45)]'
-            : 'bg-white/10 hover:bg-white/15 text-zinc-200 border border-white/10 backdrop-blur-md'
+        const active = m.id === state.mode;
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold active:scale-95 ${
+          active ? 'bg-amber-500 text-zinc-950' : 'bg-white/10 text-zinc-200 border border-white/10'
         }`;
-        btn.innerHTML = `<span>${m.icon}</span><span>${m.name}</span>`;
-        btn.addEventListener('click', () => switchMode(m.id));
-        modeBar.appendChild(btn);
+        b.innerHTML = `<span>${m.icon}</span><span>${m.name}</span>`;
+        b.onclick = () => selectMode(m.id);
+        bar.appendChild(b);
       });
     }
 
-    function switchMode(modeId) {
-      state.activeModeId = modeId;
-      const modeObj = MODES.find((m) => m.id === modeId) || MODES[0];
-      topModeTitle.textContent = `${modeObj.icon} ${modeObj.name}`;
-      renderModeBar();
-
-      // Scroll active button into view
-      const activeBtn = modeBar.querySelector(`[data-mode-id="${modeId}"]`);
-      if (activeBtn) {
-        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      }
-
-      if (modeId === 'auto_foto') {
-        autoFotoHudWrapper.classList.remove('hidden');
-        lensHintPill.classList.add('hidden');
-        rightActionLabel.textContent = 'Manual';
-        rightActionBadge.classList.add('hidden');
+    function selectMode(id) {
+      state.mode = id;
+      const m = MODES.find((x) => x.id === id) || MODES[0];
+      $('topModeLabel').textContent = `${m.icon} ${m.name}`;
+      renderModes();
+      if (id === 'auto_foto') {
+        $('proHud').classList.remove('hidden');
+        $('rightLabel').textContent = 'Manual';
+        $('rightDot').classList.add('hidden');
       } else {
-        autoFotoHudWrapper.classList.add('hidden');
-        lensHintPill.classList.remove('hidden');
-        lensHintText.textContent = modeObj.hint;
-        clearBoundingBoxes();
-        rightActionLabel.textContent = 'Hasil';
-        rightActionBadge.classList.toggle('hidden', !state.lastResultData);
+        $('proHud').classList.add('hidden');
+        clearBoxes();
+        $('rightLabel').textContent = 'Hasil';
+        $('rightDot').classList.toggle('hidden', !state.lastData);
       }
     }
 
-    // ---------------------------------------------------------
-    // 3. FRAME CAPTURE (Canvas object-cover)
-    // ---------------------------------------------------------
-    function drawCoverToCanvas(sourceEl, targetCanvas, applyFiltersAndZoom = false) {
-      const ctx = targetCanvas.getContext('2d');
-      const cw = targetCanvas.width;
-      const ch = targetCanvas.height;
-      const srcW = sourceEl.videoWidth || sourceEl.naturalWidth;
-      const srcH = sourceEl.videoHeight || sourceEl.naturalHeight;
-      if (!srcW || !srcH) return false;
-
-      const srcRatio = srcW / srcH;
-      const dstRatio = cw / ch;
-      let sx = 0, sy = 0, sw = srcW, sh = srcH;
-
-      if (srcRatio > dstRatio) {
-        sw = srcH * dstRatio;
-        sx = (srcW - sw) / 2;
+    // --- FILTERS & ZOOM ---
+    function applySettings() {
+      const c = state.cfg;
+      const f = `brightness(${c.bright}) contrast(${c.cont}) saturate(${c.sat})`;
+      $('cameraVideo').style.filter = f;
+      $('uploadedImg').style.filter = f;
+      $('mediaStage').style.transform = `scale(${c.zoom})`;
+      if (c.warm === 0) {
+        $('warmthLayer').style.backgroundColor = 'transparent';
       } else {
-        sh = srcW / dstRatio;
-        sy = (srcH - sh) / 2;
+        const a = Math.min(0.35, Math.abs(c.warm) / 85);
+        $('warmthLayer').style.backgroundColor = c.warm > 0 ? `rgba(255,165,50,${a})` : `rgba(60,150,255,${a})`;
       }
+      $('hudIso').textContent = c.iso;
+      $('hudS').textContent = c.s;
+      $('hudWb').textContent = `${Math.round(c.wb)}K`;
+      $('hudEv').textContent = c.ev > 0 ? `+${c.ev.toFixed(1)}` : c.ev.toFixed(1);
+      $('hudZoom').textContent = `${c.zoom.toFixed(1)}x`;
+      $('slBright').value = c.bright; $('vBright').textContent = c.bright.toFixed(2);
+      $('slCont').value = c.cont; $('vCont').textContent = c.cont.toFixed(2);
+      $('slSat').value = c.sat; $('vSat').textContent = c.sat.toFixed(2);
+      $('slWarm').value = c.warm; $('vWarm').textContent = c.warm;
+      document.querySelectorAll('.zoom-btn').forEach((btn) => {
+        const z = parseFloat(btn.dataset.zoom);
+        const on = Math.abs(c.zoom - z) < 0.25;
+        btn.className = `zoom-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-bold ${on ? 'bg-amber-500 text-zinc-950' : 'text-zinc-300'}`;
+      });
+    }
 
-      if (applyFiltersAndZoom) {
-        const z = Math.max(1.0, state.settings.zoom);
-        const zW = sw / z;
-        const zH = sh / z;
-        sx += (sw - zW) / 2;
-        sy += (sh - zH) / 2;
-        sw = zW;
-        sh = zH;
-        ctx.filter = `brightness(${state.settings.brightness}) contrast(${state.settings.contrast}) saturate(${state.settings.saturate})`;
-      } else {
-        ctx.filter = 'none';
+    // --- FRAME CAPTURE ---
+    function drawToCanvas(canvas, withEffects) {
+      const src = state.source === 'camera' ? $('cameraVideo') : $('uploadedImg');
+      const sw0 = src.videoWidth || src.naturalWidth;
+      const sh0 = src.videoHeight || src.naturalHeight;
+      if (!sw0 || !sh0) return false;
+      const ctx = canvas.getContext('2d');
+      const cw = canvas.width, ch = canvas.height;
+      const sr = sw0 / sh0, dr = cw / ch;
+      let sx = 0, sy = 0, sw = sw0, sh = sh0;
+      if (sr > dr) { sw = sh0 * dr; sx = (sw0 - sw) / 2; }
+      else { sh = sw0 / dr; sy = (sh0 - sh) / 2; }
+      if (withEffects) {
+        const z = Math.max(1, state.cfg.zoom);
+        const zw = sw / z, zh = sh / z;
+        sx += (sw - zw) / 2; sy += (sh - zh) / 2; sw = zw; sh = zh;
+        ctx.filter = `brightness(${state.cfg.bright}) contrast(${state.cfg.cont}) saturate(${state.cfg.sat})`;
       }
-
-      ctx.drawImage(sourceEl, sx, sy, sw, sh, 0, 0, cw, ch);
+      ctx.drawImage(src, sx, sy, sw, sh, 0, 0, cw, ch);
       ctx.filter = 'none';
-
-      if (applyFiltersAndZoom && state.settings.warmth !== 0) {
-        ctx.save();
-        ctx.globalCompositeOperation = 'soft-light';
-        const alpha = Math.min(0.35, Math.abs(state.settings.warmth) / 85);
-        ctx.fillStyle = state.settings.warmth > 0
-          ? `rgba(255, 165, 50, ${alpha})`
-          : `rgba(60, 150, 255, ${alpha})`;
-        ctx.fillRect(0, 0, cw, ch);
-        ctx.restore();
-      }
       return true;
     }
 
-    function captureFrameForAi() {
-      const sourceEl = state.sourceMode === 'camera' ? cameraVideo : uploadedImage;
-      const vpW = mediaStage.clientWidth || 360;
-      const vpH = mediaStage.clientHeight || 640;
-      const maxDim = 960;
-      let cw = vpW, ch = vpH;
-      if (cw > ch && cw > maxDim) {
-        ch = Math.round((ch * maxDim) / cw);
-        cw = maxDim;
-      } else if (ch >= cw && ch > maxDim) {
-        cw = Math.round((cw * maxDim) / ch);
-        ch = maxDim;
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = cw;
-      canvas.height = ch;
-      if (!drawCoverToCanvas(sourceEl, canvas, false)) return null;
-      return canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+    function captureBase64() {
+      const c = document.createElement('canvas');
+      c.width = 540; c.height = 960;
+      return drawToCanvas(c, false) ? c.toDataURL('image/jpeg', 0.82).split(',')[1] : null;
     }
 
-    // ---------------------------------------------------------
-    // 4. GEMINI VISION API & MODE PROMPTS/SCHEMAS
-    // ---------------------------------------------------------
-    const CUSTOM_API_KEY_STORAGE = 'gemini_custom_api_key';
-
-    function getCustomApiKey() {
-      try {
-        return (localStorage.getItem(CUSTOM_API_KEY_STORAGE) || '').trim();
-      } catch (e) {
-        return '';
-      }
+    function saveFinalPhoto() {
+      $('flashOverlay').classList.remove('hidden', 'flash-anim');
+      void $('flashOverlay').offsetWidth;
+      $('flashOverlay').classList.add('flash-anim');
+      setTimeout(() => $('flashOverlay').classList.add('hidden'), 260);
+      const c = document.createElement('canvas');
+      c.width = 900; c.height = 1600;
+      if (!drawToCanvas(c, true)) return;
+      const url = c.toDataURL('image/jpeg', 0.92);
+      $('capPreviewImg').src = url;
+      $('btnDownload').href = url;
+      $('btnDownload').download = `ai-cam-${Date.now()}.jpg`;
+      $('captureMeta').textContent = `ISO ${state.cfg.iso} • ${state.cfg.s} • ${Math.round(state.cfg.wb)}K • ${state.cfg.zoom.toFixed(1)}x`;
+      $('captureModal').classList.remove('hidden');
     }
 
-    function isLikelyPreviewEnv() {
-      try {
-        return window.self !== window.top;
-      } catch (e) {
-        return true;
-      }
+    // --- PROMPTS & GEMINI API ---
+    function getModePrompt(mode) {
+      const p = {
+        auto_foto: `Temukan 1-3 objek paling bagus difoto. Balas JSON persis: {"objects":[{"label":"nama","box_2d":[ymin,xmin,ymax,xmax],"score":90,"tip":"saran angle","iso":"100","s":"1/125","wb":5200,"ev":0,"zoom":1.2,"bright":1.05,"cont":1.08,"sat":1.12,"warm":4}]} (skala box_2d 0-1000, Bahasa Indonesia).`,
+        translate: `Terjemahkan semua teks bahasa asing pada gambar ke Bahasa Indonesia. Balas JSON: {"lang":"bahasa asal","orig":"teks asli","trans":"terjemahan Indonesia"}.`,
+        struk_split: `Baca struk ini. Balas JSON: {"store":"nama toko","items":[{"name":"item","qty":1,"price":25000}],"tax":0,"service":0,"total":25000} (harga angka murni).`,
+        cek_produk: `Analisis komposisi makanan/skincare ini. Balas JSON: {"product":"nama","summary":"ringkasan","items":[{"name":"bahan","level":"hijau|kuning|merah","note":"penjelasan singkat"}]}.`,
+        catatan_rapi: `Rapikan tulisan/papan tulis ini jadi catatan. Balas JSON: {"title":"judul","points":["poin 1"],"todos":["tugas 1"]}.`,
+        cek_error: `Identifikasi kode error/indikator ini. Balas JSON: {"title":"nama error","urgency":"Tinggi|Sedang|Rendah","meaning":"arti","steps":["langkah 1"]}.`,
+        tutor_soal: `Bahas soal pada gambar langkah demi langkah. Balas JSON: {"subject":"mapel","formula":"rumus/konsep","steps":["langkah 1"],"answer":"jawaban akhir"}.`,
+        dokter_tanaman: `Diagnosis tanaman/barang ini. Balas JSON: {"name":"nama","severity":"Ringan|Sedang|Parah","diagnosis":"penjelasan","steps":["cara rawat 1"]}.`,
+        palet_warna: `Ekstrak 5 warna dominan estetik. Balas JSON: {"title":"nama palet","colors":[{"hex":"#E07A5F","name":"nama warna","role":"Utama"}],"tip":"saran paduan"}.`,
+        caption_ig: `Buat 3 caption IG/TikTok (Santai, Estetik, Profesional). Balas JSON: {"captions":[{"style":"Santai","text":"isi caption","tags":"#tag1 #tag2"}]}.`,
+        rate_outfit: `Nilai outfit atau ruangan ini (1-100). Balas JSON: {"score":85,"vibe":"julukan gaya","analysis":"ulasan singkat","tips":["saran 1","saran 2","saran 3"]}.`
+      };
+      return p[mode] || p.auto_foto;
     }
 
-    function updateApiStatusUi() {
-      const customKey = getCustomApiKey();
-      const inPreview = isLikelyPreviewEnv();
+    async function runAi() {
+      if (state.scanning) return;
+      const b64 = captureBase64();
+      if (!b64) return showToast('Nyalakan kamera atau Upload Foto dulu.');
 
-      if (customKey) {
-        apiStatusDot.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 border border-black';
-        apiModalDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
-        apiModalStatusText.textContent = 'API Key pribadi tersimpan & aktif (gemini-2.5-flash).';
-      } else if (inPreview) {
-        apiStatusDot.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-400 border border-black';
-        apiModalDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
-        apiModalStatusText.textContent = 'Mode Preview aktif (otomatis terhubung tanpa perlu key).';
-      } else {
-        apiStatusDot.className = 'absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-amber-400 border border-black animate-pulse';
-        apiModalDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
-        apiModalStatusText.textContent = 'Hosting mandiri terdeteksi — masukkan Gemini API Key gratis agar AI bisa berjalan.';
-      }
-    }
-
-    function openApiSettingsModal() {
-      inputCustomApiKey.value = getCustomApiKey();
-      apiTestFeedback.classList.add('hidden');
-      updateApiStatusUi();
-      apiSettingsModal.classList.remove('hidden');
-    }
-
-    async function saveAndTestApiKey() {
-      const key = inputCustomApiKey.value.trim();
-      if (!key) {
-        apiTestFeedback.textContent = 'Masukkan Gemini API Key terlebih dahulu.';
-        apiTestFeedback.className = 'text-[11px] leading-snug px-1 text-amber-400';
-        return;
+      const customKey = getApiKey();
+      if (!customKey && !isPreview()) {
+        return showToast('Masukkan Gemini API Key dulu agar AI aktif di Safari.', 5500, true);
       }
 
-      btnSaveTestApiKey.disabled = true;
-      btnSaveTestApiKey.textContent = 'Menguji Koneksi...';
-      apiTestFeedback.classList.add('hidden');
+      const model = customKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(customKey)}`;
+
+      state.scanning = true;
+      $('scanOverlay').classList.remove('hidden');
+      showToast('AI sedang menganalisis...', 4500);
 
       try {
-        const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
-        const res = await fetch(testUrl, {
+        const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: 'Halo' }] }],
-            generationConfig: { maxOutputTokens: 8 }
+            contents: [{ role: 'user', parts: [{ text: getModePrompt(state.mode) }, { inlineData: { mimeType: 'image/jpeg', data: b64 } }] }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.3 }
           })
         });
-
         if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          const msg = errData?.error?.message || `HTTP ${res.status}`;
-          throw new Error(msg);
-        }
-
-        localStorage.setItem(CUSTOM_API_KEY_STORAGE, key);
-        updateApiStatusUi();
-        apiTestFeedback.textContent = 'Berhasil! API Key valid dan sudah disimpan di browser HP kamu.';
-        apiTestFeedback.className = 'text-[11px] leading-snug px-1 text-emerald-400';
-        showToast('Gemini API Key berhasil disimpan!');
-      } catch (err) {
-        apiTestFeedback.textContent = `API Key tidak valid atau gagal terhubung: ${err.message}`;
-        apiTestFeedback.className = 'text-[11px] leading-snug px-1 text-red-400';
-      } finally {
-        btnSaveTestApiKey.disabled = false;
-        btnSaveTestApiKey.textContent = 'Simpan & Tes Koneksi';
-      }
-    }
-
-    async function fetchWithBackoff(url, options, maxRetries = 3) {
-      let delay = 1000;
-      for (let i = 0; i < maxRetries; i++) {
-        try {
-          const res = await fetch(url, options);
-          if (res.ok) return res;
-          if ((res.status === 429 || res.status >= 500) && i < maxRetries - 1) {
-            await new Promise((r) => setTimeout(r, delay));
-            delay *= 2;
-            continue;
-          }
-          return res;
-        } catch (err) {
-          if (i < maxRetries - 1) {
-            await new Promise((r) => setTimeout(r, delay));
-            delay *= 2;
-          } else {
-            throw err;
-          }
-        }
-      }
-    }
-
-    function getPromptAndSchema(modeId) {
-      switch (modeId) {
-        case 'auto_foto':
-          return {
-            prompt: `Analisis viewfinder ini sebagai asisten kamera pro. Temukan 1-4 objek paling estetik untuk difoto. Berikan label singkat (Bahasa Indonesia), box_2d [ymin, xmin, ymax, xmax] skala 0-1000, score 1-100, angleTip singkat, dan settings kamera (iso, shutter, wbKelvin, ev, zoom 1.0-2.0, brightness 0.85-1.25, contrast 0.9-1.25, saturate 0.9-1.35, warmth -20 sampai 20).`,
-            schema: {
-              type: 'OBJECT',
-              properties: {
-                objects: {
-                  type: 'ARRAY',
-                  items: {
-                    type: 'OBJECT',
-                    properties: {
-                      label: { type: 'STRING' },
-                      box_2d: { type: 'ARRAY', items: { type: 'NUMBER' } },
-                      score: { type: 'NUMBER' },
-                      angleTip: { type: 'STRING' },
-                      settings: {
-                        type: 'OBJECT',
-                        properties: {
-                          iso: { type: 'STRING' },
-                          shutter: { type: 'STRING' },
-                          wbKelvin: { type: 'NUMBER' },
-                          ev: { type: 'NUMBER' },
-                          zoom: { type: 'NUMBER' },
-                          brightness: { type: 'NUMBER' },
-                          contrast: { type: 'NUMBER' },
-                          saturate: { type: 'NUMBER' },
-                          warmth: { type: 'NUMBER' }
-                        },
-                        required: ['iso', 'shutter', 'wbKelvin', 'ev', 'zoom', 'brightness', 'contrast', 'saturate', 'warmth']
-                      }
-                    },
-                    required: ['label', 'box_2d', 'score', 'angleTip', 'settings']
-                  }
-                }
-              },
-              required: ['objects']
-            }
-          };
-
-        case 'translate':
-          return {
-            prompt: `Deteksi semua teks bahasa asing pada gambar ini dan terjemahkan ke Bahasa Indonesia yang natural dan rapi. Sebutkan bahasa asalnya, teks asli, dan terjemahan Bahasa Indonesia.`,
-            schema: {
-              type: 'OBJECT',
-              properties: {
-                detectedLanguage: { type: 'STRING' },
-                originalText: { type: 'STRING' },
-                translatedText: { type: 'STRING' },
-                contextNote: { type: 'STRING' }
-              },
-              required: ['detectedLanguage', 'originalText', 'translatedText']
-            }
-          };
-
-        case 'struk_split':
-          return {
-            prompt: `Baca foto struk belanja/restoran ini. Ekstrak nama toko, daftar item (nama, qty, total harga item dalam angka murni tanpa simbol mata uang), pajak (angka, 0 jika tidak ada), serviceCharge (angka, 0 jika tidak ada), dan grandTotal (angka).`,
-            schema: {
-              type: 'OBJECT',
-              properties: {
-                storeName: { type: 'STRING' },
-                items: {
-                  type: 'ARRAY',
-                  items: {
-                    type: 'OBJECT',
-                    properties: {
-                      name: { type: 'STRING' },
-                      qty: { type: 'NUMBER' },
-                      price: { type: 'NUMBER' }
-                    },
-                    required: ['name', 'qty', 'price']
-                  }
-                },
-                tax: { type: 'NUMBER' },
-                serviceCharge: { type: 'NUMBER' },
-                grandTotal: { type: 'NUMBER' }
-              },
-              required: ['storeName', 'items', 'tax', 'serviceCharge', 'grandTotal']
-            }
-          };
-
-        case 'cek_produk':
-          return {
-            prompt: `Analisis komposisi/ingredients pada kemasan produk makanan atau skincare ini. Berikan nama produk/kategori, ringkasan singkat, daftar bahan penting dengan status level ("merah" untuk risiko tinggi/alergen/gula sangat tinggi, "kuning" untuk perlu perhatian, "hijau" untuk aman/bermanfaat) serta penjelasan sederhana dalam Bahasa Indonesia.`,
-            schema: {
-              type: 'OBJECT',
-              properties: {
-                productName: { type: 'STRING' },
-                summary: { type: 'STRING' },
-                ingredients: {
-                  type: 'ARRAY',
-                  items: {
-                    type: 'OBJECT',
-                    properties: {
-                      name: { type: 'STRING' },
-                      level: { type: 'STRING' },
-                      note: { type: 'STRING' }
-                    },
-                    required: ['name', 'level', 'note']
-                  }
-                }
-              },
-              required: ['productName', 'summary', 'ingredients']
-            }
-          };
-
-        case 'catatan_rapi':
-          return {
-            prompt: `Baca tulisan dari papan tulis, buku catatan, atau dokumen ini. Rapikan menjadi judul, ringkasan poin-poin penting, dan daftar tugas (to-do list) yang dapat ditindaklanjuti dalam Bahasa Indonesia.`,
-            schema: {
-              type: 'OBJECT',
-              properties: {
-                title: { type: 'STRING' },
-                summaryPoints: { type: 'ARRAY', items: { type: 'STRING' } },
-                todoList: { type: 'ARRAY', items: { type: 'STRING' } }
-              },
-              required: ['title', 'summaryPoints', 'todoList']
-            }
-          };
-
-        case 'cek_error':
-          return {
-            prompt: `Identifikasi kode error, lampu indikator dashboard mobil, panel AC/mesin cuci, atau layar error komputer pada gambar ini. Jelaskan arti indikator/error, tingkat urgensi ("Tinggi", "Sedang", atau "Rendah"), penyebab umum, dan langkah perbaikan awal yang aman dalam Bahasa Indonesia.`,
-            schema: {
-              type: 'OBJECT',
-              properties: {
-                errorTitle: { type: 'STRING' },
-                urgency: { type: 'STRING' },
-                meaning: { type: 'STRING' },
-                steps: { type: 'ARRAY', items: { type: 'STRING' } }
-              },
-              required: ['errorTitle', 'urgency', 'meaning', 'steps']
-            }
-          };
-
-        case 'tutor_soal':
-          return {
-            prompt: `Baca soal matematika, fisika, kimia, atau coding pada gambar ini. Jelaskan konsep/rumus yang dipakai, uraikan langkah penyelesaian step-by-step secara jelas dalam Bahasa Indonesia, lalu berikan kesimpulan jawaban akhirnya.`,
-            schema: {
-              type: 'OBJECT',
-              properties: {
-                subject: { type: 'STRING' },
-                formulaOrConcept: { type: 'STRING' },
-                steps: { type: 'ARRAY', items: { type: 'STRING' } },
-                finalAnswer: { type: 'STRING' }
-              },
-              required: ['subject', 'formulaOrConcept', 'steps', 'finalAnswer']
-            }
-          };
-
-        case 'dokter_tanaman':
-          return {
-            prompt: `Diagnosis kondisi tanaman (daun, hama, kekurangan air/nutrisi) atau kerusakan barang pada gambar ini. Berikan nama objek/tanaman, diagnosis kondisi, tingkat keparahan, dan langkah perawatan/perbaikan praktis dalam Bahasa Indonesia.`,
-            schema: {
-              type: 'OBJECT',
-              properties: {
-                subjectName: { type: 'STRING' },
-                diagnosis: { type: 'STRING' },
-                severity: { type: 'STRING' },
-                careSteps: { type: 'ARRAY', items: { type: 'STRING' } }
-              },
-              required: ['subjectName', 'diagnosis', 'severity', 'careSteps']
-            }
-          };
-
-        case 'palet_warna':
-          return {
-            prompt: `Ekstrak tepat 5 warna dominan paling estetik dari gambar ini. Untuk tiap warna berikan kode hex (misal "#E07A5F"), nama warna dalam Bahasa Indonesia, dan peran warna (misal "Utama", "Aksen", "Latar"). Berikan juga saran paduan warna singkat.`,
-            schema: {
-              type: 'OBJECT',
-              properties: {
-                paletteTitle: { type: 'STRING' },
-                colors: {
-                  type: 'ARRAY',
-                  items: {
-                    type: 'OBJECT',
-                    properties: {
-                      hex: { type: 'STRING' },
-                      name: { type: 'STRING' },
-                      role: { type: 'STRING' }
-                    },
-                    required: ['hex', 'name', 'role']
-                  }
-                },
-                pairingTip: { type: 'STRING' }
-              },
-              required: ['paletteTitle', 'colors', 'pairingTip']
-            }
-          };
-
-        case 'caption_ig':
-          return {
-            prompt: `Buatkan tepat 3 pilihan caption Instagram/TikTok untuk foto ini dengan gaya berbeda: "Santai", "Estetik", dan "Profesional". Masing-masing sertakan teks caption dalam Bahasa Indonesia dan daftar hashtag relevan.`,
-            schema: {
-              type: 'OBJECT',
-              properties: {
-                captions: {
-                  type: 'ARRAY',
-                  items: {
-                    type: 'OBJECT',
-                    properties: {
-                      style: { type: 'STRING' },
-                      text: { type: 'STRING' },
-                      hashtags: { type: 'STRING' }
-                    },
-                    required: ['style', 'text', 'hashtags']
-                  }
-                }
-              },
-              required: ['captions']
-            }
-          };
-
-        case 'rate_outfit':
-          return {
-            prompt: `Nilai outfit atau ruangan/kamar pada foto ini secara jujur namun membangun. Berikan skor 1-100, julukan gaya singkat, analisis kombinasi warna/pencahayaan/kerapian, dan tepat 3 saran peningkatan konkret dalam Bahasa Indonesia.`,
-            schema: {
-              type: 'OBJECT',
-              properties: {
-                score: { type: 'NUMBER' },
-                vibeLabel: { type: 'STRING' },
-                analysis: { type: 'STRING' },
-                improvements: { type: 'ARRAY', items: { type: 'STRING' } }
-              },
-              required: ['score', 'vibeLabel', 'analysis', 'improvements']
-            }
-          };
-      }
-    }
-
-    async function runAiAnalysis() {
-      if (state.isScanning) return;
-      const base64Frame = captureFrameForAi();
-      if (!base64Frame) {
-        showToast('Belum ada gambar di kamera. Aktifkan kamera atau Upload Foto.');
-        return;
-      }
-
-      const modeObj = MODES.find((m) => m.id === state.activeModeId);
-      const { prompt, schema } = getPromptAndSchema(state.activeModeId);
-
-      state.isScanning = true;
-      aiScannerOverlay.classList.remove('hidden');
-      showToast(`AI sedang menganalisis (${modeObj.name})...`, 4500);
-
-      const payload = {
-        contents: [
-          {
-            role: 'user',
-            parts: [
-      const customKey = getCustomApiKey();
-      const apiKey = customKey || '';
-      const modelName = customKey ? 'gemini-2.5-flash' : 'gemini-3-flash-preview';
-      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-
-      try {
-        const res = await fetchWithBackoff(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) {
-          if (res.status === 400 || res.status === 401 || res.status === 403) {
-            throw new Error('AUTH_REQUIRED');
-          }
-          throw new Error('API request failed');
+          if (res.status === 400 || res.status === 401 || res.status === 403) throw new Error('AUTH');
+          throw new Error('HTTP ' + res.status);
         }
         const json = await res.json();
-        const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('Empty AI response');
+        const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!txt) throw new Error('Kosong');
+        const data = JSON.parse(txt);
 
-        const parsed = JSON.parse(rawText);
-
-        if (state.activeModeId === 'auto_foto') {
-          handleAutoFotoResult(parsed);
+        if (state.mode === 'auto_foto') {
+          const objs = Array.isArray(data.objects) ? data.objects : [];
+          if (!objs.length) { clearBoxes(); showToast('Objek belum terdeteksi, geser kamera.'); }
+          else {
+            objs.sort((a, b) => (b.score || 0) - (a.score || 0));
+            state.objects = objs;
+            pickObj(0);
+            showToast(`Ditemukan ${objs.length} objek! Auto-setting aktif.`);
+          }
         } else {
-          state.lastResultMode = state.activeModeId;
-          state.lastResultData = parsed;
-          rightActionBadge.classList.remove('hidden');
-          openResultSheet(state.activeModeId, parsed);
+          state.lastMode = state.mode;
+          state.lastData = data;
+          $('rightDot').classList.remove('hidden');
+          openSheet(state.mode, data);
         }
       } catch (err) {
-        if (err.message === 'AUTH_REQUIRED') {
-          showToast('API Key diperlukan saat di-hosting sendiri.', 6000, true);
-        } else {
-          showToast('Gagal menganalisis gambar. Pastikan koneksi stabil lalu coba lagi.');
-        }
+        if (err.message === 'AUTH') showToast('API Key diperlukan atau tidak valid.', 5500, true);
+        else showToast('Gagal terhubung ke AI. Cek koneksi internet.');
       } finally {
-        state.isScanning = false;
-        aiScannerOverlay.classList.add('hidden');
+        state.scanning = false;
+        $('scanOverlay').classList.add('hidden');
       }
     }
 
-    // ---------------------------------------------------------
-    // 5. AUTO FOTO MODE LOGIC (Bounding Boxes + Auto-Settings)
-    // ---------------------------------------------------------
-    function handleAutoFotoResult(parsed) {
-      const objs = Array.isArray(parsed.objects) ? parsed.objects : [];
-      if (objs.length === 0) {
-        clearBoundingBoxes();
-        showToast('Objek menonjol belum terdeteksi. Coba geser kamera.');
-        return;
-      }
-      objs.sort((a, b) => (b.score || 0) - (a.score || 0));
-      state.detectedObjects = objs;
-      selectDetectedObject(0);
-      showToast(`Ditemukan ${objs.length} objek! Auto-setting kamera aktif.`);
+    // --- BOUNDING BOXES (AUTO FOTO) ---
+    function clearBoxes() {
+      state.objects = []; state.selObj = -1;
+      $('bboxLayer').innerHTML = '';
+      $('objBanner').classList.add('hidden');
     }
 
-    function clearBoundingBoxes() {
-      state.detectedObjects = [];
-      state.selectedObjIndex = -1;
-      bboxLayer.innerHTML = '';
-      lockedObjectBanner.classList.add('hidden');
+    function pickObj(idx) {
+      const o = state.objects[idx];
+      if (!o) return;
+      state.selObj = idx;
+      $('bboxLayer').innerHTML = '';
+      state.objects.forEach((item, i) => {
+        if (!Array.isArray(item.box_2d) || item.box_2d.length !== 4) return;
+        const [y1, x1, y2, x2] = item.box_2d;
+        const sel = i === idx;
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.style.cssText = `top:${clamp(y1/10,0,92)}%;left:${clamp(x1/10,0,92)}%;width:${clamp((x2-x1)/10,8,98)}%;height:${clamp((y2-y1)/10,8,98)}%;`;
+        el.className = `pointer-events-auto absolute rounded-md border-2 ${sel ? 'border-amber-400 bg-amber-400/10 z-20' : 'border-white/70 z-10'}`;
+        el.innerHTML = `<span class="absolute -top-6 left-0 px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${sel ? 'bg-amber-500 text-zinc-950' : 'bg-black/80 text-white'}">${esc(item.label)} ${Math.round(item.score||90)}</span>`;
+        el.onclick = (e) => { e.stopPropagation(); pickObj(i); };
+        $('bboxLayer').appendChild(el);
+      });
+
+      $('objScore').textContent = Math.round(o.score || 90);
+      $('objName').textContent = o.label || 'Objek';
+      $('objTip').textContent = o.tip ? `Tips: ${o.tip}` : '';
+      $('objBanner').classList.remove('hidden');
+
+      state.cfg = {
+        iso: String(o.iso || '100'), s: String(o.s || '1/125'), wb: Number(o.wb) || 5200,
+        ev: Number(o.ev) || 0, zoom: clamp(Number(o.zoom) || 1, 1, 3),
+        bright: clamp(Number(o.bright) || 1, 0.6, 1.4), cont: clamp(Number(o.cont) || 1, 0.7, 1.4),
+        sat: clamp(Number(o.sat) || 1, 0.5, 1.6), warm: clamp(Number(o.warm) || 0, -30, 30)
+      };
+      applySettings();
     }
 
-    function renderBoundingBoxes() {
-      bboxLayer.innerHTML = '';
-      state.detectedObjects.forEach((obj, idx) => {
-        if (!Array.isArray(obj.box_2d) || obj.box_2d.length !== 4) return;
-        const [ymin, xmin, ymax, xmax] = obj.box_2d;
-        const top = clamp(ymin / 10, 0, 94);
-        const left = clamp(xmin / 10, 0, 94);
-        const height = clamp((ymax - ymin) / 10, 6, 100 - top);
-        const width = clamp((xmax - xmin) / 10, 6, 100 - left);
-        const isSelected = idx === state.selectedObjIndex;
+    // --- BOTTOM SHEET RESULTS ---
+    function openSheet(mode, d) {
+      const m = MODES.find((x) => x.id === mode) || MODES[1];
+      $('sheetIcon').textContent = m.icon;
+      $('sheetTitle').textContent = m.name;
+      const box = $('sheetContent');
+      box.innerHTML = '';
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.style.top = `${top}%`;
-        btn.style.left = `${left}%`;
-        btn.style.width = `${width}%`;
-        btn.style.height = `${height}%`;
-        btn.className = `bbox-animate pointer-events-auto absolute text-left focus:outline-none ${isSelected ? 'z-20' : 'z-10 opacity-75'}`;
-        const borderC = isSelected ? 'border-amber-400' : 'border-white/75';
-        const badgeC = isSelected ? 'bg-amber-500 text-zinc-950' : 'bg-black/75 text-white border border-white/25';
-
-        btn.innerHTML = `
-          <div class="relative w-full h-full ${isSelected ? 'bg-amber-400/10' : 'bg-white/5'} rounded-sm">
-            <span class="absolute -top-0.5 -left-0.5 w-4 h-4 border-t-[3px] border-l-[3px] ${borderC} rounded-tl-sm"></span>
-            <span class="absolute -top-0.5 -right-0.5 w-4 h-4 border-t-[3px] border-r-[3px] ${borderC} rounded-tr-sm"></span>
-            <span class="absolute -bottom-0.5 -left-0.5 w-4 h-4 border-b-[3px] border-l-[3px] ${borderC} rounded-bl-sm"></span>
-            <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 border-b-[3px] border-r-[3px] ${borderC} rounded-br-sm"></span>
-            <div class="absolute -top-6 left-0 flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold whitespace-nowrap shadow-md ${badgeC}">
-              <span>${escapeHtml(obj.label)}</span>
-              <span class="font-mono">${Math.round(obj.score || 0)}</span>
+      if (mode === 'translate') {
+        box.innerHTML = `
+          <span class="inline-block px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">Bahasa: ${esc(d.lang)}</span>
+          <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5 space-y-2">
+            <div class="flex justify-between items-center"><span class="text-[11px] text-zinc-400">TERJEMAHAN</span><button id="cpTr" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-[11px]">Copy</button></div>
+            <p class="text-sm text-white whitespace-pre-line">${esc(d.trans)}</p>
+          </div>
+          <div class="rounded-2xl bg-black/50 border border-white/10 p-3 text-xs text-zinc-400 whitespace-pre-line">${esc(d.orig)}</div>`;
+        $('cpTr').onclick = () => copyTxt(d.trans, 'Terjemahan');
+      } else if (mode === 'struk_split') {
+        const items = d.items || [];
+        state.splitPeople = 2;
+        state.splitSelected = new Set(items.map((_, i) => i));
+        box.innerHTML = `
+          <div class="flex justify-between items-center">
+            <h3 class="text-sm font-bold text-white">${esc(d.store || 'Struk')}</h3>
+            <div class="flex items-center gap-2 bg-white/10 rounded-xl px-2 py-1">
+              <button id="pMin" type="button" class="w-6 h-6 rounded bg-black/50 font-bold">-</button>
+              <span id="pCnt" class="text-xs font-mono text-amber-400">2 Org</span>
+              <button id="pPls" type="button" class="w-6 h-6 rounded bg-black/50 font-bold">+</button>
             </div>
           </div>
-        `;
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          selectDetectedObject(idx);
-        });
-        bboxLayer.appendChild(btn);
-      });
-    }
-
-    function selectDetectedObject(idx) {
-      const obj = state.detectedObjects[idx];
-      if (!obj) return;
-      state.selectedObjIndex = idx;
-      renderBoundingBoxes();
-
-      lockedScoreBadge.textContent = Math.round(obj.score || 90);
-      lockedObjName.textContent = obj.label;
-      lockedObjTip.textContent = obj.angleTip ? `Tips: ${obj.angleTip}` : '';
-      lockedObjectBanner.classList.remove('hidden');
-
-      if (obj.settings) {
-        state.settings = {
-          iso: String(obj.settings.iso || '100'),
-          shutter: String(obj.settings.shutter || '1/125'),
-          wbKelvin: Number(obj.settings.wbKelvin) || 5200,
-          ev: Number(obj.settings.ev) || 0,
-          zoom: clamp(Number(obj.settings.zoom) || 1.0, 1.0, 2.5),
-          brightness: clamp(Number(obj.settings.brightness) || 1.0, 0.6, 1.4),
-          contrast: clamp(Number(obj.settings.contrast) || 1.0, 0.7, 1.4),
-          saturate: clamp(Number(obj.settings.saturate) || 1.0, 0.5, 1.6),
-          warmth: clamp(Number(obj.settings.warmth) || 0, -30, 30)
+          <div id="spList" class="space-y-1.5"></div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <div class="rounded-2xl bg-amber-500/15 border border-amber-500/40 p-3"><span class="block text-[10px] text-amber-300">BAGI RATA</span><span id="spEq" class="font-mono font-bold text-sm text-white"></span></div>
+            <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-3"><span class="block text-[10px] text-emerald-300">TERCENTANG</span><span id="spSel" class="font-mono font-bold text-sm text-white"></span></div>
+          </div>`;
+        const calc = () => {
+          const sub = items.reduce((a, b) => a + (Number(b.price) || 0), 0);
+          const ext = (Number(d.tax) || 0) + (Number(d.service) || 0);
+          const tot = Number(d.total) || (sub + ext);
+          let sel = 0; state.splitSelected.forEach((i) => sel += Number(items[i]?.price) || 0);
+          $('pCnt').textContent = `${state.splitPeople} Org`;
+          $('spEq').textContent = rp(tot / Math.max(1, state.splitPeople));
+          $('spSel').textContent = rp(sel + (sub > 0 ? ext * (sel / sub) : 0));
         };
-        applyCameraSettings();
-      }
-    }
-
-    function applyCameraSettings() {
-      const s = state.settings;
-      const filterStr = `brightness(${s.brightness.toFixed(2)}) contrast(${s.contrast.toFixed(2)}) saturate(${s.saturate.toFixed(2)})`;
-      cameraVideo.style.filter = filterStr;
-      uploadedImage.style.filter = filterStr;
-      mediaStage.style.transform = `scale(${s.zoom.toFixed(2)})`;
-
-      if (s.warmth === 0) {
-        warmthOverlay.style.backgroundColor = 'transparent';
-      } else {
-        const alpha = Math.min(0.35, Math.abs(s.warmth) / 85);
-        warmthOverlay.style.backgroundColor = s.warmth > 0
-          ? `rgba(255, 165, 50, ${alpha.toFixed(2)})`
-          : `rgba(60, 150, 255, ${alpha.toFixed(2)})`;
-      }
-
-      hudIso.textContent = s.iso;
-      hudShutter.textContent = s.shutter;
-      hudWb.textContent = `${Math.round(s.wbKelvin)}K`;
-      hudEv.textContent = s.ev > 0 ? `+${s.ev.toFixed(1)}` : s.ev.toFixed(1);
-      hudZoom.textContent = `${s.zoom.toFixed(1)}x`;
-      syncSliders();
-    }
-
-    function syncSliders() {
-      const s = state.settings;
-      sliderBrightness.value = s.brightness;
-      valBrightness.textContent = s.brightness.toFixed(2);
-      sliderContrast.value = s.contrast;
-      valContrast.textContent = s.contrast.toFixed(2);
-      sliderSaturate.value = s.saturate;
-      valSaturate.textContent = s.saturate.toFixed(2);
-      sliderWarmth.value = s.warmth;
-      valWarmth.textContent = s.warmth > 0 ? `+${s.warmth}` : `${s.warmth}`;
-      sliderZoom.value = s.zoom;
-      valZoom.textContent = `${s.zoom.toFixed(1)}x`;
-    }
-
-    function captureFinalPhoto() {
-      const sourceEl = state.sourceMode === 'camera' ? cameraVideo : uploadedImage;
-      const srcW = sourceEl.videoWidth || sourceEl.naturalWidth;
-      const srcH = sourceEl.videoHeight || sourceEl.naturalHeight;
-      if (!srcW || !srcH) return;
-
-      flashOverlay.classList.remove('hidden', 'shutter-flash');
-      void flashOverlay.offsetWidth;
-      flashOverlay.classList.add('shutter-flash');
-      setTimeout(() => flashOverlay.classList.add('hidden'), 260);
-
-      const vpRatio = (mediaStage.clientWidth || 360) / (mediaStage.clientHeight || 640);
-      const outH = 1600;
-      const outW = Math.round(outH * vpRatio);
-      const canvas = document.createElement('canvas');
-      canvas.width = outW;
-      canvas.height = outH;
-      drawCoverToCanvas(sourceEl, canvas, true);
-
-      const url = canvas.toDataURL('image/jpeg', 0.92);
-      capturedPreviewImg.src = url;
-      btnDownloadPhoto.href = url;
-      btnDownloadPhoto.download = `ai-smart-cam-${Date.now()}.jpg`;
-      captureMetaText.textContent = `ISO ${state.settings.iso} • ${state.settings.shutter} • ${Math.round(state.settings.wbKelvin)}K • ${state.settings.zoom.toFixed(1)}x`;
-      captureModal.classList.remove('hidden');
-    }
-
-    // ---------------------------------------------------------
-    // 6. BOTTOM SHEET RENDERING (SPECIALIZED PER MODE)
-    // ---------------------------------------------------------
-    function openResultSheet(modeId, data) {
-      const modeObj = MODES.find((m) => m.id === modeId) || MODES[1];
-      sheetModeIcon.textContent = modeObj.icon;
-      sheetTitle.textContent = modeObj.name;
-      sheetSubtitle.textContent = modeObj.cat;
-      sheetContent.innerHTML = '';
-
-      switch (modeId) {
-        case 'translate': renderTranslate(data); break;
-        case 'struk_split': renderStrukSplit(data); break;
-        case 'cek_produk': renderCekProduk(data); break;
-        case 'catatan_rapi': renderCatatanRapi(data); break;
-        case 'cek_error': renderCekError(data); break;
-        case 'tutor_soal': renderTutorSoal(data); break;
-        case 'dokter_tanaman': renderDokterTanaman(data); break;
-        case 'palet_warna': renderPaletWarna(data); break;
-        case 'caption_ig': renderCaptionIg(data); break;
-        case 'rate_outfit': renderRateOutfit(data); break;
-      }
-
-      resultSheetBackdrop.classList.remove('hidden');
-      resultSheet.classList.remove('translate-y-full', 'opacity-0', 'pointer-events-none');
-    }
-
-    function closeResultSheet() {
-      resultSheetBackdrop.classList.add('hidden');
-      resultSheet.classList.add('translate-y-full', 'opacity-0', 'pointer-events-none');
-    }
-
-    // --- Render: Translate ---
-    function renderTranslate(d) {
-      sheetContent.innerHTML = `
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-xs font-semibold text-amber-300">
-          Bahasa Terdeteksi: ${escapeHtml(d.detectedLanguage)}
-        </div>
-        <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-1.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-mono uppercase text-zinc-400">Terjemahan Indonesia</span>
-            <button id="btnCopyTrans" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-[11px]">Copy</button>
-          </div>
-          <p class="text-sm sm:text-base text-white leading-relaxed whitespace-pre-line">${escapeHtml(d.translatedText)}</p>
-        </div>
-        <div class="rounded-2xl bg-black/40 border border-white/10 p-3.5 space-y-1">
-          <span class="text-[11px] font-mono uppercase text-zinc-500">Teks Asli</span>
-          <p class="text-xs text-zinc-300 leading-relaxed whitespace-pre-line">${escapeHtml(d.originalText)}</p>
-        </div>
-        ${d.contextNote ? `<p class="text-xs text-zinc-400 italic">Catatan: ${escapeHtml(d.contextNote)}</p>` : ''}
-      `;
-      document.getElementById('btnCopyTrans').addEventListener('click', () => copyToClipboard(d.translatedText, 'Terjemahan'));
-    }
-
-    // --- Render: Struk & Split Bill ---
-    function renderStrukSplit(d) {
-      const items = Array.isArray(d.items) ? d.items : [];
-      state.splitBillState.selectedItemIndices = new Set(items.map((_, i) => i));
-      state.splitBillState.peopleCount = 2;
-
-      sheetContent.innerHTML = `
-        <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
-          <div class="flex items-center justify-between gap-2 mb-3">
-            <div>
-              <h3 class="text-sm font-bold text-white">${escapeHtml(d.storeName || 'Struk Belanja')}</h3>
-              <p class="text-[11px] text-zinc-400">Centang item untuk menghitung bagianmu, atau bagi rata.</p>
-            </div>
-            <div class="flex items-center gap-2 bg-black/50 border border-white/10 rounded-xl px-2 py-1">
-              <button id="btnPeopleMinus" type="button" class="w-6 h-6 rounded-lg bg-white/10 text-white font-bold">-</button>
-              <span id="peopleCountVal" class="text-xs font-mono font-bold text-amber-400 px-1">2 Org</span>
-              <button id="btnPeoplePlus" type="button" class="w-6 h-6 rounded-lg bg-white/10 text-white font-bold">+</button>
-            </div>
-          </div>
-
-          <div id="splitItemsList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
-
-          <div class="mt-3 pt-3 border-t border-white/10 space-y-1 text-xs">
-            <div class="flex justify-between text-zinc-400"><span>Pajak</span><span class="font-mono">${formatRupiah(d.tax)}</span></div>
-            <div class="flex justify-between text-zinc-400"><span>Service Charge</span><span class="font-mono">${formatRupiah(d.serviceCharge)}</span></div>
-            <div class="flex justify-between text-white font-bold text-sm pt-1"><span>Grand Total</span><span class="font-mono text-amber-400">${formatRupiah(d.grandTotal)}</span></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div class="rounded-2xl bg-amber-500/15 border border-amber-500/40 p-3.5">
-            <span class="block text-[10px] font-mono uppercase text-amber-300">Bagi Rata</span>
-            <span id="splitEqualVal" class="block text-base font-bold font-mono text-white mt-1">-</span>
-          </div>
-          <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-3.5">
-            <span class="block text-[10px] font-mono uppercase text-emerald-300">Item Tercentang (+Pajak)</span>
-            <span id="splitSelectedVal" class="block text-base font-bold font-mono text-white mt-1">-</span>
-          </div>
-        </div>
-      `;
-
-      const listEl = document.getElementById('splitItemsList');
-      const recalc = () => {
-        const subtotalAll = items.reduce((acc, it) => acc + (Number(it.price) || 0), 0);
-        const totalExtras = (Number(d.tax) || 0) + (Number(d.serviceCharge) || 0);
-        const grand = Number(d.grandTotal) || (subtotalAll + totalExtras);
-
-        const equalPerPerson = grand / Math.max(1, state.splitBillState.peopleCount);
-        document.getElementById('peopleCountVal').textContent = `${state.splitBillState.peopleCount} Org`;
-        document.getElementById('splitEqualVal').textContent = formatRupiah(equalPerPerson);
-
-        let selectedSub = 0;
-        state.splitBillState.selectedItemIndices.forEach((i) => {
-          selectedSub += Number(items[i]?.price) || 0;
+        items.forEach((it, i) => {
+          const l = document.createElement('label');
+          l.className = 'flex justify-between items-center p-2 rounded-xl bg-white/5 text-xs';
+          l.innerHTML = `<span class="flex items-center gap-2"><input type="checkbox" checked class="accent-amber-500" />${esc(it.qty||1)}x ${esc(it.name)}</span><span class="font-mono">${rp(it.price)}</span>`;
+          l.querySelector('input').onchange = (e) => { e.target.checked ? state.splitSelected.add(i) : state.splitSelected.delete(i); calc(); };
+          $('spList').appendChild(l);
         });
-        const ratio = subtotalAll > 0 ? selectedSub / subtotalAll : 0;
-        const selectedWithTax = selectedSub + (totalExtras * ratio);
-        document.getElementById('splitSelectedVal').textContent = formatRupiah(selectedWithTax);
-      };
-
-      items.forEach((it, idx) => {
-        const row = document.createElement('label');
-        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/40 border border-white/5 cursor-pointer';
-        row.innerHTML = `
-          <div class="flex items-center gap-2.5 min-w-0">
-            <input type="checkbox" checked class="w-4 h-4 accent-amber-500 rounded" />
-            <span class="text-xs text-zinc-100 truncate">${escapeHtml(it.qty || 1)}x ${escapeHtml(it.name)}</span>
-          </div>
-          <span class="text-xs font-mono text-zinc-300 shrink-0">${formatRupiah(it.price)}</span>
-        `;
-        row.querySelector('input').addEventListener('change', (e) => {
-          if (e.target.checked) state.splitBillState.selectedItemIndices.add(idx);
-          else state.splitBillState.selectedItemIndices.delete(idx);
-          recalc();
-        });
-        listEl.appendChild(row);
-      });
-
-      document.getElementById('btnPeopleMinus').addEventListener('click', () => {
-        state.splitBillState.peopleCount = Math.max(1, state.splitBillState.peopleCount - 1);
-        recalc();
-      });
-      document.getElementById('btnPeoplePlus').addEventListener('click', () => {
-        state.splitBillState.peopleCount = Math.min(20, state.splitBillState.peopleCount + 1);
-        recalc();
-      });
-      recalc();
-    }
-
-    // --- Render: Cek Produk & Alergen ---
-    function renderCekProduk(d) {
-      const ings = Array.isArray(d.ingredients) ? d.ingredients : [];
-      const badgeStyle = (lvl) => {
-        const l = String(lvl || '').toLowerCase();
-        if (l.includes('merah')) return 'bg-red-500/20 text-red-300 border-red-500/40';
-        if (l.includes('kuning')) return 'bg-amber-500/20 text-amber-300 border-amber-500/40';
-        return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
-      };
-
-      sheetContent.innerHTML = `
-        <div class="rounded-2xl bg-white/5 border border-white/10 p-4">
-          <h3 class="text-sm font-bold text-white">${escapeHtml(d.productName)}</h3>
-          <p class="text-xs text-zinc-300 mt-1 leading-relaxed">${escapeHtml(d.summary)}</p>
-        </div>
-        <div class="space-y-2.5">
-          ${ings.map((item) => `
-            <div class="rounded-2xl bg-black/40 border border-white/10 p-3.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-white">${escapeHtml(item.name)}</span>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${badgeStyle(item.level)}">${escapeHtml(item.level)}</span>
-              </div>
-              <p class="text-xs text-zinc-300 mt-1.5 leading-relaxed">${escapeHtml(item.note)}</p>
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    // --- Render: Catatan Rapi ---
-    function renderCatatanRapi(d) {
-      const points = Array.isArray(d.summaryPoints) ? d.summaryPoints : [];
-      const todos = Array.isArray(d.todoList) ? d.todoList : [];
-      const fullCopyText = `${d.title}\n\nRingkasan:\n${points.map((p) => '- ' + p).join('\n')}\n\nTo-Do:\n${todos.map((t) => '[ ] ' + t).join('\n')}`;
-
-      sheetContent.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-white">${escapeHtml(d.title)}</h3>
-          <button id="btnCopyAllNotes" type="button" class="px-3 py-1.5 rounded-xl bg-amber-500 text-zinc-950 font-bold text-xs shrink-0">Copy Semua</button>
-        </div>
-        <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-2">
-          <span class="text-[11px] font-mono uppercase text-amber-400">Ringkasan Poin</span>
-          <ul class="list-disc list-inside space-y-1.5 text-xs text-zinc-200 leading-relaxed">
-            ${points.map((p) => `<li>${escapeHtml(p)}</li>`).join('')}
-          </ul>
-        </div>
-        ${todos.length ? `
-          <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-2.5">
-            <span class="text-[11px] font-mono uppercase text-emerald-400">Checklist Tugas</span>
-            <div class="space-y-2">
-              ${todos.map((t) => `
-                <label class="flex items-start gap-2.5 cursor-pointer text-xs text-zinc-200">
-                  <input type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-500 rounded" />
-                  <span>${escapeHtml(t)}</span>
-                </label>
-              `).join('')}
-            </div>
-          </div>
-        ` : ''}
-      `;
-      document.getElementById('btnCopyAllNotes').addEventListener('click', () => copyToClipboard(fullCopyText, 'Catatan'));
-    }
-
-    // --- Render: Cek Error ---
-    function renderCekError(d) {
-      const urg = String(d.urgency || 'Sedang');
-      const urgClass = urg.toLowerCase().includes('tinggi')
-        ? 'bg-red-500/20 text-red-300 border-red-500/40'
-        : urg.toLowerCase().includes('rendah')
-          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-          : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
-
-      sheetContent.innerHTML = `
-        <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-white">${escapeHtml(d.errorTitle)}</h3>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${urgClass}">Urgensi: ${escapeHtml(urg)}</span>
-          </div>
-          <p class="text-xs text-zinc-300 leading-relaxed">${escapeHtml(d.meaning)}</p>
-        </div>
-        <div class="rounded-2xl bg-black/40 border border-white/10 p-4 space-y-2">
-          <span class="text-[11px] font-mono uppercase text-amber-400">Langkah Perbaikan Awal</span>
-          <ol class="list-decimal list-inside space-y-2 text-xs text-zinc-200 leading-relaxed">
-            ${(d.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
-          </ol>
-        </div>
-      `;
-    }
-
-    // --- Render: Tutor Soal ---
-    function renderTutorSoal(d) {
-      sheetContent.innerHTML = `
-        <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-1.5">
-          <span class="text-[11px] font-mono uppercase text-amber-400">${escapeHtml(d.subject || 'Pembahasan')}</span>
-          <p class="text-xs text-zinc-200 leading-relaxed"><strong>Konsep/Rumus:</strong> ${escapeHtml(d.formulaOrConcept)}</p>
-        </div>
-        <div class="rounded-2xl bg-black/40 border border-white/10 p-4 space-y-2">
-          <span class="text-[11px] font-mono uppercase text-zinc-400">Langkah Penyelesaian</span>
-          <ol class="list-decimal list-inside space-y-2 text-xs text-zinc-200 leading-relaxed">
-            ${(d.steps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
-          </ol>
-        </div>
-        <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 p-4">
-          <span class="block text-[10px] font-mono uppercase text-emerald-300">Jawaban Akhir</span>
-          <p class="text-sm font-bold text-white mt-1">${escapeHtml(d.finalAnswer)}</p>
-        </div>
-      `;
-    }
-
-    // --- Render: Dokter Tanaman & Barang ---
-    function renderDokterTanaman(d) {
-      sheetContent.innerHTML = `
-        <div class="rounded-2xl bg-white/5 border border-white/10 p-4 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-white">${escapeHtml(d.subjectName)}</h3>
-            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">${escapeHtml(d.severity)}</span>
-          </div>
-          <p class="text-xs text-zinc-300 leading-relaxed">${escapeHtml(d.diagnosis)}</p>
-        </div>
-        <div class="rounded-2xl bg-black/40 border border-white/10 p-4 space-y-2">
-          <span class="text-[11px] font-mono uppercase text-emerald-400">Panduan Perawatan / Perbaikan</span>
-          <ol class="list-decimal list-inside space-y-2 text-xs text-zinc-200 leading-relaxed">
-            ${(d.careSteps || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
-          </ol>
-        </div>
-      `;
-    }
-
-    // --- Render: Palet Warna ---
-    function renderPaletWarna(d) {
-      const colors = Array.isArray(d.colors) ? d.colors : [];
-      sheetContent.innerHTML = `
-        <h3 class="text-sm font-bold text-white">${escapeHtml(d.paletteTitle || 'Palet Warna Estetik')}</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="swatchGrid"></div>
-        <div class="rounded-2xl bg-white/5 border border-white/10 p-3.5">
-          <span class="text-[11px] font-mono uppercase text-amber-400">Saran Paduan Warna</span>
-          <p class="text-xs text-zinc-300 mt-1 leading-relaxed">${escapeHtml(d.pairingTip)}</p>
-        </div>
-      `;
-      const grid = document.getElementById('swatchGrid');
-      colors.forEach((c) => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'flex items-center gap-3 p-2.5 rounded-2xl bg-black/45 border border-white/10 hover:border-amber-400/50 text-left transition active:scale-95';
-        card.innerHTML = `
-          <span class="w-11 h-11 rounded-xl border border-white/20 shrink-0 shadow-inner" style="background-color:${escapeHtml(c.hex)}"></span>
-          <div class="min-w-0 flex-1">
-            <span class="block text-xs font-bold text-white truncate">${escapeHtml(c.name)}</span>
-            <span class="block text-[11px] font-mono text-amber-400">${escapeHtml(c.hex)}</span>
-            <span class="block text-[10px] text-zinc-400">${escapeHtml(c.role)}</span>
-          </div>
-          <span class="text-[10px] px-2 py-1 rounded-lg bg-white/10 text-zinc-300">Copy</span>
-        `;
-        card.addEventListener('click', () => copyToClipboard(c.hex, `Kode ${c.hex}`));
-        grid.appendChild(card);
-      });
-    }
-
-    // --- Render: Caption IG ---
-    function renderCaptionIg(d) {
-      const caps = Array.isArray(d.captions) ? d.captions : [];
-      sheetContent.innerHTML = '<div class="space-y-3" id="captionList"></div>';
-      const list = document.getElementById('captionList');
-      caps.forEach((c) => {
-        const full = `${c.text}\n\n${c.hashtags}`;
-        const card = document.createElement('div');
-        card.className = 'rounded-2xl bg-white/5 border border-white/10 p-4 space-y-2';
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold">${escapeHtml(c.style)}</span>
-            <button type="button" class="btnCopyCap px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-[11px]">Copy</button>
-          </div>
-          <p class="text-xs sm:text-sm text-white leading-relaxed">${escapeHtml(c.text)}</p>
-          <p class="text-[11px] text-sky-400 leading-relaxed">${escapeHtml(c.hashtags)}</p>
-        `;
-        card.querySelector('.btnCopyCap').addEventListener('click', () => copyToClipboard(full, `Caption ${c.style}`));
-        list.appendChild(card);
-      });
-    }
-
-    // --- Render: Rate Outfit / Kamar ---
-    function renderRateOutfit(d) {
-      const score = Math.round(Number(d.score) || 80);
-      sheetContent.innerHTML = `
-        <div class="flex items-center gap-4 rounded-2xl bg-white/5 border border-white/10 p-4">
-          <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border-2 border-amber-400 flex flex-col items-center justify-center shrink-0">
-            <span class="text-xl font-extrabold font-mono text-amber-400">${score}</span>
-            <span class="text-[9px] text-zinc-300">/100</span>
-          </div>
-          <div>
-            <span class="text-xs font-bold text-amber-300">${escapeHtml(d.vibeLabel)}</span>
-            <p class="text-xs text-zinc-300 mt-1 leading-relaxed">${escapeHtml(d.analysis)}</p>
-          </div>
-        </div>
-        <div class="rounded-2xl bg-black/40 border border-white/10 p-4 space-y-2">
-          <span class="text-[11px] font-mono uppercase text-emerald-400">3 Saran Peningkatan</span>
-          <ol class="list-decimal list-inside space-y-2 text-xs text-zinc-200 leading-relaxed">
-            ${(d.improvements || []).map((s) => `<li>${escapeHtml(s)}</li>`).join('')}
-          </ol>
-        </div>
-      `;
-    }
-
-    // ---------------------------------------------------------
-    // 7. EVENT LISTENERS
-    // ---------------------------------------------------------
-    btnInstallPwa.addEventListener('click', async () => {
-      if (state.deferredInstallPrompt) {
-        state.deferredInstallPrompt.prompt();
-        const choice = await state.deferredInstallPrompt.userChoice;
-        if (choice && choice.outcome === 'accepted') {
-          showToast('AI Cam sedang dipasang ke menu HP!');
-        }
-        state.deferredInstallPrompt = null;
-      } else {
-        installGuideModal.classList.remove('hidden');
-      }
-    });
-
-    btnCloseInstallGuide.addEventListener('click', () => installGuideModal.classList.add('hidden'));
-    btnOkInstallGuide.addEventListener('click', () => installGuideModal.classList.add('hidden'));
-
-    btnOpenApiSettings.addEventListener('click', openApiSettingsModal);
-    btnCloseApiSettings.addEventListener('click', () => apiSettingsModal.classList.add('hidden'));
-    btnToastAction.addEventListener('click', () => {
-      statusToast.classList.add('hidden');
-      openApiSettingsModal();
-    });
-    btnToggleKeyVisibility.addEventListener('click', () => {
-      const isPass = inputCustomApiKey.type === 'password';
-      inputCustomApiKey.type = isPass ? 'text' : 'password';
-      btnToggleKeyVisibility.textContent = isPass ? 'Sembunyi' : 'Lihat';
-    });
-    btnSaveTestApiKey.addEventListener('click', saveAndTestApiKey);
-    btnDeleteApiKey.addEventListener('click', () => {
-      try { localStorage.removeItem(CUSTOM_API_KEY_STORAGE); } catch (e) {}
-      inputCustomApiKey.value = '';
-      apiTestFeedback.textContent = 'API Key pribadi telah dihapus.';
-      apiTestFeedback.className = 'text-[11px] leading-snug px-1 text-zinc-400';
-      updateApiStatusUi();
-      showToast('API Key dihapus.');
-    });
-
-    btnToggleFlash.addEventListener('click', toggleFlash);
-
-    document.querySelectorAll('.zoom-pill').forEach((btn) => {
-      btn.addEventListener('click', () => setQuickZoom(parseFloat(btn.dataset.zoom)));
-    });
-
-    viewfinderViewport.addEventListener('click', (e) => {
-      if (e.target.closest('button') || !cameraFallbackOverlay.classList.contains('hidden')) return;
-      triggerTapFocus(e.clientX, e.clientY);
-    });
-
-    btnToggleGrid.addEventListener('click', () => {
-      state.gridEnabled = !state.gridEnabled;
-      gridOverlay.classList.toggle('opacity-0', !state.gridEnabled);
-      gridOverlay.classList.toggle('opacity-30', state.gridEnabled);
-      btnToggleGrid.classList.toggle('text-amber-400', state.gridEnabled);
-      btnToggleGrid.classList.toggle('text-zinc-400', !state.gridEnabled);
-    });
-
-    btnSwitchCamera.addEventListener('click', () => {
-      state.facingMode = state.facingMode === 'environment' ? 'user' : 'environment';
-      startCamera();
-    });
-
-    btnBackToLive.addEventListener('click', () => startCamera());
-    btnRetryCamera.addEventListener('click', () => startCamera());
-    btnFallbackUpload.addEventListener('click', () => fileUploadInput.click());
-    btnBottomUpload.addEventListener('click', () => fileUploadInput.click());
-    fileUploadInput.addEventListener('change', (e) => {
-      if (e.target.files && e.target.files[0]) handleImageUpload(e.target.files[0]);
-      e.target.value = '';
-    });
-
-    btnMainAction.addEventListener('click', () => runAiAnalysis());
-    btnCaptureAutoFoto.addEventListener('click', () => captureFinalPhoto());
-
-    btnRightAction.addEventListener('click', () => {
-      if (state.activeModeId === 'auto_foto') {
-        syncSliders();
-        overrideDrawer.classList.remove('hidden');
-      } else if (state.lastResultData) {
-        openResultSheet(state.lastResultMode, state.lastResultData);
-      } else {
-        showToast('Belum ada hasil. Tekan tombol tengah untuk scan AI.');
-      }
-    });
-
-    btnCloseSheet.addEventListener('click', closeResultSheet);
-    resultSheetBackdrop.addEventListener('click', closeResultSheet);
-
-    btnCloseOverride.addEventListener('click', () => overrideDrawer.classList.add('hidden'));
-    btnResetSliders.addEventListener('click', () => {
-      state.settings = { iso: 'AUTO', shutter: '1/125', wbKelvin: 5200, ev: 0.0, zoom: 1.0, brightness: 1.0, contrast: 1.0, saturate: 1.0, warmth: 0 };
-      applyCameraSettings();
-    });
-
-    [sliderBrightness, sliderContrast, sliderSaturate, sliderWarmth, sliderZoom].forEach((el) => {
-      el.addEventListener('input', () => {
-        state.settings.brightness = parseFloat(sliderBrightness.value);
-        state.settings.contrast = parseFloat(sliderContrast.value);
-        state.settings.saturate = parseFloat(sliderSaturate.value);
-        state.settings.warmth = parseInt(sliderWarmth.value, 10);
-        state.settings.zoom = parseFloat(sliderZoom.value);
-        applyCameraSettings();
-      });
-    });
-
-    btnRetake.addEventListener('click', () => captureModal.classList.add('hidden'));
-    btnCloseCaptureTop.addEventListener('click', () => captureModal.classList.add('hidden'));
-
-    // ---------------------------------------------------------
-    // 8. UTILITY HELPERS
-    // ---------------------------------------------------------
-    let toastTimer = null;
-    function showToast(msg, duration = 3200, showApiBtn = false) {
-      statusToastText.textContent = msg;
-      btnToastAction.classList.toggle('hidden', !showApiBtn);
-      statusToast.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => statusToast.classList.add('hidden'), duration);
-    }
-
-    function clamp(val, min, max) {
-      return Math.min(max, Math.max(min, val));
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function formatRupiah(num) {
-      const n = Math.round(Number(num) || 0);
-      return 'Rp ' + n.toLocaleString('id-ID');
-    }
-
-    function copyToClipboard(text, label = 'Teks') {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showToast(`${label} berhasil disalin!`);
-      } catch (e) {
-        showToast('Gagal menyalin teks.');
-      }
-    }
-
-    // Initialize App
-    window.addEventListener('load', () => {
-      setupPwaAssets();
-      updateApiStatusUi();
-      renderModeBar();
-      switchMode('auto_foto');
-      updateZoomPills();
+        $('pMin').onclick = () => { state.splitPeople = Math.max(1, state.splitPeople - 1); calc(); };
+        $('pPls').onclick = () => { state.splitPeople = Math.min(20, state.splitPeople + 1); calc(); };
+        calc();
+      } else if (mode === 'cek_produk') {
+        const badge = (l) => String(l).toLowerCase().includes('merah') ? 'bg-red-500/20 text-red-300' : String(l).toLowerCase().includes('kuning') ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300';
+        box.innerHTML = `<div class="rounded-2xl bg-white/5 p-3.5"><h3 class="text-sm font-bold">${esc(d.product)}</h3><p class="text-xs text-zinc-300 mt-1">${esc(d.summary)}</p></div>` +
+          (d.items || []).map((x) => `<div class="rounded-2xl bg-black/50 border border-white/10 p-3"><div class="flex justify-between"><span class="text-xs font-bold">${esc(x.name)}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${badge(x.level)}">${esc(x.level)}</span></div><p class="text-xs text-zinc-300 mt-1">${esc(x.note)}</p></div>`).join('');
+      } else if (mode === 'catatan_rapi') {
+        const full = `${d.title}\n\n${(d.points||[]).map(p=>'- '+p).join('\n')}\n\n${(d.todos||[]).map(t=>'[ ] '+t).join('\n')}`;
+        box.innerHTML = `<div class="flex justify-between items-center"><h3 class="text-sm font-bold">${esc(d.title)}</h3><button id="cpNote" type="button" class="px-3 py-1 rounded-lg bg-amber-500 text-zinc-950 font-bold text-xs">Copy</button></div>
+        $('cpNote').onclick = () => copyTxt(full, 'Catatan');
+      selectMode('auto_foto');
+      applySettings();
       startCamera();
     });
   </script>
