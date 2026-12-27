@@ -1157,6 +1157,12 @@
             <span>Pasang</span>
           </button>
 
+          <button id="btnFlash" type="button" class="icon-btn hidden" aria-label="Flash">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+            </svg>
+          </button>
+
           <button id="btnGrid" type="button" class="icon-btn active" aria-label="Grid 3x3">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>
@@ -1378,6 +1384,10 @@
             <input id="inputApiKey" type="password" class="text-input" placeholder="Tempel key AIzaSy..." autocomplete="off" />
             <button id="btnToggleKey" type="button" class="input-toggle">Lihat</button>
           </div>
+          <div style="margin-top:10px;">
+            <label for="inputModelId" class="res-label" style="display:block; margin-bottom:5px;">Model AI (opsional)</label>
+            <input id="inputModelId" type="text" class="text-input" style="padding-right:12px;" value="gemini-3.5-flash-lite" placeholder="gemini-3.5-flash-lite" autocomplete="off" />
+          </div>
           <div id="apiFeedback" class="hidden" style="font-size:11px; margin-top:6px; padding:0 4px;"></div>
         </div>
 
@@ -1418,6 +1428,14 @@
 
       const KEY_STORAGE = 'gemini_custom_api_key';
       const MODEL_STORAGE = 'gemini_active_model';
+      const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+      const PRIORITY_MODELS = [
+        'gemini-3.5-flash-lite',
+        'gemini-3.5-flash',
+        'gemini-3.0-flash-lite',
+        'gemini-3.0-flash',
+        'gemini-2.5-flash-lite'
+      ];
       const $ = (id) => document.getElementById(id);
 
       const state = {
@@ -1425,6 +1443,7 @@
         facing: 'environment',
         mode: 'auto_foto',
         stream: null,
+        torchOn: false,
         grid: true,
         scanning: false,
         objects: [],
@@ -1558,6 +1577,9 @@
         } catch (e) {}
 
         state.source = 'camera';
+        state.torchOn = false;
+        $('btnFlash').classList.add('hidden');
+        $('btnFlash').classList.remove('active');
         $('btnBackLive').classList.add('hidden');
         $('uploadedImg').classList.add('hidden');
         $('cameraVideo').classList.remove('hidden');
@@ -1577,9 +1599,32 @@
           state.stream = stream;
           $('cameraVideo').srcObject = stream;
           await $('cameraVideo').play();
+
+          try {
+            const track = stream.getVideoTracks()[0];
+            const caps = track && track.getCapabilities ? track.getCapabilities() : null;
+            if (caps && caps.torch) {
+              $('btnFlash').classList.remove('hidden');
+            }
+          } catch (e) {}
         } catch (err) {
           $('cameraOverlayMsg').textContent = 'Ketuk "Nyalakan Kamera" dan pilih Izinkan, atau klik "Upload Foto" untuk langsung mencoba AI.';
           $('cameraCardWrap').classList.remove('hidden');
+        }
+      }
+
+      async function toggleFlash() {
+        try {
+          if (!state.stream) return;
+          const track = state.stream.getVideoTracks()[0];
+          if (!track || !track.applyConstraints) return;
+          state.torchOn = !state.torchOn;
+          await track.applyConstraints({ advanced: [{ torch: state.torchOn }] });
+          $('btnFlash').classList.toggle('active', state.torchOn);
+        } catch (e) {
+          state.torchOn = false;
+          $('btnFlash').classList.remove('active');
+          showToast('Flash tidak didukung di kamera ini.');
         }
       }
 
@@ -1748,76 +1793,82 @@
           rate_outfit: 'Nilai outfit atau tata ruangan pada gambar (skor 1-100). Balas JSON: {"score":86,"vibe":"julukan gaya","analysis":"ulasan singkat","tips":["saran perbaikan 1","saran perbaikan 2","saran perbaikan 3"]}.'
         };
         return map[mode] || map.auto_foto;
-      }
+      async function getCandidateModels(apiKey, preferredModel) {
+        const candidates = [];
+        const addUnique = (m) => {
+          const clean = String(m || '').trim().replace(/^models\//, '');
+          if (clean && !candidates.includes(clean)) candidates.push(clean);
+        };
 
-      async function fetchWithBackoff(url, options, retries) {
-        let delay = 1000;
-        for (let i = 0; i <= retries; i++) {
-          const res = await fetch(url, options);
-          if (res.ok || (res.status !== 429 && res.status < 500) || i === retries) {
-            return res;
-          }
-          await new Promise((r) => setTimeout(r, delay));
-          delay *= 2;
-        }
-      }
+        if (preferredModel) addUnique(preferredModel);
+        PRIORITY_MODELS.forEach(addUnique);
 
-      async function extractApiError(res) {
-        let serverMsg = '';
         try {
-          const errJson = await res.json();
-          serverMsg = (errJson && errJson.error && errJson.error.message) ? errJson.error.message : '';
-        } catch (e) {}
-
-        let prefix = `HTTP ${res.status}`;
-        if (res.status === 400 || res.status === 401 || res.status === 403) {
-          prefix = `API Key tidak valid/dibatasi (HTTP ${res.status})`;
-        } else if (res.status === 404) {
-          prefix = `Model tidak ditemukan (HTTP 404)`;
-        } else if (res.status === 429) {
-          prefix = `Batas kuota tercapai (HTTP 429)`;
+          const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(listUrl);
+          if (res.ok) {
+            const data = await res.json();
+            const models = Array.isArray(data.models) ? data.models : [];
+            const excluded = ['embedding', 'tts', 'imagen', 'audio', 'veo', 'aqa', 'gemini-1.5', 'gemini-2.5-flash'];
+            models.forEach((m) => {
+              const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+              const name = String(m.name || '').replace(/^models\//, '');
+              const lower = name.toLowerCase();
+              if (!methods.includes('generateContent')) return;
+              if (!lower.includes('gemini')) return;
+              // Izinkan gemini-2.5-flash-lite tapi hindari gemini-2.5-flash yang deprecated
+              if (lower === 'gemini-2.5-flash') return;
+              if (excluded.some((ex) => ex !== 'gemini-2.5-flash' && lower.includes(ex))) return;
+              if (lower.includes('gemini-3') || lower.includes('gemini-4') || lower.includes('flash')) {
+                addUnique(name);
+              }
+            });
+          } else if (res.status === 400 || res.status === 401 || res.status === 403) {
+            const errMsg = await extractApiError(res);
+            const err = new Error(errMsg);
+            err.status = res.status;
+            throw err;
+          }
+        } catch (e) {
+          if (e && (e.status === 400 || e.status === 401 || e.status === 403)) throw e;
         }
-        return serverMsg ? `${prefix}: ${serverMsg}` : prefix;
+
+        return candidates;
       }
 
-      async function detectBestModel(apiKey) {
-        const listUrl = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(listUrl);
-        if (!res.ok) {
-          const msg = await extractApiError(res);
-          const err = new Error(msg);
+      async function findWorkingModel(apiKey, preferredModel, onProgress) {
+        const candidates = await getCandidateModels(apiKey, preferredModel);
+        let lastErr = new Error('Tidak ada model Gemini yang merespons.');
+
+        for (const model of candidates) {
+          if (onProgress) onProgress(model);
+          const pingUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(pingUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: 'hi' }] }],
+              generationConfig: { maxOutputTokens: 5 }
+            })
+          });
+
+          if (res.ok) {
+            return model;
+          }
+
+          const errMsg = await extractApiError(res);
+          const err = new Error(errMsg);
           err.status = res.status;
-          throw err;
-        }
-        const data = await res.json();
-        const models = Array.isArray(data.models) ? data.models : [];
 
-        const excluded = ['embedding', 'tts', 'imagen', 'audio', 'veo', 'aqa'];
-        const validNames = models
-          .filter((m) => {
-            const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
-            const nameLower = String(m.name || '').toLowerCase();
-            if (!methods.includes('generateContent')) return false;
-            if (!nameLower.includes('gemini')) return false;
-            return !excluded.some((ex) => nameLower.includes(ex));
-          })
-          .map((m) => String(m.name).replace(/^models\//, ''));
-
-        if (!validNames.length) {
-          throw new Error('Tidak ada model Gemini (generateContent) yang tersedia untuk API Key ini.');
+          // Jika API Key invalid / dibatasi, langsung berhenti
+          if (res.status === 400 || res.status === 401 || res.status === 403) {
+            throw err;
+          }
+          // Jika 404 (model deprecated/tidak ada), lanjut coba kandidat berikutnya
+          lastErr = err;
         }
 
-        const priority = [
-          'gemini-2.5-flash',
-          'gemini-2.5-flash-lite',
-          'gemini-2.0-flash',
-          'gemini-1.5-flash'
-        ];
-        for (const p of priority) {
-          if (validNames.includes(p)) return p;
-        }
-        const anyFlash = validNames.find((n) => n.toLowerCase().includes('flash'));
-        return anyFlash || validNames[0];
+        throw lastErr;
       }
 
       async function runAiAnalysis() {
@@ -1855,13 +1906,7 @@
         });
 
         try {
-          let model = customKey ? getActiveModel() : 'gemini-3-flash-preview';
-          if (customKey && !model) {
-            model = await detectBestModel(customKey);
-            setActiveModel(model);
-            updateApiUi();
-          }
-
+          let model = customKey ? (getActiveModel() || DEFAULT_MODEL) : 'gemini-3-flash-preview';
           let apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
           let res = await fetchWithBackoff(apiUrl, {
             method: 'POST',
@@ -1869,9 +1914,9 @@
             body: requestBody
           }, 2);
 
-          // Jika terjadi HTTP 404 dengan customKey, deteksi ulang model otomatis & coba lagi sekali
+          // Jika terjadi HTTP 404 dengan customKey, cari model aktif yang lolos ping & coba ulang sekali
           if (res.status === 404 && customKey) {
-            model = await detectBestModel(customKey);
+            model = await findWorkingModel(customKey, DEFAULT_MODEL);
             setActiveModel(model);
             updateApiUi();
             apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -2185,6 +2230,7 @@
       /* --- SAVE & TEST API KEY --- */
       async function saveAndTestKey() {
         const k = $('inputApiKey').value.trim();
+        const manualModel = ($('inputModelId').value || '').trim() || DEFAULT_MODEL;
         const fb = $('apiFeedback');
         fb.classList.remove('hidden');
         if (!k) {
@@ -2192,29 +2238,20 @@
           fb.style.color = 'var(--amber)';
           return;
         }
-        $('btnSaveKey').textContent = 'Mendeteksi model...';
+        $('btnSaveKey').textContent = 'Menguji koneksi...';
         $('btnSaveKey').disabled = true;
         try {
-          const bestModel = await detectBestModel(k);
-          $('btnSaveKey').textContent = 'Menguji ' + bestModel + '...';
-
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(bestModel)}:generateContent?key=${encodeURIComponent(k)}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: 'Halo' }] }], generationConfig: { maxOutputTokens: 10 } })
+          const workingModel = await findWorkingModel(k, manualModel, (m) => {
+            $('btnSaveKey').textContent = 'Coba ' + m + '...';
           });
 
-          if (!res.ok) {
-            const errMsg = await extractApiError(res);
-            throw new Error(errMsg);
-          }
-
           try { localStorage.setItem(KEY_STORAGE, k); } catch (e) {}
-          setActiveModel(bestModel);
+          setActiveModel(workingModel);
+          $('inputModelId').value = workingModel;
           updateApiUi();
-          fb.textContent = `Berhasil terhubung! Model aktif: ${bestModel}`;
+          fb.textContent = `Berhasil terhubung! Model aktif: ${workingModel}`;
           fb.style.color = 'var(--green)';
-          showToast(`API Key aktif (${bestModel})!`);
+          showToast(`API Key aktif (${workingModel})!`);
         } catch (err) {
           fb.textContent = 'Gagal: ' + (err.message || 'Tidak dapat terhubung ke server Gemini.');
           fb.style.color = 'var(--red)';
@@ -2228,6 +2265,7 @@
       function bindEvents() {
         $('btnStartCam').addEventListener('click', startCamera);
         $('btnBackLive').addEventListener('click', startCamera);
+        $('btnFlash').addEventListener('click', toggleFlash);
         $('btnOverlayUpload').addEventListener('click', () => $('fileInput').click());
         $('btnUpload').addEventListener('click', () => $('fileInput').click());
         $('fileInput').addEventListener('change', (e) => {
@@ -2252,6 +2290,7 @@
 
         $('btnApiSettings').addEventListener('click', () => {
           $('inputApiKey').value = getApiKey();
+          $('inputModelId').value = getActiveModel() || DEFAULT_MODEL;
           $('apiFeedback').classList.add('hidden');
           updateApiUi();
           $('apiModal').classList.remove('hidden');
@@ -2271,6 +2310,7 @@
           try { localStorage.removeItem(KEY_STORAGE); } catch (e) {}
           clearActiveModel();
           $('inputApiKey').value = '';
+          $('inputModelId').value = DEFAULT_MODEL;
           $('apiFeedback').classList.remove('hidden');
           $('apiFeedback').textContent = 'API Key & info model dihapus.';
           $('apiFeedback').style.color = 'var(--muted)';
