@@ -12,7 +12,6 @@
       --text: #f3f6fc;
       --muted: #9aa7bd;
       --accent: #f5b942;
-      --accent-2: #38bdf8;
       --ok: #22c55e;
       --err: #ef4444;
       --border: rgba(255, 255, 255, 0.12);
@@ -304,6 +303,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      white-space: pre-wrap;
     }
 
     .muted { color: var(--muted); font-size: 12px; }
@@ -318,23 +318,14 @@
       border-radius: 999px;
     }
 
-    .compare-wrap {
-      position: relative;
+    .capture-img {
       width: 100%;
+      max-height: 52vh;
+      object-fit: contain;
       border-radius: 12px;
-      overflow: hidden;
       border: 1px solid var(--border);
       background: #000;
     }
-    .compare-wrap img { display: block; width: 100%; max-height: 48vh; object-fit: contain; }
-    .compare-raw {
-      position: absolute;
-      inset: 0;
-      width: 50%;
-      overflow: hidden;
-      border-right: 2px solid var(--accent);
-    }
-    .compare-raw img { width: 200%; max-width: none; }
 
     .toast {
       position: fixed;
@@ -447,24 +438,14 @@
     </div>
   </div>
 
-  <!-- Modal Before / After & Download -->
+  <!-- Modal Hasil Foto & Download -->
   <div id="captureModal" class="modal">
     <div class="modal-card">
       <div class="row">
-        <strong>Pratinjau Before / After</strong>
+        <strong>Hasil Jepretan</strong>
         <button id="btnCloseCap" type="button" class="btn">✕</button>
       </div>
-      <div class="compare-wrap">
-        <img id="capAfterImg" alt="Edited" />
-        <div id="capRawWrap" class="compare-raw">
-          <img id="capBeforeImg" alt="Original" />
-        </div>
-      </div>
-      <div class="slider-row">
-        <span>Geser</span>
-        <input id="slCompare" type="range" min="0" max="100" value="50" />
-        <span id="valCompare">50%</span>
-      </div>
+      <img id="capAfterImg" class="capture-img" alt="Hasil foto" />
       <div class="row">
         <a id="btnDownload" class="btn primary" download="smartcam.jpg">Download JPG</a>
         <button id="btnSharePhoto" type="button" class="btn">Share</button>
@@ -479,11 +460,11 @@
         <strong>Pengaturan Gemini API</strong>
         <button id="btnCloseApi" type="button" class="btn">✕</button>
       </div>
-      <p class="muted">Masukkan API Key Gemini (AIza...) untuk analisis foto AI. Preset & Before/After tetap jalan tanpa key.</p>
+      <p class="muted">Masukkan API Key Gemini (AIza...) untuk analisis foto AI. Preset & kamera tetap jalan tanpa key.</p>
       <input id="apiKeyInput" type="password" placeholder="AIza..." />
       <input id="apiModelInput" type="text" placeholder="gemini-3.5-flash-lite" />
       <div class="row">
-        <button id="btnSaveApi" type="button" class="btn primary">Simpan & Tes</button>
+        <button id="btnSaveApi" type="button" class="btn primary">Simpan</button>
         <button id="btnClearApi" type="button" class="btn">Hapus</button>
       </div>
       <div id="apiMsg" class="muted"></div>
@@ -501,14 +482,33 @@
       const STORAGE_PRESETS = "smartcam_presets_v2";
 
       const MODES = [
-        { id: "auto_foto", label: "Auto Foto" },
-        { id: "cek_produk", label: "Cek Produk" },
-        { id: "struk_split", label: "Struk & Split" },
-        { id: "translate", label: "Translate" },
-        { id: "catatan_rapi", label: "Catatan" }
+        {
+          id: "auto_foto",
+          label: "Auto Foto",
+          prompt: "Analisis foto ini secara singkat dalam bahasa Indonesia: subjek utama, kondisi cahaya, dan saran pengaturan kamera."
+        },
+        {
+          id: "cek_produk",
+          label: "Cek Produk",
+          prompt: "Identifikasi produk pada gambar. Baris pertama WAJIB nama/kata kunci produk singkat untuk dicari di marketplace (tanpa tanda kutip). Baris berikutnya: kategori, perkiraan fungsi, dan tips cek keaslian."
+        },
+        {
+          id: "struk_split",
+          label: "Struk & Split",
+          prompt: "Ekstrak item dan harga dari struk pada gambar. Hitung subtotal, pajak/layanan jika ada, total akhir, dan contoh pembagian rata jika dibagi 2 dan 3 orang."
+        },
+        {
+          id: "translate",
+          label: "Translate",
+          prompt: "JANGAN mendeskripsikan atau menjelaskan gambar. Fokus HANYA pada teks yang terlihat di gambar: 1) Salin teks asli (OCR), 2) Terjemahkan ke Bahasa Indonesia yang natural dan akurat. Jika tidak ada teks, tulis 'Tidak ada teks terdeteksi.'"
+        },
+        {
+          id: "catatan_rapi",
+          label: "Catatan",
+          prompt: "Ubah teks atau papan tulis pada gambar menjadi catatan terstruktur (judul singkat, poin-poin utama, dan tindakan lanjutan) dalam bahasa Indonesia."
+        }
       ];
 
-      // Preset populer dari referensi forum & grading foto (Portra, Velvia, CineStill, Moody, Crisp)
       const PRESETS = [
         { id: "auto_live", name: "Auto (Meter)", b: 1.0, c: 1.06, s: 1.08, w: 0, iso: 100, shutter: "1/250s" },
         { id: "portra_400", name: "Portra 400", b: 1.05, c: 0.96, s: 0.95, w: 12, iso: 400, shutter: "1/200s" },
@@ -535,9 +535,7 @@
         meter: { luma: 128, kelvin: 5200, clipPct: 0, shadowPct: 0 },
         history: [],
         customPresets: [],
-        lastBeforeUrl: "",
-        lastAfterUrl: "",
-        uploadedDataUrl: ""
+        lastAfterUrl: ""
       };
 
       function toast(msg) {
@@ -680,9 +678,7 @@
             audio: false
           });
           $("video").srcObject = stream;
-        } catch (_) {
-          // Aman di Preview tanpa kamera fisik
-        }
+        } catch (_) {}
       }
 
       function startMeterLoop() {
@@ -755,17 +751,15 @@
 
       function renderCapturedCanvas() {
         const out = document.createElement("canvas");
-        const raw = document.createElement("canvas");
         const ratio = RATIOS[state.ratioIdx];
         let w = 1080, h = 1080;
         if (ratio === "full") { w = 1080; h = 1350; }
         else if (ratio === "4:3") { w = 1200; h = 900; }
         else if (ratio === "16:9") { w = 1280; h = 720; }
 
-        out.width = raw.width = w;
-        out.height = raw.height = h;
+        out.width = w;
+        out.height = h;
         const octx = out.getContext("2d");
-        const rctx = raw.getContext("2d");
 
         const stage = $("photoStage");
         const vid = $("video");
@@ -780,12 +774,9 @@
           const sx = (sw - cw) / 2;
           const sy = (sh - ch) / 2;
 
-          rctx.drawImage(src, sx, sy, cw, ch, 0, 0, w, h);
           octx.filter = getFilterCss();
           octx.drawImage(src, sx, sy, cw, ch, 0, 0, w, h);
         } else {
-          rctx.fillStyle = "#182030";
-          rctx.fillRect(0, 0, w, h);
           octx.filter = getFilterCss();
           octx.fillStyle = "#182030";
           octx.fillRect(0, 0, w, h);
@@ -794,15 +785,9 @@
           octx.fillText("Preview Frame (" + ratio.toUpperCase() + ")", 60, h / 2);
         }
 
-        state.lastBeforeUrl = raw.toDataURL("image/jpeg", 0.9);
         state.lastAfterUrl = out.toDataURL("image/jpeg", 0.92);
-
-        $("capBeforeImg").src = state.lastBeforeUrl;
         $("capAfterImg").src = state.lastAfterUrl;
         $("btnDownload").href = state.lastAfterUrl;
-        $("slCompare").value = 50;
-        $("capRawWrap").style.width = "50%";
-        $("valCompare").textContent = "50%";
         $("captureModal").classList.add("open");
 
         runOptionalAi(state.lastAfterUrl);
@@ -814,7 +799,7 @@
         const modeObj = MODES.find((m) => m.id === state.mode) || MODES[0];
 
         if (!key) {
-          pushHistory(state.mode, modeObj.label, "Preset " + state.presetId + " • Tanpa API Key", []);
+          pushHistory(state.mode, modeObj.label, "Preset " + state.presetId + " • Tanpa API Key");
           return;
         }
 
@@ -828,7 +813,7 @@
               body: JSON.stringify({
                 contents: [{
                   parts: [
-                    { text: `Mode: ${modeObj.label}. Beri ringkasan singkat bahasa Indonesia dan kata kunci produk jika ada.` },
+                    { text: modeObj.prompt },
                     { inlineData: { mimeType: "image/jpeg", data: base64 } }
                   ]
                 }]
@@ -837,21 +822,20 @@
           );
           const json = await res.json();
           const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || json?.error?.message || "Tidak ada respon";
-          const kw = state.mode === "cek_produk" ? text.split("\n")[0].slice(0, 50) : "";
-          pushHistory(state.mode, modeObj.label, text, kw ? [kw] : []);
+          const kw = state.mode === "cek_produk" ? text.split("\n")[0].replace(/[*#`-]/g, "").trim().slice(0, 60) : "";
+          pushHistory(state.mode, modeObj.label, text);
           openResultSheet(modeObj.label, text, kw);
         } catch (err) {
           toast("AI error: " + err.message);
         }
       }
 
-      function pushHistory(mode, label, summary, keywords) {
+      function pushHistory(mode, label, summary) {
         state.history.unshift({
           id: Date.now(),
           mode,
           label,
           summary,
-          keywords,
           time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
         });
         state.history = state.history.slice(0, 30);
@@ -1022,11 +1006,6 @@
         bindSlider("slWarm", "w");
         bindSlider("slZoom", "z");
 
-        $("slCompare").oninput = (e) => {
-          const v = e.target.value;
-          $("capRawWrap").style.width = v + "%";
-          $("valCompare").textContent = v + "%";
-        };
         $("btnCloseCap").onclick = () => $("captureModal").classList.remove("open");
         $("btnSharePhoto").onclick = async () => {
           if (navigator.share && state.lastAfterUrl) {
