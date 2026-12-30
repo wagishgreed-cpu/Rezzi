@@ -317,6 +317,34 @@
       padding: 6px 10px;
       border-radius: 999px;
     }
+    .mode-desc {
+      background: rgba(245, 185, 66, 0.08);
+      border: 1px dashed rgba(245, 185, 66, 0.45);
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .split-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+    }
+    .split-box input {
+      width: 130px;
+      background: #0b0f17;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
 
     .capture-img {
       width: 100%;
@@ -394,6 +422,7 @@
 
     <footer class="controls-wrap">
       <div id="modeStrip" class="strip"></div>
+      <div id="modeInfo" class="mode-desc"></div>
       <div id="presetStrip" class="strip"></div>
       <div class="shutter-row">
         <button id="btnUpload" type="button" class="btn">📁 Upload</button>
@@ -485,26 +514,31 @@
         {
           id: "auto_foto",
           label: "Auto Foto",
+          desc: "Analisis cepat subjek, cahaya, dan saran framing/preset untuk foto yang baru dijepret.",
           prompt: "Analisis foto ini secara singkat dalam bahasa Indonesia: subjek utama, kondisi cahaya, dan saran pengaturan kamera."
         },
         {
           id: "cek_produk",
           label: "Cek Produk",
+          desc: "Deteksi nama/tipe produk lalu buka pencarian langsung ke Shopee, Tokopedia, TikTok Shop & Google Shopping.",
           prompt: "Identifikasi produk pada gambar. Baris pertama WAJIB nama/kata kunci produk singkat untuk dicari di marketplace (tanpa tanda kutip). Baris berikutnya: kategori, perkiraan fungsi, dan tips cek keaslian."
         },
         {
           id: "struk_split",
           label: "Struk & Split",
-          prompt: "Ekstrak item dan harga dari struk pada gambar. Hitung subtotal, pajak/layanan jika ada, total akhir, dan contoh pembagian rata jika dibagi 2 dan 3 orang."
+          desc: "Baca item & total struk lalu hitung patungan (split bill) per orang secara otomatis.",
+          prompt: "Ekstrak item dan harga dari struk pada gambar. Tulis 'TOTAL: <angka>' di baris terpisah jika ada, lalu hitung subtotal, pajak/layanan, dan contoh patungan 2–4 orang."
         },
         {
           id: "translate",
           label: "Translate",
+          desc: "OCR teks pada gambar & terjemahkan ke Bahasa Indonesia (bukan deskripsi gambar), plus tombol Salin & Baca.",
           prompt: "JANGAN mendeskripsikan atau menjelaskan gambar. Fokus HANYA pada teks yang terlihat di gambar: 1) Salin teks asli (OCR), 2) Terjemahkan ke Bahasa Indonesia yang natural dan akurat. Jika tidak ada teks, tulis 'Tidak ada teks terdeteksi.'"
         },
         {
           id: "catatan_rapi",
           label: "Catatan",
+          desc: "Rapikan tulisan tangan, papan tulis, atau dokumen menjadi poin ringkas & daftar tugas.",
           prompt: "Ubah teks atau papan tulis pada gambar menjadi catatan terstruktur (judul singkat, poin-poin utama, dan tindakan lanjutan) dalam bahasa Indonesia."
         }
       ];
@@ -609,6 +643,8 @@
           btn.onclick = () => { state.mode = m.id; renderStrips(); };
           modeStrip.appendChild(btn);
         });
+        const activeMode = MODES.find((m) => m.id === state.mode) || MODES[0];
+        $("modeInfo").innerHTML = `<strong>${activeMode.label}:</strong> ${activeMode.desc}`;
 
         const presetStrip = $("presetStrip");
         presetStrip.innerHTML = "";
@@ -799,7 +835,11 @@
         const modeObj = MODES.find((m) => m.id === state.mode) || MODES[0];
 
         if (!key) {
-          pushHistory(state.mode, modeObj.label, "Preset " + state.presetId + " • Tanpa API Key");
+          const fallbackText = buildLocalFallback(modeObj, dataUrl);
+          const kw = state.mode === "cek_produk" ? "produk kamera" : "";
+          pushHistory(state.mode, modeObj.label, fallbackText);
+          openResultSheet(modeObj.label + " (Mode Lokal)", fallbackText, { keyword: kw, mode: state.mode });
+          toast("API Key belum diisi — menampilkan panel mode lokal");
           return;
         }
 
@@ -821,28 +861,58 @@
             }
           );
           const json = await res.json();
-          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || json?.error?.message || "Tidak ada respon";
-          const kw = state.mode === "cek_produk" ? text.split("\n")[0].replace(/[*#`-]/g, "").trim().slice(0, 60) : "";
+          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || json?.error?.message || buildLocalFallback(modeObj, dataUrl);
+          const kw = state.mode === "cek_produk" ? extractProductKeyword(text) : "";
           pushHistory(state.mode, modeObj.label, text);
-          openResultSheet(modeObj.label, text, kw);
+          openResultSheet(modeObj.label, text, { keyword: kw, mode: state.mode });
         } catch (err) {
+          const fallbackText = buildLocalFallback(modeObj, dataUrl) + "\n\n(Error API: " + err.message + ")";
+          pushHistory(state.mode, modeObj.label, fallbackText);
+          openResultSheet(modeObj.label + " (Fallback)", fallbackText, { keyword: state.mode === "cek_produk" ? "produk" : "", mode: state.mode });
           toast("AI error: " + err.message);
         }
       }
 
-      function pushHistory(mode, label, summary) {
-        state.history.unshift({
-          id: Date.now(),
-          mode,
-          label,
-          summary,
-          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
-        });
-        state.history = state.history.slice(0, 30);
-        localStorage.setItem(STORAGE_HIST, JSON.stringify(state.history));
+      function extractProductKeyword(text) {
+        const firstLine = (text || "").split("\n")[0] || "";
+        return firstLine.replace(/[*#`"-]/g, "").replace(/^(nama produk|produk|keyword)\s*:\s*/i, "").trim().slice(0, 70);
       }
 
-      function openResultSheet(title, text, keyword) {
+      function buildLocalFallback(modeObj) {
+        const m = state.meter;
+        if (modeObj.id === "cek_produk") {
+          return "Isi Gemini API Key di tombol ⚙️ API untuk deteksi nama produk otomatis.\nSementara itu, kamu bisa ubah kata kunci pencarian marketplace di bawah ini.";
+        }
+        if (modeObj.id === "struk_split") {
+          return "Isi Gemini API Key di tombol ⚙️ API untuk OCR struk otomatis.\nGunakan kalkulator Split Bill di bawah untuk menghitung patungan manual.";
+        }
+        if (modeObj.id === "translate") {
+          return "Isi Gemini API Key di tombol ⚙️ API untuk OCR & terjemahan teks dari gambar.";
+        }
+        if (modeObj.id === "catatan_rapi") {
+          return "Isi Gemini API Key di tombol ⚙️ API untuk merapikan catatan/papan tulis dari foto.";
+        }
+        return `Meter cahaya: LUMA ${m.luma}, WB ${m.kelvin}K, Clip ${m.clipPct.toFixed(1)}%. Preset aktif: ${state.presetId}.`;
+      }
+
+      function pushHistory(mode, label, summary) {
+        const entry = {
+          id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+          mode,
+          label,
+          summary: String(summary || "").slice(0, 600),
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        };
+        state.history.unshift(entry);
+        state.history = state.history.slice(0, 30);
+        try {
+          localStorage.setItem(STORAGE_HIST, JSON.stringify(state.history));
+        } catch (_) {}
+      }
+
+      function openResultSheet(title, text, opts = {}) {
+        const keyword = opts.keyword || "";
+        const mode = opts.mode || state.mode;
         $("sheetTitle").textContent = title;
         const body = $("sheetBody");
         body.innerHTML = "";
@@ -852,17 +922,86 @@
         card.textContent = text;
         body.appendChild(card);
 
-        if (keyword) {
-          const q = encodeURIComponent(keyword);
+        const actionRow = document.createElement("div");
+        actionRow.className = "row";
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn";
+        copyBtn.textContent = "📋 Salin Hasil";
+        copyBtn.onclick = () => {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); toast("Hasil disalin"); } catch (_) {}
+          ta.remove();
+        };
+        actionRow.appendChild(copyBtn);
+
+        if (mode === "translate" && "speechSynthesis" in window) {
+          const ttsBtn = document.createElement("button");
+          ttsBtn.type = "button";
+          ttsBtn.className = "btn";
+          ttsBtn.textContent = "🔊 Baca Terjemahan";
+          ttsBtn.onclick = () => {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text.slice(0, 500));
+            u.lang = "id-ID";
+            window.speechSynthesis.speak(u);
+          };
+          actionRow.appendChild(ttsBtn);
+        }
+        body.appendChild(actionRow);
+
+        if (mode === "cek_produk") {
+          const kwWrap = document.createElement("div");
+          kwWrap.className = "split-box";
+          const kwInput = document.createElement("input");
+          kwInput.type = "text";
+          kwInput.style.flex = "1";
+          kwInput.value = keyword;
+          kwInput.placeholder = "Ketik nama produk untuk dicari...";
           const links = document.createElement("div");
           links.className = "links";
-          links.innerHTML = `
-            <a class="link-chip" target="_blank" rel="noopener" href="https://shopee.co.id/search?keyword=${q}">Shopee</a>
-            <a class="link-chip" target="_blank" rel="noopener" href="https://www.tokopedia.com/search?st=product&q=${q}">Tokopedia</a>
-            <a class="link-chip" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q=${q}">Google Shopping</a>
-          `;
-          body.appendChild(links);
+
+          const refreshLinks = () => {
+            const q = encodeURIComponent((kwInput.value || "produk").trim());
+            links.innerHTML = `
+              <a class="link-chip" target="_blank" rel="noopener" href="https://shopee.co.id/search?keyword=${q}">Shopee</a>
+              <a class="link-chip" target="_blank" rel="noopener" href="https://www.tokopedia.com/search?st=product&q=${q}">Tokopedia</a>
+              <a class="link-chip" target="_blank" rel="noopener" href="https://www.tiktok.com/search?q=${q}">TikTok Shop</a>
+              <a class="link-chip" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q=${q}">Google Shopping</a>
+            `;
+          };
+          kwInput.oninput = refreshLinks;
+          refreshLinks();
+          kwWrap.append(kwInput, links);
+          body.appendChild(kwWrap);
         }
+
+        if (mode === "struk_split") {
+          const match = text.match(/(?:total|grand total|bayar)[^0-9]*([0-9.,]+)/i);
+          const defaultTotal = match ? parseFloat(match[1].replace(/\./g, "").replace(",", ".")) || 0 : 0;
+          const splitWrap = document.createElement("div");
+          splitWrap.className = "split-box";
+          splitWrap.innerHTML = `
+            <span>Total (Rp):</span>
+            <input id="splitTotal" type="number" min="0" step="500" value="${defaultTotal}" />
+            <span>Orang:</span>
+            <input id="splitPeople" type="number" min="1" max="50" value="2" style="width:72px" />
+            <strong id="splitOut">Rp 0 / orang</strong>
+          `;
+          const recalc = () => {
+            const tot = parseFloat($("splitTotal").value) || 0;
+            const ppl = Math.max(1, parseInt($("splitPeople").value, 10) || 1);
+            $("splitOut").textContent = "Rp " + Math.round(tot / ppl).toLocaleString("id-ID") + " / orang";
+          };
+          body.appendChild(splitWrap);
+          $("splitTotal").oninput = recalc;
+          $("splitPeople").oninput = recalc;
+          recalc();
+        }
+
         $("resultSheet").classList.add("open");
       }
 
