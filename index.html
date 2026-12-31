@@ -161,6 +161,7 @@
 
     .ratio-frame.r-4x3 { aspect-ratio: 4 / 3; width: auto; height: auto; max-width: 100%; max-height: 100%; }
     .ratio-frame.r-16x9 { aspect-ratio: 16 / 9; width: auto; height: auto; max-width: 100%; max-height: 100%; }
+    .ratio-frame.r-9x16 { aspect-ratio: 9 / 16; width: auto; height: auto; max-width: 100%; max-height: 100%; }
     .ratio-frame.r-1x1 { aspect-ratio: 1 / 1; width: auto; height: auto; max-width: 100%; max-height: 100%; }
 
     video, #photoStage {
@@ -394,6 +395,7 @@
         <button id="btnZoom" type="button" class="pill">1.0x</button>
         <button id="btnTimer" type="button" class="pill">Timer: OFF</button>
         <button id="btnLock" type="button" class="pill">AE/AF</button>
+        <button id="btnAutoSave" type="button" class="pill">Auto Save: OFF</button>
         <button id="btnHistory" type="button" class="icon-btn">🕒 Riwayat</button>
         <button id="btnSettings" type="button" class="icon-btn">⚙️ API</button>
       </div>
@@ -553,7 +555,7 @@
         { id: "crisp_bw", name: "Ilford B&W", b: 1.04, c: 1.28, s: 0, w: 0, iso: 400, shutter: "1/500s" }
       ];
 
-      const RATIOS = ["full", "4:3", "16:9", "1:1"];
+      const RATIOS = ["full", "4:3", "16:9", "9:16", "1:1"];
       const ZOOMS = [1, 1.5, 2, 3];
       const TIMERS = [0, 3, 5, 10];
 
@@ -564,12 +566,14 @@
         zoomIdx: 0,
         timerIdx: 0,
         aeLocked: false,
+        autoSave: false,
         historyFilter: "all",
         grade: { b: 1, c: 1.06, s: 1.08, w: 0, z: 1 },
         meter: { luma: 128, kelvin: 5200, clipPct: 0, shadowPct: 0 },
         history: [],
         customPresets: [],
-        lastAfterUrl: ""
+        lastAfterUrl: "",
+        lastAutoSaveAt: 0
       };
 
       function toast(msg) {
@@ -713,228 +717,154 @@
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: "environment" } },
+            video: {
+              facingMode: { ideal: "environment" },
+              width: { ideal: 3840 },
+              height: { ideal: 2160 }
+            },
             audio: false
           });
           $("video").srcObject = stream;
-        } catch (_) {}
+        } catch (_) {
+          try {
+            const fallbackStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+              audio: false
+            });
+            $("video").srcObject = fallbackStream;
+          } catch (_) {}
+        }
       }
-
-      function startMeterLoop() {
-        const sampleCanvas = document.createElement("canvas");
-        sampleCanvas.width = 64;
-        sampleCanvas.height = 48;
-        const sctx = sampleCanvas.getContext("2d");
-        const hctx = $("histCanvas").getContext("2d");
-
-        setInterval(() => {
-          if (state.aeLocked) return;
-          const vid = $("video");
-          const stage = $("photoStage");
-          let hasSource = false;
-
-          if (stage.classList.contains("active") && stage.complete && stage.naturalWidth) {
-            sctx.drawImage(stage, 0, 0, 64, 48);
-            hasSource = true;
-          } else if (vid.readyState >= 2) {
-            sctx.drawImage(vid, 0, 0, 64, 48);
-            hasSource = true;
-          }
-          if (!hasSource) return;
-
-          const data = sctx.getImageData(0, 0, 64, 48).data;
-          const bins = new Array(32).fill(0);
-          let sumL = 0, sumR = 0, sumB = 0, clip = 0, shadow = 0, count = 0;
-
-          for (let i = 0; i < data.length; i += 4) {
-            const r = data[i], g = data[i + 1], b = data[i + 2];
-            const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-            sumL += l; sumR += r; sumB += b;
-            if (l > 242) clip++;
-            if (l < 18) shadow++;
-            bins[Math.min(31, Math.floor((l / 256) * 32))]++;
-            count++;
-          }
-
-          const luma = Math.round(sumL / count);
-          const ratio = (sumR + 1) / (sumB + 1);
-          const kelvin = Math.round(clamp(5200 + (ratio - 1) * 1800, 2800, 7500));
-          state.meter = {
-            luma,
-            kelvin,
-            clipPct: (clip / count) * 100,
-            shadowPct: (shadow / count) * 100
-          };
-
-          const maxBin = Math.max(1, ...bins);
-          hctx.clearRect(0, 0, 120, 22);
-          bins.forEach((v, idx) => {
-            const h = (v / maxBin) * 20;
-            hctx.fillStyle = idx > 28 ? "#ef4444" : "#f5b942";
-            hctx.fillRect(idx * 3.75, 22 - h, 2.8, h);
-          });
-
-          const flag = state.meter.clipPct > 5 ? "CLIP!" : luma < 65 ? "DARK" : "OK";
-          $("meterTags").innerHTML = `<span>LUMA ${luma}</span><span>WB ${kelvin}K</span><span>${flag}</span>`;
-          applyVisuals();
-        }, 500);
-      }
-
-      function initHorizon() {
-        window.addEventListener("deviceorientation", (e) => {
-          if (typeof e.gamma !== "number") return;
-          const tilt = clamp(e.gamma, -25, 25);
-          $("horizonLine").style.transform = `translateY(-50%) rotate(${-tilt}deg)`;
-        });
-      }
-
       function renderCapturedCanvas() {
         const out = document.createElement("canvas");
         const ratio = RATIOS[state.ratioIdx];
-        let w = 1080, h = 1080;
-        if (ratio === "full") { w = 1080; h = 1350; }
-        else if (ratio === "4:3") { w = 1200; h = 900; }
-        else if (ratio === "16:9") { w = 1280; h = 720; }
+        const stage = $("photoStage");
+        const vid = $("video");
+        const src = stage.classList.contains("active") && stage.complete ? stage : vid;
+        const sw = (src && (src.videoWidth || src.naturalWidth)) || 1920;
+        const sh = (src && (src.videoHeight || src.naturalHeight)) || 1080;
+
+        // Target HD / Full-res output agar tidak mengecil & pecah
+        let w = 1440, h = 1440;
+        if (ratio === "full") {
+          const maxDim = Math.max(sw, sh, 1920);
+          const scale = Math.min(2560 / Math.max(sw, sh), 1.5);
+          w = Math.round(clamp(sw * scale, 1080, 2560));
+          h = Math.round(clamp(sh * scale, 1080, 2560));
+        } else if (ratio === "4:3") { w = 2048; h = 1536; }
+        else if (ratio === "16:9") { w = 2560; h = 1440; }
+        else if (ratio === "9:16") { w = 1440; h = 2560; }
+        else if (ratio === "1:1") { w = 2048; h = 2048; }
 
         out.width = w;
         out.height = h;
         const octx = out.getContext("2d");
 
-        const stage = $("photoStage");
-        const vid = $("video");
-        const src = stage.classList.contains("active") && stage.complete ? stage : vid;
-
         if (src && (src.videoWidth || src.naturalWidth)) {
-          const sw = src.videoWidth || src.naturalWidth;
-          const sh = src.videoHeight || src.naturalHeight;
           const zoom = state.grade.z;
-          const cw = sw / zoom;
-          const ch = sh / zoom;
-          const sx = (sw - cw) / 2;
-          const sy = (sh - ch) / 2;
+          const targetAspect = w / h;
+          const srcAspect = sw / sh;
+          let cropW = sw, cropH = sh;
+          if (srcAspect > targetAspect) {
+            cropW = sh * targetAspect;
+          } else {
+            cropH = sw / targetAspect;
+          }
+          cropW /= zoom;
+          cropH /= zoom;
+          const sx = (sw - cropW) / 2;
+          const sy = (sh - cropH) / 2;
 
+          octx.imageSmoothingEnabled = true;
+          octx.imageSmoothingQuality = "high";
           octx.filter = getFilterCss();
-          octx.drawImage(src, sx, sy, cw, ch, 0, 0, w, h);
+          octx.drawImage(src, sx, sy, cropW, cropH, 0, 0, w, h);
         } else {
           octx.filter = getFilterCss();
           octx.fillStyle = "#182030";
           octx.fillRect(0, 0, w, h);
           octx.fillStyle = "#f5b942";
-          octx.font = "bold 36px sans-serif";
-          octx.fillText("Preview Frame (" + ratio.toUpperCase() + ")", 60, h / 2);
+          octx.font = "bold 48px sans-serif";
+          octx.fillText("Preview Frame (" + ratio.toUpperCase() + ")", 80, h / 2);
         }
 
-        state.lastAfterUrl = out.toDataURL("image/jpeg", 0.92);
+        // Kualitas 0.98 agar detail tetap tajam dan ukuran file lebih proporsional (bukan ~256 KB)
+        state.lastAfterUrl = out.toDataURL("image/jpeg", 0.98);
         $("capAfterImg").src = state.lastAfterUrl;
         $("btnDownload").href = state.lastAfterUrl;
-        $("btnDownload").download = `smartcam-${Date.now()}.jpg`;
+        $("btnDownload").download = `smartcam-${ratio.replace(":", "x")}-${w}x${h}-${Date.now()}.jpg`;
         $("captureModal").classList.add("open");
+
+        if (state.autoSave && Date.now() - state.lastAutoSaveAt > 1200) {
+          state.lastAutoSaveAt = Date.now();
+          downloadCapturedPhoto();
+        }
 
         runOptionalAi(state.lastAfterUrl);
       }
 
-      async function fetchGeminiWithRetry(model, payload, apiKey) {
-        const delays = [1000, 2000, 4000];
-        let lastErr = null;
-        for (let attempt = 0; attempt <= delays.length; attempt++) {
+      async function fetchGeminiWithRetry(model, body, apiKey, retries = 2) {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        let lastErr = new Error("Permintaan AI gagal");
+        for (let attempt = 0; attempt <= retries; attempt++) {
           try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
             const res = await fetch(url, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload)
+              body: JSON.stringify(body)
             });
-            const json = await res.json().catch(() => ({}));
+            const data = await res.json().catch(() => ({}));
             if (!res.ok) {
-              const apiMsg = json?.error?.message || `HTTP ${res.status}`;
-              if (res.status === 429 && attempt < delays.length) {
-                await new Promise((r) => setTimeout(r, delays[attempt]));
-                continue;
-              }
-              throw new Error(apiMsg);
+              const msg = (data && data.error && data.error.message) || `HTTP ${res.status}`;
+              throw new Error(msg);
             }
-            const text = json?.candidates?.[0]?.content?.parts
-              ?.map((p) => p.text || "")
-              .join("\n")
-              .trim();
+            const parts = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts;
+            const text = Array.isArray(parts) ? parts.map((p) => p.text || "").join("\n").trim() : "";
             if (!text) throw new Error("Respons AI kosong");
             return text;
           } catch (err) {
             lastErr = err;
-            if (attempt < delays.length && /429|network|fetch|timeout/i.test(String(err.message || err))) {
-              await new Promise((r) => setTimeout(r, delays[attempt]));
-              continue;
+            if (attempt < retries) {
+              await new Promise((r) => setTimeout(r, 450 * (attempt + 1)));
             }
-            break;
           }
         }
-        throw lastErr || new Error("Gagal menghubungi Gemini API");
-      }
-
-      function dataUrlToBlob(dataUrl) {
-        const parts = String(dataUrl || "").split(",");
-        if (parts.length < 2) return null;
-        const mimeMatch = parts[0].match(/data:(.*?);base64/);
-        const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
-        const bin = atob(parts[1]);
-        const arr = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        return new Blob([arr], { type: mime });
-      }
-
-      function downloadCapturedPhoto() {
-        if (!state.lastAfterUrl) {
-          toast("Belum ada foto untuk disimpan");
-          return;
-        }
-        try {
-          const blob = dataUrlToBlob(state.lastAfterUrl);
-          if (!blob) throw new Error("Blob kosong");
-          const fileName = `smartcam-${Date.now()}.jpg`;
-          if (typeof URL !== "undefined" && URL.createObjectURL) {
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
-            toast("Foto diunduh");
-            return;
-          }
-        } catch (_) {}
-        const win = window.open("", "_blank");
-        if (win) {
-          win.document.write(`<img src="${state.lastAfterUrl}" style="max-width:100%;height:auto;" />`);
-          toast("Tekan lama gambar untuk menyimpan");
-        } else {
-          toast("Izinkan pop-up / unduhan di browser");
-        }
+        throw lastErr;
       }
 
       async function runOptionalAi(dataUrl) {
-        const key = (localStorage.getItem(STORAGE_KEY) || "").trim();
-        const rawModel = (localStorage.getItem(STORAGE_MODEL) || "").trim();
-        const model = (!rawModel || rawModel === "gemini-3.5-flash-lite") ? "gemini-3-flash-preview" : rawModel;
         const modeObj = MODES.find((m) => m.id === state.mode) || MODES[0];
+        const key = (localStorage.getItem(STORAGE_KEY) || "").trim();
+        const model = (localStorage.getItem(STORAGE_MODEL) || "gemini-3-flash-preview").trim();
 
         if (!key) {
-          const fallbackText = buildLocalFallback(modeObj, dataUrl);
-          const kw = state.mode === "cek_produk" ? "produk kamera" : "";
+          const fallbackText = buildLocalFallback(modeObj);
           pushHistory(state.mode, modeObj.label, fallbackText);
-          openResultSheet(modeObj.label + " (Mode Lokal)", fallbackText, { keyword: kw, mode: state.mode });
-          toast("API Key belum diisi — menampilkan panel mode lokal");
+          openResultSheet(modeObj.label, fallbackText, { keyword: state.mode === "cek_produk" ? "produk" : "", mode: state.mode });
           return;
         }
 
         try {
           const base64 = dataUrl.split(",")[1];
+          // Kirim versi kompresi ringan ke Gemini agar upload cepat, sementara foto HD tetap tersimpan
+          const aiImg = new Image();
+          const aiBase64 = await new Promise((resolve) => {
+            aiImg.onload = () => {
+              const c = document.createElement("canvas");
+              const scale = Math.min(1, 1024 / Math.max(aiImg.naturalWidth, aiImg.naturalHeight));
+              c.width = Math.max(1, Math.round(aiImg.naturalWidth * scale));
+              c.height = Math.max(1, Math.round(aiImg.naturalHeight * scale));
+              c.getContext("2d").drawImage(aiImg, 0, 0, c.width, c.height);
+              resolve(c.toDataURL("image/jpeg", 0.8).split(",")[1]);
+            };
+            aiImg.onerror = () => resolve(base64);
+            aiImg.src = dataUrl;
+          });
           const text = await fetchGeminiWithRetry(model, {
             contents: [{
               parts: [
                 { text: modeObj.prompt },
-                { inlineData: { mimeType: "image/jpeg", data: base64 } }
+                { inlineData: { mimeType: "image/jpeg", data: aiBase64 } }
               ]
             }]
           }, key);
@@ -947,6 +877,98 @@
           openResultSheet(modeObj.label + " (Fallback)", fallbackText, { keyword: state.mode === "cek_produk" ? "produk" : "", mode: state.mode });
           toast("AI error: " + err.message);
         }
+      }
+
+      function downloadCapturedPhoto() {
+        const url = state.lastAfterUrl || ($("capAfterImg") && $("capAfterImg").src);
+        if (!url) return toast("Belum ada foto untuk diunduh");
+        try {
+          const parts = url.split(",");
+          const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+          const raw = atob(parts[1] || "");
+          const buf = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) buf[i] = raw.charCodeAt(i);
+          const blob = new Blob([buf], { type: mime });
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = ($("btnDownload") && $("btnDownload").download) || `smartcam-${Date.now()}.jpg`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 4000);
+          toast("Foto diunduh");
+        } catch (_) {
+          window.open(url, "_blank", "noopener");
+        }
+      }
+
+      function startMeterLoop() {
+        const canvas = $("histCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+        const work = document.createElement("canvas");
+        work.width = 64;
+        work.height = 36;
+        const wctx = work.getContext("2d");
+
+        setInterval(() => {
+          if (state.aeLocked) return;
+          const vid = $("video");
+          const stage = $("photoStage");
+          const src = stage.classList.contains("active") && stage.complete ? stage : vid;
+          if (!src || !(src.videoWidth || src.naturalWidth)) return;
+          try {
+            wctx.drawImage(src, 0, 0, work.width, work.height);
+            const data = wctx.getImageData(0, 0, work.width, work.height).data;
+            const bins = new Array(32).fill(0);
+            let lumaSum = 0, rSum = 0, bSum = 0, clip = 0, shadow = 0, count = 0;
+            for (let i = 0; i < data.length; i += 4) {
+              const r = data[i], g = data[i + 1], b = data[i + 2];
+              const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+              lumaSum += luma;
+              rSum += r;
+              bSum += b;
+              if (luma > 245) clip++;
+              if (luma < 18) shadow++;
+              const bin = Math.min(31, Math.floor((luma / 256) * 32));
+              bins[bin]++;
+              count++;
+            }
+            const lumaAvg = Math.round(lumaSum / Math.max(1, count));
+            const wbRatio = (bSum + 1) / (rSum + 1);
+            const kelvin = Math.round(clamp(5200 + (wbRatio - 1) * 1800, 3000, 7500));
+            state.meter = {
+              luma: lumaAvg,
+              kelvin,
+              clipPct: (clip / Math.max(1, count)) * 100,
+              shadowPct: (shadow / Math.max(1, count)) * 100
+            };
+            $("meterTags").innerHTML = `<span>LUMA ${lumaAvg}</span><span>WB ${kelvin}K</span><span>${state.meter.clipPct > 5 ? "CLIP!" : "AUTO READY"}</span>`;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const maxBin = Math.max(1, ...bins);
+            const barW = canvas.width / bins.length;
+            ctx.fillStyle = "#f5b942";
+            for (let i = 0; i < bins.length; i++) {
+              const h = (bins[i] / maxBin) * canvas.height;
+              ctx.fillRect(i * barW, canvas.height - h, Math.max(1, barW - 1), h);
+            }
+            if (state.presetId === "auto_live") {
+              computeAutoGrade();
+            }
+          } catch (_) {}
+        }, 650);
+      }
+
+      function initHorizon() {
+        const line = $("horizonLine");
+        if (!line || !window.DeviceOrientationEvent) return;
+        window.addEventListener("deviceorientation", (e) => {
+          if (typeof e.gamma !== "number") return;
+          const tilt = clamp(-e.gamma, -25, 25);
+          line.style.transform = `translateY(-50%) rotate(${tilt.toFixed(1)}deg)`;
+        }, { passive: true });
       }
 
       function extractProductKeyword(text) {
@@ -1176,6 +1198,13 @@
           state.aeLocked = !state.aeLocked;
           $("btnLock").classList.toggle("active", state.aeLocked);
           toast(state.aeLocked ? "AE/AF dikunci" : "AE/AF otomatis");
+        };
+
+        $("btnAutoSave").onclick = () => {
+          state.autoSave = !state.autoSave;
+          $("btnAutoSave").textContent = state.autoSave ? "Auto Save: ON" : "Auto Save: OFF";
+          $("btnAutoSave").classList.toggle("active", state.autoSave);
+          toast(state.autoSave ? "Auto Save aktif (unduh otomatis)" : "Auto Save mati");
         };
 
         $("btnShutter").onclick = triggerShutter;
