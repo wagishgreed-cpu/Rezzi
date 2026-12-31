@@ -589,7 +589,10 @@
           state.customPresets = [];
         }
         $("apiKeyInput").value = localStorage.getItem(STORAGE_KEY) || "";
-        $("apiModelInput").value = localStorage.getItem(STORAGE_MODEL) || "gemini-3.5-flash-lite";
+        const savedModel = (localStorage.getItem(STORAGE_MODEL) || "").trim();
+        $("apiModelInput").value = (!savedModel || savedModel === "gemini-3.5-flash-lite")
+          ? "gemini-3-flash-preview"
+          : savedModel;
         updateApiDot();
       }
 
@@ -824,14 +827,96 @@
         state.lastAfterUrl = out.toDataURL("image/jpeg", 0.92);
         $("capAfterImg").src = state.lastAfterUrl;
         $("btnDownload").href = state.lastAfterUrl;
+        $("btnDownload").download = `smartcam-${Date.now()}.jpg`;
         $("captureModal").classList.add("open");
 
         runOptionalAi(state.lastAfterUrl);
       }
 
+      async function fetchGeminiWithRetry(model, payload, apiKey) {
+        const delays = [1000, 2000, 4000];
+        let lastErr = null;
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            const json = await res.json().catch(() => ({}));
+            if (!res.ok) {
+              const apiMsg = json?.error?.message || `HTTP ${res.status}`;
+              if (res.status === 429 && attempt < delays.length) {
+                await new Promise((r) => setTimeout(r, delays[attempt]));
+                continue;
+              }
+              throw new Error(apiMsg);
+            }
+            const text = json?.candidates?.[0]?.content?.parts
+              ?.map((p) => p.text || "")
+              .join("\n")
+              .trim();
+            if (!text) throw new Error("Respons AI kosong");
+            return text;
+          } catch (err) {
+            lastErr = err;
+            if (attempt < delays.length && /429|network|fetch|timeout/i.test(String(err.message || err))) {
+              await new Promise((r) => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            break;
+          }
+        }
+        throw lastErr || new Error("Gagal menghubungi Gemini API");
+      }
+
+      function dataUrlToBlob(dataUrl) {
+        const parts = String(dataUrl || "").split(",");
+        if (parts.length < 2) return null;
+        const mimeMatch = parts[0].match(/data:(.*?);base64/);
+        const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+        const bin = atob(parts[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new Blob([arr], { type: mime });
+      }
+
+      function downloadCapturedPhoto() {
+        if (!state.lastAfterUrl) {
+          toast("Belum ada foto untuk disimpan");
+          return;
+        }
+        try {
+          const blob = dataUrlToBlob(state.lastAfterUrl);
+          if (!blob) throw new Error("Blob kosong");
+          const fileName = `smartcam-${Date.now()}.jpg`;
+          if (typeof URL !== "undefined" && URL.createObjectURL) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+            toast("Foto diunduh");
+            return;
+          }
+        } catch (_) {}
+        const win = window.open("", "_blank");
+        if (win) {
+          win.document.write(`<img src="${state.lastAfterUrl}" style="max-width:100%;height:auto;" />`);
+          toast("Tekan lama gambar untuk menyimpan");
+        } else {
+          toast("Izinkan pop-up / unduhan di browser");
+        }
+      }
+
       async function runOptionalAi(dataUrl) {
         const key = (localStorage.getItem(STORAGE_KEY) || "").trim();
-        const model = (localStorage.getItem(STORAGE_MODEL) || "gemini-3.5-flash-lite").trim();
+        const rawModel = (localStorage.getItem(STORAGE_MODEL) || "").trim();
+        const model = (!rawModel || rawModel === "gemini-3.5-flash-lite") ? "gemini-3-flash-preview" : rawModel;
         const modeObj = MODES.find((m) => m.id === state.mode) || MODES[0];
 
         if (!key) {
@@ -845,28 +930,19 @@
 
         try {
           const base64 = dataUrl.split(",")[1];
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{
-                  parts: [
-                    { text: modeObj.prompt },
-                    { inlineData: { mimeType: "image/jpeg", data: base64 } }
-                  ]
-                }]
-              })
-            }
-          );
-          const json = await res.json();
-          const text = json?.candidates?.[0]?.content?.parts?.[0]?.text || json?.error?.message || buildLocalFallback(modeObj, dataUrl);
+          const text = await fetchGeminiWithRetry(model, {
+            contents: [{
+              parts: [
+                { text: modeObj.prompt },
+                { inlineData: { mimeType: "image/jpeg", data: base64 } }
+              ]
+            }]
+          }, key);
           const kw = state.mode === "cek_produk" ? extractProductKeyword(text) : "";
           pushHistory(state.mode, modeObj.label, text);
           openResultSheet(modeObj.label, text, { keyword: kw, mode: state.mode });
         } catch (err) {
-          const fallbackText = buildLocalFallback(modeObj, dataUrl) + "\n\n(Error API: " + err.message + ")";
+          const fallbackText = buildLocalFallback(modeObj, dataUrl) + "\n\n(Error API [" + model + "]: " + err.message + ")";
           pushHistory(state.mode, modeObj.label, fallbackText);
           openResultSheet(modeObj.label + " (Fallback)", fallbackText, { keyword: state.mode === "cek_produk" ? "produk" : "", mode: state.mode });
           toast("AI error: " + err.message);
@@ -1146,6 +1222,10 @@
         bindSlider("slZoom", "z");
 
         $("btnCloseCap").onclick = () => $("captureModal").classList.remove("open");
+        $("btnDownload").onclick = (e) => {
+          e.preventDefault();
+          downloadCapturedPhoto();
+        };
         $("btnSharePhoto").onclick = async () => {
           if (navigator.share && state.lastAfterUrl) {
             try {
@@ -1165,7 +1245,7 @@
         $("btnCloseApi").onclick = () => $("apiModal").classList.remove("open");
         $("btnSaveApi").onclick = () => {
           localStorage.setItem(STORAGE_KEY, $("apiKeyInput").value.trim());
-          localStorage.setItem(STORAGE_MODEL, ($("apiModelInput").value || "gemini-3.5-flash-lite").trim());
+          localStorage.setItem(STORAGE_MODEL, ($("apiModelInput").value || "gemini-3-flash-preview").trim());
           updateApiDot();
           $("apiMsg").textContent = "Tersimpan di browser.";
           toast("API disimpan");
