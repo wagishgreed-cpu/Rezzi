@@ -251,7 +251,7 @@
       display: flex;
       align-items: center;
       justify-content: space-around;
-      gap: 12px;
+      gap: 10px;
       padding-top: 2px;
     }
 
@@ -305,6 +305,7 @@
       flex-direction: column;
       gap: 8px;
       white-space: pre-wrap;
+      line-height: 1.5;
     }
 
     .muted { color: var(--muted); font-size: 12px; }
@@ -329,21 +330,25 @@
     }
     .split-box {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 8px;
-      flex-wrap: wrap;
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 10px;
       font-size: 12px;
     }
+    .split-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .split-box input {
-      width: 130px;
       background: #0b0f17;
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 8px;
+      padding: 7px 9px;
       font-size: 12px;
     }
 
@@ -406,6 +411,7 @@
       <div id="meterTags" class="meter-tags">
         <span>LUMA --</span>
         <span>WB --K</span>
+        <span>CAM REAR</span>
         <span>AUTO READY</span>
       </div>
     </div>
@@ -428,6 +434,7 @@
       <div id="presetStrip" class="strip"></div>
       <div class="shutter-row">
         <button id="btnUpload" type="button" class="btn">📁 Upload</button>
+        <button id="btnFlipCam" type="button" class="btn">🔄 Belakang</button>
         <button id="btnShutter" type="button" class="shutter-btn" aria-label="Ambil Foto"></button>
         <button id="btnManual" type="button" class="btn">🎛️ Edit & Auto</button>
       </div>
@@ -493,7 +500,7 @@
       </div>
       <p class="muted">Masukkan API Key Gemini (AIza...) untuk analisis foto AI. Preset & kamera tetap jalan tanpa key.</p>
       <input id="apiKeyInput" type="password" placeholder="AIza..." />
-      <input id="apiModelInput" type="text" placeholder="gemini-3.5-flash-lite" />
+      <input id="apiModelInput" type="text" placeholder="gemini-3-flash-preview" />
       <div class="row">
         <button id="btnSaveApi" type="button" class="btn primary">Simpan</button>
         <button id="btnClearApi" type="button" class="btn">Hapus</button>
@@ -522,8 +529,19 @@
         {
           id: "cek_produk",
           label: "Cek Produk",
-          desc: "Deteksi nama/tipe produk lalu buka pencarian langsung ke Shopee, Tokopedia, TikTok Shop & Google Shopping.",
-          prompt: "Identifikasi produk pada gambar. Baris pertama WAJIB nama/kata kunci produk singkat untuk dicari di marketplace (tanpa tanda kutip). Baris berikutnya: kategori, perkiraan fungsi, dan tips cek keaslian."
+          desc: "Identifikasi mendetail (merek, seri/model, varian, material, kode/label, estimasi harga) + link marketplace.",
+          prompt: [
+            "Kamu adalah spesialis identifikasi produk rinci. Analisis gambar dengan teliti dan tulis format berikut:",
+            "Baris 1 (WAJIB, tanpa tanda kutip/label): <Merek + Nama Produk + Seri/Varian utama untuk query marketplace>",
+            "Merek & Seri: ...",
+            "Kategori & Sub-kategori: ...",
+            "Warna, Material & Bentuk: ...",
+            "Teks/Logo/Kode di Kemasan/Unit: ...",
+            "Fungsi & Kompatibilitas: ...",
+            "Estimasi Harga Pasar Indonesia (IDR): ...",
+            "Tanda Keaslian / Red Flag yang Perlu Dicek: ...",
+            "Kata Kunci Alternatif: <2-3 variasi query>"
+          ].join("\n")
         },
         {
           id: "struk_split",
@@ -562,6 +580,7 @@
       const state = {
         mode: "auto_foto",
         presetId: "auto_live",
+        facingMode: "environment",
         ratioIdx: 0,
         zoomIdx: 0,
         timerIdx: 0,
@@ -615,11 +634,15 @@
       function applyVisuals() {
         const filter = getFilterCss();
         const zoom = state.grade.z;
-        const transform = `scale(${zoom})`;
+        const isFront = state.facingMode === "user";
+        const videoTransform = `${isFront ? "scaleX(-1) " : ""}scale(${zoom})`;
+        const stageTransform = `scale(${zoom})`;
+
         $("video").style.filter = filter;
-        $("video").style.transform = transform;
+        $("video").style.transform = videoTransform;
         $("photoStage").style.filter = filter;
-        $("photoStage").style.transform = transform;
+        $("photoStage").style.transform = stageTransform;
+        $("btnFlipCam").textContent = isFront ? "🔄 Depan" : "🔄 Belakang";
 
         $("slBright").value = state.grade.b;
         $("slCont").value = state.grade.c;
@@ -713,41 +736,65 @@
         toast("Auto Grade diterapkan dari meter cahaya");
       }
 
-      async function initCamera() {
+      function stopCameraStream() {
+        const vid = $("video");
+        const stream = vid && vid.srcObject;
+        if (stream && typeof stream.getTracks === "function") {
+          stream.getTracks().forEach((t) => t.stop());
+        }
+        if (vid) vid.srcObject = null;
+      }
+
+      async function initCamera(preferredFacing) {
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        const facing = preferredFacing || state.facingMode;
+        stopCameraStream();
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
             video: {
-              facingMode: { ideal: "environment" },
+              facingMode: { ideal: facing },
               width: { ideal: 3840 },
               height: { ideal: 2160 }
             },
             audio: false
           });
           $("video").srcObject = stream;
+          state.facingMode = facing;
+          applyVisuals();
         } catch (_) {
           try {
             const fallbackStream = await navigator.mediaDevices.getUserMedia({
-              video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+              video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } },
               audio: false
             });
             $("video").srcObject = fallbackStream;
-          } catch (_) {}
+            state.facingMode = facing;
+            applyVisuals();
+          } catch (__) {
+            toast("Gagal membuka kamera " + (facing === "user" ? "depan" : "belakang"));
+          }
         }
       }
+
+      async function toggleCameraFacing() {
+        const nextFacing = state.facingMode === "environment" ? "user" : "environment";
+        $("photoStage").classList.remove("active");
+        await initCamera(nextFacing);
+        toast(state.facingMode === "user" ? "Kamera depan aktif" : "Kamera belakang aktif");
+      }
+
       function renderCapturedCanvas() {
         const out = document.createElement("canvas");
         const ratio = RATIOS[state.ratioIdx];
         const stage = $("photoStage");
         const vid = $("video");
-        const src = stage.classList.contains("active") && stage.complete ? stage : vid;
+        const isStageActive = stage.classList.contains("active") && stage.complete;
+        const src = isStageActive ? stage : vid;
         const sw = (src && (src.videoWidth || src.naturalWidth)) || 1920;
         const sh = (src && (src.videoHeight || src.naturalHeight)) || 1080;
 
-        // Target HD / Full-res output agar tidak mengecil & pecah
         let w = 1440, h = 1440;
         if (ratio === "full") {
-          const maxDim = Math.max(sw, sh, 1920);
           const scale = Math.min(2560 / Math.max(sw, sh), 1.5);
           w = Math.round(clamp(sw * scale, 1080, 2560));
           h = Math.round(clamp(sh * scale, 1080, 2560));
@@ -778,6 +825,10 @@
           octx.imageSmoothingEnabled = true;
           octx.imageSmoothingQuality = "high";
           octx.filter = getFilterCss();
+          if (!isStageActive && state.facingMode === "user") {
+            octx.translate(w, 0);
+            octx.scale(-1, 1);
+          }
           octx.drawImage(src, sx, sy, cropW, cropH, 0, 0, w, h);
         } else {
           octx.filter = getFilterCss();
@@ -788,7 +839,6 @@
           octx.fillText("Preview Frame (" + ratio.toUpperCase() + ")", 80, h / 2);
         }
 
-        // Kualitas 0.98 agar detail tetap tajam dan ukuran file lebih proporsional (bukan ~256 KB)
         state.lastAfterUrl = out.toDataURL("image/jpeg", 0.98);
         $("capAfterImg").src = state.lastAfterUrl;
         $("btnDownload").href = state.lastAfterUrl;
@@ -846,16 +896,15 @@
 
         try {
           const base64 = dataUrl.split(",")[1];
-          // Kirim versi kompresi ringan ke Gemini agar upload cepat, sementara foto HD tetap tersimpan
           const aiImg = new Image();
           const aiBase64 = await new Promise((resolve) => {
             aiImg.onload = () => {
               const c = document.createElement("canvas");
-              const scale = Math.min(1, 1024 / Math.max(aiImg.naturalWidth, aiImg.naturalHeight));
+              const scale = Math.min(1, 1280 / Math.max(aiImg.naturalWidth, aiImg.naturalHeight));
               c.width = Math.max(1, Math.round(aiImg.naturalWidth * scale));
               c.height = Math.max(1, Math.round(aiImg.naturalHeight * scale));
               c.getContext("2d").drawImage(aiImg, 0, 0, c.width, c.height);
-              resolve(c.toDataURL("image/jpeg", 0.8).split(",")[1]);
+              resolve(c.toDataURL("image/jpeg", 0.88).split(",")[1]);
             };
             aiImg.onerror = () => resolve(base64);
             aiImg.src = dataUrl;
@@ -944,7 +993,8 @@
               clipPct: (clip / Math.max(1, count)) * 100,
               shadowPct: (shadow / Math.max(1, count)) * 100
             };
-            $("meterTags").innerHTML = `<span>LUMA ${lumaAvg}</span><span>WB ${kelvin}K</span><span>${state.meter.clipPct > 5 ? "CLIP!" : "AUTO READY"}</span>`;
+            const camTag = state.facingMode === "user" ? "FRONT" : "REAR";
+            $("meterTags").innerHTML = `<span>LUMA ${lumaAvg}</span><span>WB ${kelvin}K</span><span>CAM ${camTag}</span><span>${state.meter.clipPct > 5 ? "CLIP!" : "AUTO READY"}</span>`;
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             const maxBin = Math.max(1, ...bins);
@@ -972,14 +1022,19 @@
       }
 
       function extractProductKeyword(text) {
-        const firstLine = (text || "").split("\n")[0] || "";
-        return firstLine.replace(/[*#`"-]/g, "").replace(/^(nama produk|produk|keyword)\s*:\s*/i, "").trim().slice(0, 70);
+        const lines = (text || "").split("\n").map((l) => l.trim()).filter(Boolean);
+        const firstLine = lines[0] || "";
+        return firstLine
+          .replace(/[*#`"-]/g, "")
+          .replace(/^(nama produk|produk|keyword|merek\s*&\s*seri)\s*:\s*/i, "")
+          .trim()
+          .slice(0, 90);
       }
 
       function buildLocalFallback(modeObj) {
         const m = state.meter;
         if (modeObj.id === "cek_produk") {
-          return "Isi Gemini API Key di tombol ⚙️ API untuk deteksi nama produk otomatis.\nSementara itu, kamu bisa ubah kata kunci pencarian marketplace di bawah ini.";
+          return "Isi Gemini API Key di tombol ⚙️ API untuk identifikasi detail (merek, seri, material, estimasi harga & tanda keaslian).\nSementara itu, kamu bisa ubah kata kunci pencarian marketplace di bawah ini.";
         }
         if (modeObj.id === "struk_split") {
           return "Isi Gemini API Key di tombol ⚙️ API untuk OCR struk otomatis.\nGunakan kalkulator Split Bill di bawah untuk menghitung patungan manual.";
@@ -998,7 +1053,7 @@
           id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
           mode,
           label,
-          summary: String(summary || "").slice(0, 600),
+          summary: String(summary || "").slice(0, 800),
           time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
         };
         state.history.unshift(entry);
@@ -1054,11 +1109,27 @@
         if (mode === "cek_produk") {
           const kwWrap = document.createElement("div");
           kwWrap.className = "split-box";
+          const topBar = document.createElement("div");
+          topBar.className = "split-inline";
           const kwInput = document.createElement("input");
           kwInput.type = "text";
           kwInput.style.flex = "1";
           kwInput.value = keyword;
-          kwInput.placeholder = "Ketik nama produk untuk dicari...";
+          kwInput.placeholder = "Merek, seri, atau varian produk...";
+          const copyKwBtn = document.createElement("button");
+          copyKwBtn.type = "button";
+          copyKwBtn.className = "btn";
+          copyKwBtn.textContent = "Salin Query";
+          copyKwBtn.onclick = () => {
+            const ta = document.createElement("textarea");
+            ta.value = kwInput.value;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); toast("Query disalin"); } catch (_) {}
+            ta.remove();
+          };
+          topBar.append(kwInput, copyKwBtn);
+
           const links = document.createElement("div");
           links.className = "links";
 
@@ -1073,7 +1144,7 @@
           };
           kwInput.oninput = refreshLinks;
           refreshLinks();
-          kwWrap.append(kwInput, links);
+          kwWrap.append(topBar, links);
           body.appendChild(kwWrap);
         }
 
@@ -1083,11 +1154,13 @@
           const splitWrap = document.createElement("div");
           splitWrap.className = "split-box";
           splitWrap.innerHTML = `
-            <span>Total (Rp):</span>
-            <input id="splitTotal" type="number" min="0" step="500" value="${defaultTotal}" />
-            <span>Orang:</span>
-            <input id="splitPeople" type="number" min="1" max="50" value="2" style="width:72px" />
-            <strong id="splitOut">Rp 0 / orang</strong>
+            <div class="split-inline">
+              <span>Total (Rp):</span>
+              <input id="splitTotal" type="number" min="0" step="500" value="${defaultTotal}" style="width:130px" />
+              <span>Orang:</span>
+              <input id="splitPeople" type="number" min="1" max="50" value="2" style="width:72px" />
+              <strong id="splitOut">Rp 0 / orang</strong>
+            </div>
           `;
           const recalc = () => {
             const tot = parseFloat($("splitTotal").value) || 0;
@@ -1207,6 +1280,7 @@
           toast(state.autoSave ? "Auto Save aktif (unduh otomatis)" : "Auto Save mati");
         };
 
+        $("btnFlipCam").onclick = toggleCameraFacing;
         $("btnShutter").onclick = triggerShutter;
         $("btnUpload").onclick = () => $("fileInput").click();
         $("fileInput").onchange = (e) => {
@@ -1291,7 +1365,7 @@
       renderStrips();
       applyVisuals();
       bindEvents();
-      initCamera();
+      initCamera("environment");
       startMeterLoop();
       initHorizon();
     })();
